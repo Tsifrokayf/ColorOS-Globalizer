@@ -111,6 +111,7 @@ class GlobalizerHandler(BaseHTTPRequestHandler):
                     "global_pack": root_module.list_global_pack(),
                     "sync_state": sync_mod.read_sync_state(),
                     "changed_params": sync_mod.collect_changed_parameters(),
+                    "live_status": client.inspect_live_status() if client.serial else {},
                 })
             except Exception as exc:
                 self._send_json({

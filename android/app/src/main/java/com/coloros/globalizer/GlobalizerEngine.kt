@@ -15,6 +15,29 @@ import java.util.zip.ZipOutputStream
 
 data class ShellResult(val code: Int, val output: String)
 
+data class DebloatItem(
+    val pkg: String,
+    val title: String,
+    val desc: String,
+    val kind: String, // preload | system
+    val recommended: Boolean,
+    val status: String, // enabled | disabled | removed
+)
+
+data class TweakDef(
+    val id: String,
+    val title: String,
+    val category: String,
+    val description: String,
+    val requiresRoot: Boolean,
+    val recommended: Boolean,
+)
+
+data class TweakLiveStatus(
+    val applied: Boolean,
+    val detail: String,
+)
+
 data class GlobalApkItem(
     val file: String,
     val pkg: String,
@@ -25,6 +48,31 @@ data class GlobalApkItem(
     val devicePath: String,
     val cnPkg: String,
     val existsLocally: Boolean,
+    val installedStatus: String, // overlay | installed | none
+)
+
+data class UserAppItem(
+    val pkg: String,
+    val important: Boolean,
+    val dozeWhitelisted: Boolean,
+)
+
+data class BundledFileItem(
+    val name: String,
+    val path: String,
+    val sizeMb: Double,
+    val isZip: Boolean,
+)
+
+data class RootPatchLiveStatus(
+    val moduleInstalled: Boolean = false,
+    val overlayInstalled: Boolean = false,
+    val gms: Boolean = false,
+    val discover: Boolean = false,
+    val globalDoze: Boolean = false,
+    val globalFeatures: Boolean = false,
+    val desktop: Boolean = false,
+    val carrier: Boolean = false,
 )
 
 data class SnapshotSummary(
@@ -45,6 +93,20 @@ data class ChangedParam(
     val source: String,
 )
 
+data class LiveFullState(
+    val hasRoot: Boolean,
+    val debloatItems: List<DebloatItem>,
+    val tweaksStatus: Map<String, TweakLiveStatus>,
+    val globalPack: List<GlobalApkItem>,
+    val rootStatus: RootPatchLiveStatus,
+    val bundledFiles: List<BundledFileItem>,
+    val userApps: List<UserAppItem>,
+    val unlockStatus: Map<String, String>,
+    val snapshots: List<SnapshotSummary>,
+    val changedParams: List<ChangedParam>,
+    val lastSync: String,
+)
+
 object GlobalizerEngine {
     const val BASE_DIR = "/sdcard/ColorOS-Globalizer"
     const val GLOBAL_APKS_DIR = "$BASE_DIR/global_apks"
@@ -52,7 +114,7 @@ object GlobalizerEngine {
     const val CONFIGS_DIR = "$BASE_DIR/global_configs"
     const val SNAPS_DIR = "$BASE_DIR/snapshots"
     const val SYNC_STATE_FILE = "$BASE_DIR/sync_state.json"
-    const val DEFAULT_GITHUB_MIRROR = "https://github.com/OWNER/ColorOS-Globalizer-APKs/releases/download/v17.0.1.203"
+    const val DEFAULT_GITHUB_MIRROR = "https://github.com/OWNER/ColorOS-Globalizer/releases/download/v17.0.1.203"
 
     val RECOMMENDED_GLOBAL_PKGS = setOf(
         "com.oplus.calendar",
@@ -72,16 +134,106 @@ object GlobalizerEngine {
         "com.oplus.ocrscanner",
     )
 
+    val CN_PRELOADS = listOf(
+        Triple("com.qiyi.video", "iQIYI · видео", "Китайский видеосервис"),
+        Triple("com.baidu.searchbox", "Baidu · поиск", "Китайский поисковик"),
+        Triple("com.baidu.BaiduMap", "Baidu Maps", "Китайские карты"),
+        Triple("com.baidu.netdisk", "Baidu Netdisk", "Китайское облако"),
+        Triple("tv.danmaku.bili", "Bilibili · видео", "Китайский видеохостинг"),
+        Triple("com.sdu.didi.psnger", "DiDi · такси", "Китайский сервис такси"),
+        Triple("com.larus.nova", "Doubao · ИИ", "Китайский ИИ-помощник"),
+        Triple("com.ss.android.ugc.aweme", "Douyin", "Китайский TikTok"),
+        Triple("com.xs.fm", "Fanqie Audio", "Китайские аудиокниги"),
+        Triple("com.dragon.read", "Fanqie Books", "Китайские книги"),
+        Triple("com.phoenix.read", "Hongguo", "Китайские сериалы"),
+        Triple("com.jingdong.app.mall", "JD.com", "Китайский маркетплейс"),
+        Triple("com.ss.android.article.news", "Toutiao", "Китайские новости"),
+        Triple("com.smile.gifmaker", "Kuaishou", "Китайские короткие видео"),
+        Triple("com.quark.browser", "Quark Browser", "Китайский браузер"),
+        Triple("com.sankuai.meituan", "Meituan", "Китайская доставка"),
+        Triple("com.xunmeng.pinduoduo", "Pinduoduo", "Китайский маркетплейс"),
+        Triple("com.aliyun.tongyi", "Qianwen · ИИ", "Китайский ИИ-помощник"),
+        Triple("com.tencent.mtt", "QQ Browser", "Китайский браузер"),
+        Triple("com.taobao.taobao", "Taobao", "Китайский маркетплейс"),
+        Triple("com.tencent.qqlive", "Tencent Video", "Китайский видеосервис"),
+        Triple("com.tongcheng.android", "Tongcheng", "Китайские путешествия"),
+        Triple("com.taobao.idlefish", "Xianyu", "Китайская барахолка"),
+        Triple("com.xingin.xhs", "Rednote (Xiaohongshu)", "Китайская соцсеть"),
+        Triple("com.sina.weibo", "Weibo", "Китайская соцсеть"),
+        Triple("com.eg.android.AlipayGphone", "Alipay", "Китайские платежи"),
+        Triple("com.heytap.book", "HeyTap Books", "Китайский книжный магазин"),
+        Triple("com.nearme.gamecenter", "Game Center CN", "Китайский игровой магазин"),
+        Triple("com.oneplus.bbs", "Сообщество OnePlus CN", "Китайский форум OnePlus"),
+        Triple("com.oppo.store", "OPPO Store CN", "Китайский магазин OPPO"),
+        Triple("com.oplus.play", "Быстрые игры ColorOS", "Китайские мини-игры"),
+    )
+
+    data class SysBloatDef(val pkg: String, val title: String, val desc: String, val recommended: Boolean)
+
+    val CN_SYSTEM_BLOAT = listOf(
+        SysBloatDef("com.coloros.assistantscreen", "Breeno Feed (левый экран)", "Китайская лента при свайпе вправо", true),
+        SysBloatDef("com.heytap.speechassist", "Breeno Voice (ассистент)", "Китайский голосовой помощник Breeno", true),
+        SysBloatDef("com.oplus.ovoicemanager.wakeup", "Голосовая активация Breeno", "Пробуждение Breeno голосом", true),
+        SysBloatDef("com.coloros.karaoke", "Караоке ColorOS", "Китайские эффекты караоке", true),
+        SysBloatDef("com.oplus.ocar", "Car Connect CN", "Китайский автоинтерфейс", true),
+        SysBloatDef("com.heytap.opluscarlink", "CarLink CN", "Китайский CarLink для авто", true),
+        SysBloatDef("com.oplus.cardigitalkey", "Цифровой автоключ CN", "Китайские цифровые ключи авто", true),
+        SysBloatDef("com.heytap.browser", "Браузер HeyTap CN", "Китайский системный браузер", true),
+        SysBloatDef("com.heytap.yoli", "Видео HeyTap CN", "Китайский видеоплеер", true),
+        SysBloatDef("com.heytap.music", "Музыка HeyTap CN", "Китайский музыкальный сервис", true),
+        SysBloatDef("com.oplus.appdetail", "Проверяльщик APK (AppDetail)", "Навязчивая проверка установки APK", true),
+        SysBloatDef("com.oplus.stdsp", "StdCore / Защита установки CN", "Компонент проверки установки CN", false),
+        SysBloatDef("com.heytap.pictorial", "Журнал обоев (Pictorial)", "Смена обоев с китайскими карточками", false),
+        SysBloatDef("com.oplus.statistics.rom", "Телеметрия ColorOS", "Отправка статистики на серверы CN", true),
+        SysBloatDef("com.oplus.logkit", "LogKit CN", "Отправка системных логов в Китай", true),
+        SysBloatDef("com.oplus.crashbox", "CrashBox CN", "Отправка отчётов о сбоях в Китай", true),
+        SysBloatDef("com.oplus.commercial", "Рекламная служба ColorOS", "Системная реклама и рекомендации", true),
+        SysBloatDef("com.heytap.themestore", "Магазин тем CN", "Китайский магазин тем", false),
+        SysBloatDef("com.finshell.wallet", "FinShell Wallet CN", "Китайский кошелёк (мешает Mir Pay)", false),
+        SysBloatDef("com.unionpay.tsmservice", "UnionPay TSM", "Платёжный компонент UnionPay", false),
+        SysBloatDef("com.oplus.heysynergy", "HeySynergy / PC Connect CN", "Мешает Link to Windows", false),
+        SysBloatDef("com.coloros.smartdrive", "Режим вождения CN", "Китайский режим вождения", true),
+        SysBloatDef("com.redteamobile.roaming", "ORoaming CN", "Китайский виртуальный роуминг", true),
+        SysBloatDef("com.oplus.childrenspace", "Детский режим CN", "Китайский детский контроль", false),
+    )
+
+    val GLOBAL_TWEAKS = listOf(
+        TweakDef("disable_apk_verifier", "Отключить проверяльщик установки APK", "Безопасность", "package_verifier_enable=0, oplus_app_install_check=0 и заморозка com.oplus.appdetail", false, true),
+        TweakDef("global_search_dots", "Глобальный поиск по точкам рабочего стола", "Рабочий стол", "Включает supportIndicatorEntryMenu=1 и перезапускает лаунчер", false, true),
+        TweakDef("disable_power_breeno", "Отключить Breeno на кнопке питания", "Кнопки", "speech_assist_power_wakeup=0, power_button_long_press=1", false, true),
+        TweakDef("side_swipe_disable_cn_feed", "Боковой свайп: убрать Breeno Feed", "Боковой экран", "Отключает com.coloros.assistantscreen при свайпе вправо", false, true),
+        TweakDef("side_swipe_google_discover_root", "Боковой свайп: Google Discover (Root)", "Боковой экран", "Bind-mount REGION_NAME=IN в /my_region/etc/extension/com.oplus.app-features.xml", true, false),
+        TweakDef("fix_gms_and_aa", "Активировать GMS + Doze для Android Auto", "Google", "oplus_gms_enable=1 + Doze whitelist для GMS/GSF/Play/Android Auto", false, true),
+        TweakDef("fix_link_to_windows", "Link to Windows: снять китайский перехват", "Google", "Отключает HeySynergy и снимает ограничения с Link to Windows", false, false),
+        TweakDef("fix_nfc_mirpay", "NFC-оплата (Mir Pay / Sber / T-Pay)", "Платежи", "nfc_payment_foreground=1 + отключение FinShell и UnionPay TSM", false, false),
+        TweakDef("disable_cn_telemetry_ads", "Отключить рекламу и телеметрию ColorOS", "Приватность", "ad_switch=0 + отключение statistics.rom, logkit, crashbox, commercial", false, true),
+        TweakDef("fix_contacts_google_role", "Google Телефон / Сообщения по умолчанию", "Контакты", "Назначает роли DIALER и SMS на Google Phone / Messages", false, false),
+    )
+
     val UNLOCK_SERVICES = listOf(
-        "com.oplus.account" to "Аккаунт Oplus/HeyTap",
-        "com.heytap.usercenter" to "HeyTap User Center",
-        "com.heytap.vip" to "HeyTap VIP",
+        "com.oplus.account" to "Аккаунт OPPO / OnePlus",
+        "com.heytap.vip" to "HeyTap VIP / верификация",
+        "com.heytap.cloud" to "Облако HeyTap",
+        "com.heytap.openid" to "HeyTap OpenID (токены Deep Testing)",
+        "com.heytap.htms" to "HeyTap Mobile Services",
         "com.heytap.mcs" to "HeyTap Push (MCS)",
-        "com.oplus.ota" to "Системное обновление (OTA)",
-        "com.oplus.romupdate" to "ROM Update",
-        "com.oplus.sau" to "SAU Service",
+        "com.heytap.market" to "Магазин HeyTap",
+        "com.coloros.findmyphone" to "Поиск устройства (привязка IMEI)",
+        "com.oplus.ota" to "Служба обновлений OTA",
+        "com.oplus.sau" to "System App Update (SAU)",
         "com.oplus.sauhelper" to "SAU Helper",
-        "com.coloros.deeptesting" to "Deep Testing",
+        "com.coloros.deeptesting" to "Deep Testing (заявка на разблокировку)",
+    )
+
+    val IMPORTANT_APPS = setOf(
+        "org.telegram.messenger", "org.telegram.messenger.web", "org.thunderdog.challegram",
+        "com.radolyn.ayugram", "com.whatsapp", "com.vkontakte.android", "com.vk.im",
+        "com.google.android.gm", "ru.mail.mailapp", "ru.yandex.mail",
+        "ru.sberbankmobile", "com.idamob.tinkoff.android", "ru.alfabank.mobile.android",
+        "ru.vtb24.mobilebanking.android", "ru.gazprombank.android.mobilebank.app",
+        "ru.ozon.fintech.finance", "ru.nspk.mirpay", "ru.rostel", "ru.gosuslugi.goskey",
+        "com.microsoft.todos", "com.microsoft.appmanager", "com.google.android.apps.messaging",
+        "com.google.android.dialer", "com.google.android.contacts", "com.discord",
     )
 
     fun su(cmd: String): ShellResult {
@@ -97,11 +249,175 @@ object GlobalizerEngine {
         }
     }
 
-    fun hasRoot(): Boolean = su("id").output.contains("uid=0")
-
     fun deviceLabel(): String = "${Build.MANUFACTURER} ${Build.MODEL} (Android ${Build.VERSION.RELEASE})"
 
-    fun loadGlobalPack(): List<GlobalApkItem> {
+    fun loadLiveFullState(): LiveFullState {
+        val rootOk = su("id").output.contains("uid=0")
+        val probeCmd = """
+            echo "PV=${'$'}(settings get global package_verifier_enable 2>/dev/null)"
+            echo "OIC=${'$'}(settings get secure oplus_app_install_check 2>/dev/null)"
+            echo "DOTS=${'$'}(settings get global supportIndicatorEntryMenu 2>/dev/null)"
+            echo "BRN=${'$'}(settings get secure speech_assist_power_wakeup 2>/dev/null)"
+            echo "GMS=${'$'}(settings get secure oplus_gms_enable 2>/dev/null)"
+            echo "NFC=${'$'}(settings get secure nfc_payment_foreground 2>/dev/null)"
+            echo "AD1=${'$'}(settings get system oplus_customize_ad_switch 2>/dev/null)"
+            echo "DIALER=${'$'}(cmd role get-role-holders android.app.role.DIALER 2>/dev/null | tr '\n' ' ')"
+            echo "SMS=${'$'}(cmd role get-role-holders android.app.role.SMS 2>/dev/null | tr '\n' ' ')"
+            echo "P_GMS=${'$'}(getprop persist.sys.oplus.gservicesRestricted 2>/dev/null)"
+            echo "P_DESK=${'$'}(getprop persist.wm.debug.enforce_display_extended_mode 2>/dev/null)"
+            echo "P_VOLTE=${'$'}(getprop persist.dbg.ims_volte_enable 2>/dev/null)"
+            echo "---ENABLED---"; pm list packages -e --user 0 2>/dev/null
+            echo "---DISABLED---"; pm list packages -d --user 0 2>/dev/null
+            echo "---USER3---"; pm list packages -3 --user 0 2>/dev/null
+            echo "---DOZE---"; dumpsys deviceidle whitelist 2>/dev/null
+            echo "---MOUNTS---"; cat /proc/1/mounts 2>/dev/null | grep -E "oplus|my_region|my_stock|my_product|product|system_ext" || true
+            echo "---REG---"; grep -E "REGION_NAME|enable_non_primary_sa_switch" /my_region/etc/extension/com.oplus.app-features.xml 2>/dev/null || true
+            echo "---MODS---"
+            ([ -d /data/adb/modules/coloros_globalizer_patch ] || [ -d /data/adb/modules_update/coloros_globalizer_patch ]) && echo PATCH_OK
+            ([ -d /data/adb/modules/coloros_global_apks_overlay ] || [ -d /data/adb/modules_update/coloros_global_apks_overlay ]) && echo OVERLAY_OK
+        """.trimIndent()
+
+        val raw = if (rootOk) su(probeCmd).output else ""
+        val kv = mutableMapOf<String, String>()
+        val enabled = mutableSetOf<String>()
+        val disabled = mutableSetOf<String>()
+        val user3 = mutableSetOf<String>()
+        val doze = mutableSetOf<String>()
+        val mountsSb = StringBuilder()
+        val regSb = StringBuilder()
+        val modsSb = StringBuilder()
+
+        var section = "kv"
+        for (line in raw.lines()) {
+            val s = line.trim()
+            when (s) {
+                "---ENABLED---" -> { section = "enabled"; continue }
+                "---DISABLED---" -> { section = "disabled"; continue }
+                "---USER3---" -> { section = "user3"; continue }
+                "---DOZE---" -> { section = "doze"; continue }
+                "---MOUNTS---" -> { section = "mounts"; continue }
+                "---REG---" -> { section = "reg"; continue }
+                "---MODS---" -> { section = "mods"; continue }
+            }
+            when (section) {
+                "kv" -> if ("=" in s) {
+                    val idx = s.indexOf('=')
+                    kv[s.substring(0, idx)] = s.substring(idx + 1).trim()
+                }
+                "enabled" -> if (s.startsWith("package:")) enabled.add(s.removePrefix("package:").trim())
+                "disabled" -> if (s.startsWith("package:")) disabled.add(s.removePrefix("package:").trim())
+                "user3" -> if (s.startsWith("package:")) user3.add(s.removePrefix("package:").trim())
+                "doze" -> if ("," in s) {
+                    val parts = s.split(",")
+                    if (parts.size >= 2) doze.add(parts[1].trim())
+                }
+                "mounts" -> mountsSb.appendLine(s)
+                "reg" -> regSb.appendLine(s)
+                "mods" -> modsSb.appendLine(s)
+            }
+        }
+
+        val mountsTxt = mountsSb.toString()
+        val regTxt = regSb.toString()
+        val modsTxt = modsSb.toString()
+
+        fun isOff(pkg: String): Boolean = pkg in disabled || pkg !in enabled
+        fun pkgStatus(pkg: String): String = when {
+            pkg in enabled -> "enabled"
+            pkg in disabled -> "disabled"
+            else -> "removed"
+        }
+
+        val debloatItems = buildList {
+            for ((pkg, title, desc) in CN_PRELOADS) {
+                add(DebloatItem(pkg, title, desc, "preload", true, pkgStatus(pkg)))
+            }
+            for (b in CN_SYSTEM_BLOAT) {
+                add(DebloatItem(b.pkg, b.title, b.desc, "system", b.recommended, pkgStatus(b.pkg)))
+            }
+        }
+
+        val discoverActive = ("String:IN" in regTxt) || ("com.oplus.app-features.xml" in mountsTxt)
+        val tweaksStatus = mapOf(
+            "disable_apk_verifier" to TweakLiveStatus(
+                applied = kv["PV"] == "0" && kv["OIC"] == "0" && isOff("com.oplus.appdetail"),
+                detail = "verifier=${kv["PV"] ?: "?"}, check=${kv["OIC"] ?: "?"}, appdetail=${if (isOff("com.oplus.appdetail")) "выкл" else "вкл"}",
+            ),
+            "global_search_dots" to TweakLiveStatus(
+                applied = kv["DOTS"] == "1",
+                detail = "supportIndicatorEntryMenu=${kv["DOTS"] ?: "?"}",
+            ),
+            "disable_power_breeno" to TweakLiveStatus(
+                applied = kv["BRN"] == "0",
+                detail = "speech_assist_power_wakeup=${kv["BRN"] ?: "?"}",
+            ),
+            "side_swipe_disable_cn_feed" to TweakLiveStatus(
+                applied = isOff("com.coloros.assistantscreen"),
+                detail = if (isOff("com.coloros.assistantscreen")) "Breeno Feed отключён" else "Breeno Feed активен",
+            ),
+            "side_swipe_google_discover_root" to TweakLiveStatus(
+                applied = discoverActive,
+                detail = if (discoverActive) "REGION_NAME=IN активен" else "Не активно",
+            ),
+            "fix_gms_and_aa" to TweakLiveStatus(
+                applied = kv["GMS"] == "1" && "com.google.android.gms" in doze,
+                detail = "GMS=${kv["GMS"] ?: "?"}, Doze=${if ("com.google.android.gms" in doze) "OK" else "нет"}",
+            ),
+            "fix_link_to_windows" to TweakLiveStatus(
+                applied = isOff("com.oplus.heysynergy"),
+                detail = if (isOff("com.oplus.heysynergy")) "HeySynergy отключён" else "HeySynergy активен",
+            ),
+            "fix_nfc_mirpay" to TweakLiveStatus(
+                applied = kv["NFC"] == "1" && isOff("com.finshell.wallet"),
+                detail = "nfc_fg=${kv["NFC"] ?: "?"}, FinShell=${if (isOff("com.finshell.wallet")) "выкл" else "вкл"}",
+            ),
+            "disable_cn_telemetry_ads" to TweakLiveStatus(
+                applied = kv["AD1"] == "0" && isOff("com.oplus.statistics.rom"),
+                detail = "ad_switch=${kv["AD1"] ?: "?"}, telemetry=${if (isOff("com.oplus.statistics.rom")) "выкл" else "вкл"}",
+            ),
+            "fix_contacts_google_role" to TweakLiveStatus(
+                applied = ("com.google.android.dialer" in (kv["DIALER"] ?: "")) || ("com.google.android.apps.messaging" in (kv["SMS"] ?: "")),
+                detail = "DIALER=${kv["DIALER"].orEmpty().ifBlank { "-" }}, SMS=${kv["SMS"].orEmpty().ifBlank { "-" }}",
+            ),
+        )
+
+        val rootStatus = RootPatchLiveStatus(
+            moduleInstalled = "PATCH_OK" in modsTxt,
+            overlayInstalled = "OVERLAY_OK" in modsTxt,
+            gms = kv["P_GMS"] == "0" || "oplus_google_cn_gms_features.xml" in mountsTxt,
+            discover = discoverActive,
+            globalDoze = "sys_deviceidle_whitelist.xml" in mountsTxt,
+            globalFeatures = "enable_non_primary_sa_switch" in regTxt,
+            desktop = kv["P_DESK"] == "true",
+            carrier = kv["P_VOLTE"] == "1",
+        )
+
+        val globalPack = loadGlobalPack(enabled, mountsTxt)
+        val bundledFiles = loadBundledFiles()
+        val userApps = user3.map { pkg ->
+            UserAppItem(pkg = pkg, important = pkg in IMPORTANT_APPS, dozeWhitelisted = pkg in doze)
+        }.sortedWith(compareByDescending<UserAppItem> { it.important }.thenBy { it.pkg })
+
+        val unlockStatus = UNLOCK_SERVICES.associate { (pkg, _) -> pkg to pkgStatus(pkg) }
+        val (snaps, changed) = loadSnapshots()
+        val syncTime = readLastSyncTime()
+
+        return LiveFullState(
+            hasRoot = rootOk,
+            debloatItems = debloatItems,
+            tweaksStatus = tweaksStatus,
+            globalPack = globalPack,
+            rootStatus = rootStatus,
+            bundledFiles = bundledFiles,
+            userApps = userApps,
+            unlockStatus = unlockStatus,
+            snapshots = snaps,
+            changedParams = changed,
+            lastSync = syncTime,
+        )
+    }
+
+    private fun loadGlobalPack(enabledPkgs: Set<String>, mountsTxt: String): List<GlobalApkItem> {
         val res = su("cat '$GLOBAL_APKS_DIR/index.json' 2>/dev/null")
         if (res.code != 0 || res.output.isBlank()) return emptyList()
         val localFiles = su("ls -1 '$GLOBAL_APKS_DIR' 2>/dev/null").output.lines().toSet()
@@ -111,10 +427,16 @@ object GlobalizerEngine {
                 for (i in 0 until arr.length()) {
                     val o = arr.getJSONObject(i)
                     val f = o.optString("file")
+                    val pkg = o.optString("package")
+                    val st = when {
+                        mountsTxt.contains(f) -> "overlay"
+                        pkg in enabledPkgs -> "installed"
+                        else -> "none"
+                    }
                     add(
                         GlobalApkItem(
                             file = f,
-                            pkg = o.optString("package"),
+                            pkg = pkg,
                             title = o.optString("title", f),
                             sizeMb = o.optDouble("size_mb", 0.0),
                             category = o.optString("category", "other"),
@@ -122,6 +444,7 @@ object GlobalizerEngine {
                             devicePath = o.optString("device_path", "$GLOBAL_APKS_DIR/$f"),
                             cnPkg = o.optString("cn_pkg"),
                             existsLocally = localFiles.contains(f),
+                            installedStatus = st,
                         )
                     )
                 }
@@ -131,36 +454,21 @@ object GlobalizerEngine {
         }
     }
 
-    fun downloadApkFromMirror(item: GlobalApkItem, baseUrl: String, onLog: (String) -> Unit): Boolean {
-        val cleanBase = baseUrl.trim().trimEnd('/')
-        if (cleanBase.isBlank()) {
-            onLog("Не указан URL зеркала GitHub Releases для загрузки ${item.file}")
-            return false
-        }
-        val urlStr = "$cleanBase/${item.file}"
-        onLog("Скачиваю ${item.file} с $urlStr...")
-        return try {
-            val conn = URL(urlStr).openConnection() as HttpURLConnection
-            conn.connectTimeout = 15000
-            conn.readTimeout = 60000
-            conn.instanceFollowRedirects = true
-            if (conn.responseCode !in 200..299) {
-                onLog("Ошибка загрузки ${item.file}: HTTP ${conn.responseCode}")
-                return false
-            }
-            val tmp = File("/data/local/tmp/cg_dl_${item.file}")
-            val localTmp = File.createTempFile("cg_dl_", ".apk")
-            conn.inputStream.use { input ->
-                FileOutputStream(localTmp).use { out -> input.copyTo(out) }
-            }
-            su("mkdir -p '$GLOBAL_APKS_DIR' && cp -f '${localTmp.absolutePath}' '${item.devicePath}' && chmod 644 '${item.devicePath}'")
-            localTmp.delete()
-            tmp.delete()
-            onLog("Загружен в ${item.devicePath}")
-            true
-        } catch (e: Exception) {
-            onLog("Ошибка сети при загрузке ${item.file}: ${e.message}")
-            false
+    private fun loadBundledFiles(): List<BundledFileItem> {
+        val out = su("for f in '$BUNDLED_DIR'/*; do [ -f \"\$f\" ] && echo \"\$(basename \"\$f\")|\$(stat -c%s \"\$f\" 2>/dev/null || echo 0)\"; done").output
+        if (out.isBlank()) return emptyList()
+        return out.lines().mapNotNull { line ->
+            val parts = line.split("|")
+            if (parts.size != 2) return@mapNotNull null
+            val name = parts[0].trim()
+            if (!name.endsWith(".apk", true) && !name.endsWith(".zip", true)) return@mapNotNull null
+            val sz = (parts[1].trim().toLongOrNull() ?: 0L) / (1024.0 * 1024.0)
+            BundledFileItem(
+                name = name,
+                path = "$BUNDLED_DIR/$name",
+                sizeMb = (sz * 100).toInt() / 100.0,
+                isZip = name.endsWith(".zip", true),
+            )
         }
     }
 
@@ -195,7 +503,7 @@ object GlobalizerEngine {
         saveSnapshot(snap)
     }
 
-    fun saveSnapshot(snap: JSONObject) {
+    private fun saveSnapshot(snap: JSONObject) {
         if (snap.getJSONArray("actions").length() == 0) return
         val id = snap.getString("id")
         val tmp = File.createTempFile("snap_", ".json")
@@ -249,51 +557,26 @@ object GlobalizerEngine {
         }
     }
 
-    fun rollbackSnapshot(path: String, onLog: (String) -> Unit) {
-        val raw = su("cat '$path' 2>/dev/null").output
-        if (raw.isBlank()) {
-            onLog("Не удалось прочитать снимок $path")
-            return
-        }
-        val j = JSONObject(raw)
-        val acts = j.optJSONArray("actions") ?: JSONArray()
-        for (i in acts.length() - 1 downTo 0) {
-            val a = acts.getJSONObject(i)
-            val kind = a.optString("kind")
-            val target = a.optString("target")
-            val before = a.optJSONObject("before") ?: JSONObject()
-            when (kind) {
-                "pkg_disable", "pkg_remove" -> {
-                    su("pm install-existing --user 0 '$target' 2>/dev/null; pm enable '$target' 2>/dev/null")
-                    onLog("[Откат пакета] Восстановлен $target")
+    fun debloatBatch(pkgs: List<String>, mode: String, onLog: (String) -> Unit) {
+        val snap = if (mode != "restore") createSnapshot() else null
+        for (pkg in pkgs) {
+            when (mode) {
+                "disable" -> {
+                    val r = su("pm disable-user --user 0 '$pkg'")
+                    if (snap != null) recordAction(snap, "pkg_disable", pkg, mapOf("enabled" to true), mapOf("enabled" to false), "Отключён $pkg")
+                    onLog("[Отключение] $pkg: ${r.output.ifBlank { "OK" }}")
                 }
-                "pkg_install" -> {
-                    su("pm uninstall --user 0 '$target' 2>/dev/null")
-                    onLog("[Откат APK] Удалён $target")
+                "remove" -> {
+                    val r = su("pm uninstall -k --user 0 '$pkg'")
+                    if (snap != null) recordAction(snap, "pkg_remove", pkg, mapOf("installed" to true), mapOf("installed" to false), "Удалён для user 0: $pkg")
+                    onLog("[Удаление] $pkg: ${r.output.ifBlank { "OK" }}")
                 }
-                "setting" -> {
-                    val parts = target.split(":", limit = 2)
-                    if (parts.size == 2) {
-                        val oldVal = before.optString("value", "null")
-                        if (oldVal == "null" || oldVal.isBlank()) {
-                            su("settings delete ${parts[0]} ${parts[1]}")
-                        } else {
-                            su("settings put ${parts[0]} ${parts[1]} '$oldVal'")
-                        }
-                        onLog("[Откат настройки] $target <- $oldVal")
-                    }
-                }
-                "battery" -> {
-                    su("dumpsys deviceidle whitelist -$target; appops set $target RUN_IN_BACKGROUND default")
-                    onLog("[Откат батареи] $target -> default")
-                }
-                "notify" -> {
-                    su("appops set $target POST_NOTIFICATION default")
-                    onLog("[Откат уведомлений] $target -> default")
+                "restore" -> {
+                    su("pm install-existing --user 0 '$pkg' 2>/dev/null; pm enable '$pkg' 2>/dev/null")
+                    onLog("[Восстановление] $pkg: OK")
                 }
             }
         }
-        onLog("Откат снимка ${j.optString("id")} завершён.")
     }
 
     fun setSetting(ns: String, key: String, value: String, snap: JSONObject, note: String, onLog: (String) -> Unit) {
@@ -303,23 +586,149 @@ object GlobalizerEngine {
         onLog("$note ($ns/$key = $value)")
     }
 
-    fun installGlobalApk(
-        item: GlobalApkItem,
-        disableCn: Boolean,
-        githubMirror: String,
-        snap: JSONObject,
-        onLog: (String) -> Unit,
-    ): Boolean {
+    fun applyTweaks(ids: List<String>, onLog: (String) -> Unit) {
+        val snap = createSnapshot()
+        for (id in ids) {
+            when (id) {
+                "disable_apk_verifier" -> {
+                    setSetting("global", "package_verifier_enable", "0", snap, "Отключение проверки APK", onLog)
+                    setSetting("global", "verifier_verify_adb_installs", "0", snap, "Отключение проверки ADB APK", onLog)
+                    setSetting("secure", "oplus_app_install_check", "0", snap, "Отключение проверки ColorOS", onLog)
+                    su("pm disable-user --user 0 com.oplus.appdetail 2>/dev/null")
+                    recordAction(snap, "pkg_disable", "com.oplus.appdetail", mapOf("enabled" to true), mapOf("enabled" to false), "Отключён AppDetail")
+                    onLog("com.oplus.appdetail отключён")
+                }
+                "global_search_dots" -> {
+                    setSetting("global", "supportIndicatorEntryMenu", "1", snap, "Поиск по точкам", onLog)
+                    su("am force-stop com.android.launcher")
+                    onLog("Лаунчер перезапущен")
+                }
+                "disable_power_breeno" -> {
+                    setSetting("secure", "speech_assist_power_wakeup", "0", snap, "Отключение Breeno на кнопке питания", onLog)
+                    setSetting("global", "power_button_long_press", "1", snap, "Меню выключения на кнопке питания", onLog)
+                }
+                "side_swipe_disable_cn_feed" -> {
+                    su("pm disable-user --user 0 com.coloros.assistantscreen 2>/dev/null")
+                    recordAction(snap, "pkg_disable", "com.coloros.assistantscreen", mapOf("enabled" to true), mapOf("enabled" to false), "Отключён Breeno Feed")
+                    su("am force-stop com.android.launcher")
+                    onLog("Breeno Feed отключён, лаунчер перезапущен")
+                }
+                "side_swipe_google_discover_root" -> {
+                    val cmd = """
+                        REG=/my_region/etc/extension/com.oplus.app-features.xml
+                        TMP=/data/local/tmp/cg_discover_features.xml
+                        if [ -f "${'$'}REG" ]; then
+                          if grep -q 'com.android.launcher.REGION_NAME' "${'$'}REG"; then
+                            sed -E 's/(com\.android\.launcher\.REGION_NAME[^>]*args="String:)[^"]*(")/\1IN\2/g' "${'$'}REG" > "${'$'}TMP"
+                          else
+                            sed 's|</extend_features>|\t<app_feature name="com.android.launcher.REGION_NAME" args="String:IN"/>\n</extend_features>|' "${'$'}REG" > "${'$'}TMP"
+                          fi
+                          chmod 644 "${'$'}TMP"; chcon u:object_r:system_file:s0 "${'$'}TMP" 2>/dev/null || true
+                          grep -q " ${'$'}REG " /proc/1/mounts || mount --bind "${'$'}TMP" "${'$'}REG"
+                          am force-stop com.android.launcher
+                          echo OK
+                        fi
+                    """.trimIndent()
+                    val r = su(cmd)
+                    recordAction(snap, "root_mount", "/my_region/etc/extension/com.oplus.app-features.xml", mapOf("mounted" to false), mapOf("mounted" to true), "Google Discover REGION_NAME=IN")
+                    onLog("Google Discover (REGION_NAME=IN): ${r.output}")
+                }
+                "fix_gms_and_aa" -> {
+                    setSetting("secure", "oplus_gms_enable", "1", snap, "Включение GMS", onLog)
+                    for (p in listOf("com.google.android.gms", "com.google.android.gsf", "com.android.vending", "com.google.android.projection.gearhead")) {
+                        su("dumpsys deviceidle whitelist +$p 2>/dev/null; appops set $p RUN_IN_BACKGROUND allow 2>/dev/null; appops set $p RUN_ANY_IN_BACKGROUND allow 2>/dev/null")
+                    }
+                    onLog("GMS и Android Auto добавлены в Doze whitelist")
+                }
+                "fix_link_to_windows" -> {
+                    su("pm disable-user --user 0 com.oplus.heysynergy 2>/dev/null")
+                    recordAction(snap, "pkg_disable", "com.oplus.heysynergy", mapOf("enabled" to true), mapOf("enabled" to false), "Отключён HeySynergy")
+                    su("dumpsys deviceidle whitelist +com.microsoft.appmanager 2>/dev/null; pm grant com.microsoft.appmanager android.permission.POST_NOTIFICATIONS 2>/dev/null")
+                    onLog("HeySynergy отключён, Link to Windows разрешён фон")
+                }
+                "fix_nfc_mirpay" -> {
+                    setSetting("secure", "nfc_payment_foreground", "1", snap, "Приоритет активного NFC-кошелька", onLog)
+                    for (p in listOf("com.finshell.wallet", "com.unionpay.tsmservice")) {
+                        su("pm disable-user --user 0 $p 2>/dev/null")
+                        recordAction(snap, "pkg_disable", p, mapOf("enabled" to true), mapOf("enabled" to false), "Отключён $p")
+                    }
+                    onLog("FinShell и UnionPay TSM отключены")
+                }
+                "disable_cn_telemetry_ads" -> {
+                    setSetting("system", "oplus_customize_ad_switch", "0", snap, "Отключение рекламы ColorOS", onLog)
+                    setSetting("secure", "ad_switch", "0", snap, "Отключение рекламных рекомендаций", onLog)
+                    for (p in listOf("com.oplus.statistics.rom", "com.oplus.logkit", "com.oplus.crashbox", "com.oplus.commercial")) {
+                        su("pm disable-user --user 0 $p 2>/dev/null")
+                        recordAction(snap, "pkg_disable", p, mapOf("enabled" to true), mapOf("enabled" to false), "Отключён $p")
+                    }
+                    onLog("Реклама и телеметрия ColorOS отключены")
+                }
+                "fix_contacts_google_role" -> {
+                    su("cmd role add-role-holder android.app.role.DIALER com.google.android.dialer 2>/dev/null")
+                    su("cmd role add-role-holder android.app.role.SMS com.google.android.apps.messaging 2>/dev/null")
+                    onLog("Назначены роли DIALER / SMS для Google Телефон и Сообщения (если установлены)")
+                }
+            }
+        }
+    }
+
+    fun applyNotifyBattery(pkgs: List<String>, action: String, onLog: (String) -> Unit) {
+        val snap = createSnapshot()
+        for (p in pkgs) {
+            if (action == "notify_on" || action == "both") {
+                su("pm grant '$p' android.permission.POST_NOTIFICATIONS 2>/dev/null; appops set '$p' POST_NOTIFICATION allow 2>/dev/null")
+            }
+            if (action == "notify_off") {
+                su("appops set '$p' POST_NOTIFICATION ignore 2>/dev/null; pm revoke '$p' android.permission.POST_NOTIFICATIONS 2>/dev/null")
+            }
+            if (action == "battery_unrestrict" || action == "both") {
+                su("dumpsys deviceidle whitelist +'$p' 2>/dev/null; appops set '$p' RUN_IN_BACKGROUND allow 2>/dev/null; appops set '$p' RUN_ANY_IN_BACKGROUND allow 2>/dev/null; am set-standby-bucket '$p' active 2>/dev/null")
+            }
+        }
+        recordAction(snap, if (action == "battery_unrestrict") "battery" else "notify", "${pkgs.size}_apps", mapOf("action" to "default"), mapOf("action" to action), "$action для ${pkgs.size} приложений")
+        onLog("Готово: $action применено к ${pkgs.size} приложениям")
+    }
+
+    fun downloadApkFromMirror(item: GlobalApkItem, baseUrl: String, onLog: (String) -> Unit): Boolean {
+        val cleanBase = baseUrl.trim().trimEnd('/')
+        if (cleanBase.isBlank()) {
+            onLog("Не указан URL зеркала GitHub Releases для загрузки ${item.file}")
+            return false
+        }
+        val urlStr = "$cleanBase/${item.file}"
+        onLog("Скачиваю ${item.file} с $urlStr...")
+        return try {
+            val conn = URL(urlStr).openConnection() as HttpURLConnection
+            conn.connectTimeout = 15000
+            conn.readTimeout = 60000
+            conn.instanceFollowRedirects = true
+            if (conn.responseCode !in 200..299) {
+                onLog("Ошибка загрузки ${item.file}: HTTP ${conn.responseCode}")
+                return false
+            }
+            val localTmp = File.createTempFile("cg_dl_", ".apk")
+            conn.inputStream.use { input -> FileOutputStream(localTmp).use { out -> input.copyTo(out) } }
+            su("mkdir -p '$GLOBAL_APKS_DIR' && cp -f '${localTmp.absolutePath}' '${item.devicePath}' && chmod 644 '${item.devicePath}'")
+            localTmp.delete()
+            onLog("Загружен в ${item.devicePath}")
+            true
+        } catch (e: Exception) {
+            onLog("Ошибка сети при загрузке ${item.file}: ${e.message}")
+            false
+        }
+    }
+
+    fun installGlobalApk(item: GlobalApkItem, disableCn: Boolean, githubMirror: String, snap: JSONObject, onLog: (String) -> Unit): Boolean {
         if (su("[ -f '${item.devicePath}' ] && echo YES").output != "YES") {
             if (!downloadApkFromMirror(item, githubMirror, onLog)) return false
         }
         val tmp = "/data/local/tmp/cg_inst.apk"
-        var res = su("cp -f '${item.devicePath}' '$tmp' && pm install -r -g -d '$tmp'; RC=$?; rm -f '$tmp'; exit \$RC")
+        var res = su("cp -f '${item.devicePath}' '$tmp' && pm install -r -g -d '$tmp'; RC=${'$'}?; rm -f '$tmp'; exit ${'$'}RC")
         if (res.code != 0 && res.output.contains("INSTALL_FAILED_CONFLICTING_PROVIDER") && item.cnPkg.isNotBlank() && disableCn) {
             onLog("Конфликт провайдера с ${item.cnPkg} — удаляю CN-версию для user 0 и повторяю...")
             su("pm uninstall -k --user 0 '${item.cnPkg}'")
             recordAction(snap, "pkg_remove", item.cnPkg, mapOf("installed" to true), mapOf("installed" to false), "Удаление CN-аналога ${item.cnPkg}")
-            res = su("cp -f '${item.devicePath}' '$tmp' && pm install -r -g -d '$tmp'; RC=$?; rm -f '$tmp'; exit \$RC")
+            res = su("cp -f '${item.devicePath}' '$tmp' && pm install -r -g -d '$tmp'; RC=${'$'}?; rm -f '$tmp'; exit ${'$'}RC")
         }
         if (res.code != 0 || !res.output.lowercase().contains("success")) {
             onLog("Не удалось установить ${item.title} через pm: ${res.output}")
@@ -334,20 +743,29 @@ object GlobalizerEngine {
         return true
     }
 
-    fun flashModuleZip(zipFile: File, onLog: (String) -> Unit): Boolean {
-        val dst = "/sdcard/Download/${zipFile.name}"
-        su("cp -f '${zipFile.absolutePath}' '$dst'")
+    fun installBundledFile(item: BundledFileItem, onLog: (String) -> Unit) {
+        if (item.isZip) {
+            val f = File(item.path)
+            flashModulePath(item.path, item.name, onLog)
+        } else {
+            val tmp = "/data/local/tmp/cg_bundled.apk"
+            val r = su("cp -f '${item.path}' '$tmp' && pm install -r -g '$tmp'; RC=${'$'}?; rm -f '$tmp'; exit ${'$'}RC")
+            onLog("${item.name}: ${r.output}")
+        }
+    }
+
+    private fun flashModulePath(srcPath: String, displayName: String, onLog: (String) -> Unit): Boolean {
+        val dst = "/sdcard/Download/$displayName"
+        su("cp -f '$srcPath' '$dst'")
         val installer = when {
-            su("command -v ksud || [ -x /data/adb/ksu/bin/ksud ] && echo OK").output.isNotBlank() ->
-                "/data/adb/ksu/bin/ksud module install '$dst'"
-            su("command -v magisk && echo OK").output.isNotBlank() ->
-                "magisk --install-module '$dst'"
-            su("command -v apd || [ -x /data/adb/ap/bin/apd ] && echo OK").output.isNotBlank() ->
-                "/data/adb/ap/bin/apd module install '$dst'"
+            su("[ -x /data/adb/ksud ] && echo OK").output.isNotBlank() -> "/data/adb/ksud module install '$dst'"
+            su("[ -x /data/adb/ksu/bin/ksud ] && echo OK").output.isNotBlank() -> "/data/adb/ksu/bin/ksud module install '$dst'"
+            su("command -v magisk && echo OK").output.isNotBlank() -> "magisk --install-module '$dst'"
+            su("[ -x /data/adb/apd ] && echo OK").output.isNotBlank() -> "/data/adb/apd module install '$dst'"
             else -> null
         }
         if (installer == null) {
-            onLog("Модуль сохранён в $dst — прошейте его вручную в KernelSU / Magisk.")
+            onLog("Модуль сохранён в $dst — прошейте его в KernelSU-Next / Magisk.")
             return true
         }
         val r = su(installer)
@@ -388,38 +806,22 @@ object GlobalizerEngine {
             applyLines.add("bind_apk \"\$MODDIR/files/${it.file}\" \"$dst\" \"${it.pkg}\" \"${it.cnPkg}\"")
         }
         custLines.add("chmod 0755 \$MODPATH/apply.sh \$MODPATH/post-fs-data.sh \$MODPATH/service.sh")
-
         ZipOutputStream(FileOutputStream(outZip)).use { z ->
-            fun putStr(name: String, text: String) {
-                z.putNextEntry(ZipEntry(name))
-                z.write(text.toByteArray())
-                z.closeEntry()
-            }
-            putStr(
-                "module.prop",
-                "id=coloros_global_apks_overlay\nname=ColorOS 17 Global APKs Overlay\nversion=v1.0\nversionCode=100\nauthor=ColorOS Globalizer\ndescription=Systemless Global ColorOS 17 APKs (${items.size} apps)\n"
-            )
+            fun putStr(name: String, text: String) { z.putNextEntry(ZipEntry(name)); z.write(text.toByteArray()); z.closeEntry() }
+            putStr("module.prop", "id=coloros_global_apks_overlay\nname=ColorOS 17 Global APKs Overlay\nversion=v1.0\nversionCode=100\nauthor=ColorOS Globalizer\ndescription=Systemless Global ColorOS 17 APKs (${items.size} apps)\n")
             putStr("customize.sh", custLines.joinToString("\n") + "\n")
             putStr("apply.sh", applyLines.joinToString("\n") + "\n")
             putStr("post-fs-data.sh", "#!/system/bin/sh\nsh \"\${0%/*}/apply.sh\"\n")
             putStr("service.sh", "#!/system/bin/sh\nsh \"\${0%/*}/apply.sh\"\n")
             putStr("skip_mount", "")
         }
-        val ok = flashModuleZip(outZip, onLog)
+        val ok = flashModulePath(outZip.absolutePath, "ColorOS-Globalizer-GlobalApps.zip", onLog)
         outZip.delete()
         if (ok) onLog("Overlay ZIP установлен! Перезагрузите смартфон для применения.")
         return ok
     }
 
-    fun buildAndInstallRootPatch(
-        gms: Boolean,
-        discover: Boolean,
-        globalDoze: Boolean,
-        globalFeatures: Boolean,
-        desktop: Boolean,
-        carrier: Boolean,
-        onLog: (String) -> Unit,
-    ): Boolean {
+    fun buildAndInstallRootPatch(gms: Boolean, discover: Boolean, globalDoze: Boolean, globalFeatures: Boolean, desktop: Boolean, carrier: Boolean, onLog: (String) -> Unit): Boolean {
         val outZip = File.createTempFile("ColorOS-Globalizer-RootPatch", ".zip")
         val apply = mutableListOf(
             "#!/system/bin/sh",
@@ -448,18 +850,10 @@ object GlobalizerEngine {
             apply.add("if [ -f '$CONFIGS_DIR/global_deviceidle_whitelist.xml' ]; then cp -f '$CONFIGS_DIR/global_deviceidle_whitelist.xml' \"\$MODDIR/files/sys_deviceidle_whitelist.xml\"; fi")
             apply.add("bind_one \"\$MODDIR/files/sys_deviceidle_whitelist.xml\" \"/my_region/etc/battery/sys_deviceidle_whitelist.xml\"")
         }
-        if (desktop) {
-            apply.add("setprop persist.wm.debug.enforce_display_extended_mode true 2>/dev/null || true")
-        }
-        if (carrier) {
-            apply.add("for p in persist.dbg.ims_volte_enable persist.dbg.volte_avail_ovr persist.dbg.wfc_avail_ovr; do setprop \"\$p\" 1 2>/dev/null || true; done")
-        }
+        if (desktop) apply.add("setprop persist.wm.debug.enforce_display_extended_mode true 2>/dev/null || true")
+        if (carrier) apply.add("for p in persist.dbg.ims_volte_enable persist.dbg.volte_avail_ovr persist.dbg.wfc_avail_ovr; do setprop \"\$p\" 1 2>/dev/null || true; done")
         ZipOutputStream(FileOutputStream(outZip)).use { z ->
-            fun putStr(name: String, text: String) {
-                z.putNextEntry(ZipEntry(name))
-                z.write(text.toByteArray())
-                z.closeEntry()
-            }
+            fun putStr(name: String, text: String) { z.putNextEntry(ZipEntry(name)); z.write(text.toByteArray()); z.closeEntry() }
             putStr("module.prop", "id=coloros_globalizer_patch\nname=ColorOS Globalizer Root Patch\nversion=v1.3\nversionCode=130\nauthor=ColorOS Globalizer\ndescription=ColorOS Globalizer Android Root Patch\n")
             putStr("customize.sh", "#!/system/bin/sh\nmkdir -p \$MODPATH/files\nchmod 0755 \$MODPATH/apply.sh \$MODPATH/post-fs-data.sh \$MODPATH/service.sh\n")
             putStr("apply.sh", apply.joinToString("\n") + "\n")
@@ -469,61 +863,94 @@ object GlobalizerEngine {
             putStr("files/oplus_google_cn_gms_features.xml", "<?xml version=\"1.0\" encoding=\"utf-8\"?>\n<permissions>\n    <feature name=\"com.google.android.feature.GOOGLE_EXPERIENCE\" />\n    <feature name=\"com.google.android.feature.EXCHANGE_6_2\" />\n</permissions>\n")
             putStr("files/oplus.feature.control_cn_gms.xml", "<?xml version=\"1.0\" encoding=\"utf-8\"?>\n<oplus-config>\n    <oplus-feature name=\"oplus.software.country.cn_gms_restricted\" state=\"0\" />\n</oplus-config>\n")
         }
-        val ok = flashModuleZip(outZip, onLog)
+        val ok = flashModulePath(outZip.absolutePath, "ColorOS-Globalizer-RootPatch.zip", onLog)
         outZip.delete()
         if (ok) {
             su("sh /data/adb/modules_update/coloros_globalizer_patch/apply.sh 2>/dev/null || sh /data/adb/modules/coloros_globalizer_patch/apply.sh 2>/dev/null; am force-stop com.android.launcher")
-            onLog("Root-патч установлен и применён!")
+            onLog("Root-патч установлен и применён на лету!")
         }
         return ok
     }
 
-    fun runPreset(preset: String, githubMirror: String, onLog: (String) -> Unit) {
-        val snap = createSnapshot()
+    fun rollbackSnapshot(path: String, onLog: (String) -> Unit) {
+        val raw = su("cat '$path' 2>/dev/null").output
+        if (raw.isBlank()) { onLog("Не удалось прочитать снимок"); return }
+        val j = JSONObject(raw)
+        val acts = j.optJSONArray("actions") ?: JSONArray()
+        for (i in acts.length() - 1 downTo 0) {
+            val a = acts.getJSONObject(i)
+            val kind = a.optString("kind")
+            val target = a.optString("target")
+            val before = a.optJSONObject("before") ?: JSONObject()
+            when (kind) {
+                "pkg_disable", "pkg_remove" -> { su("pm install-existing --user 0 '$target' 2>/dev/null; pm enable '$target' 2>/dev/null"); onLog("[Откат пакета] $target восстановлен") }
+                "pkg_install" -> { su("pm uninstall --user 0 '$target' 2>/dev/null"); onLog("[Откат APK] $target удалён") }
+                "setting" -> {
+                    val parts = target.split(":", limit = 2)
+                    if (parts.size == 2) {
+                        val oldVal = before.optString("value", "null")
+                        if (oldVal == "null" || oldVal.isBlank()) su("settings delete ${parts[0]} ${parts[1]}")
+                        else su("settings put ${parts[0]} ${parts[1]} '$oldVal'")
+                        onLog("[Откат настройки] $target <- $oldVal")
+                    }
+                }
+                "root_mount" -> { su("umount '$target' 2>/dev/null; am force-stop com.android.launcher"); onLog("[Откат mount] umount $target") }
+            }
+        }
+        onLog("Откат снимка ${j.optString("id")} завершён.")
+    }
+
+    fun runPreset(preset: String, githubMirror: String, state: LiveFullState?, onLog: (String) -> Unit) {
         when (preset) {
             "balanced" -> {
-                setSetting("global", "package_verifier_enable", "0", snap, "Отключение проверки APK", onLog)
-                setSetting("secure", "oplus_app_install_check", "0", snap, "Отключение проверки ColorOS", onLog)
-                setSetting("global", "supportIndicatorEntryMenu", "1", snap, "Поиск по точкам на рабочем столе", onLog)
-                setSetting("secure", "speech_assist_power_wakeup", "0", snap, "Отключение Breeno на кнопке питания", onLog)
-                setSetting("secure", "oplus_gms_enable", "1", snap, "Включение GMS", onLog)
-                setSetting("system", "oplus_customize_ad_switch", "0", snap, "Отключение системной рекламы", onLog)
-                su("am force-stop com.android.launcher")
+                val preloads = state?.debloatItems?.filter { it.status == "enabled" && it.recommended }?.map { it.pkg }.orEmpty()
+                if (preloads.isNotEmpty()) debloatBatch(preloads, "disable", onLog)
+                applyTweaks(listOf("disable_apk_verifier", "global_search_dots", "disable_power_breeno", "side_swipe_disable_cn_feed", "fix_gms_and_aa", "disable_cn_telemetry_ads"), onLog)
+                val imp = state?.userApps?.filter { it.important }?.map { it.pkg }.orEmpty()
+                if (imp.isNotEmpty()) applyNotifyBattery(imp, "both", onLog)
                 onLog("Сбалансированный профиль применён!")
+            }
+            "max_noroot" -> {
+                val pre = state?.debloatItems?.filter { it.status == "enabled" && it.kind == "preload" }?.map { it.pkg }.orEmpty()
+                val sys = state?.debloatItems?.filter { it.status == "enabled" && it.kind == "system" }?.map { it.pkg }.orEmpty()
+                if (pre.isNotEmpty()) debloatBatch(pre, "remove", onLog)
+                if (sys.isNotEmpty()) debloatBatch(sys, "disable", onLog)
+                applyTweaks(listOf("disable_apk_verifier", "global_search_dots", "disable_power_breeno", "side_swipe_disable_cn_feed", "fix_gms_and_aa", "disable_cn_telemetry_ads", "fix_link_to_windows", "fix_nfc_mirpay", "fix_contacts_google_role"), onLog)
+                val all = state?.userApps?.map { it.pkg }.orEmpty()
+                if (all.isNotEmpty()) applyNotifyBattery(all, "both", onLog)
+                onLog("Профиль «Максимум» применён!")
             }
             "unlock_prep" -> {
                 for ((pkg, title) in UNLOCK_SERVICES) {
                     if (pkg == "com.coloros.deeptesting") continue
                     su("pm install-existing --user 0 '$pkg' 2>/dev/null; pm enable '$pkg' 2>/dev/null")
-                    onLog("[Сервис] $title ($pkg): восстановлен/активен")
+                    onLog("[Сервис] $title ($pkg): активен")
                 }
                 if (su("[ -f '$BUNDLED_DIR/DeepTesting.apk' ] && echo OK").output == "OK") {
                     val r = su("cp -f '$BUNDLED_DIR/DeepTesting.apk' /data/local/tmp/dt.apk && pm install -r -g /data/local/tmp/dt.apk; rm -f /data/local/tmp/dt.apk")
                     onLog("DeepTesting.apk: ${r.output}")
                 }
+                applyNotifyBattery(listOf("com.coloros.deeptesting", "com.oplus.account", "com.heytap.vip", "com.heytap.mcs"), "both", onLog)
                 onLog("Подготовка к разблокировке загрузчика завершена!")
             }
             "notify_all" -> {
-                val pkgs = su("pm list packages -3").output.lines().mapNotNull { it.removePrefix("package:").trim().takeIf { p -> p.isNotBlank() } }
-                for (p in pkgs) {
-                    su("pm grant $p android.permission.POST_NOTIFICATIONS 2>/dev/null; appops set $p POST_NOTIFICATION allow 2>/dev/null; dumpsys deviceidle whitelist +$p 2>/dev/null; appops set $p RUN_IN_BACKGROUND allow 2>/dev/null")
-                }
-                recordAction(snap, "notify", "all_user_apps", mapOf("count" to 0), mapOf("count" to pkgs.size), "Уведомления и Doze для ${pkgs.size} приложений")
-                onLog("Уведомления + Doze whitelist применены к ${pkgs.size} приложениям!")
+                val all = state?.userApps?.map { it.pkg }.orEmpty()
+                if (all.isNotEmpty()) applyNotifyBattery(all, "both", onLog)
             }
             "global_apps_full" -> {
                 su("pm uninstall com.xiaomi.calendar 2>/dev/null")
-                val pack = loadGlobalPack().filter { it.pkg in RECOMMENDED_GLOBAL_PKGS }
+                val snap = createSnapshot()
+                val pack = (state?.globalPack ?: emptyList()).filter { it.pkg in RECOMMENDED_GLOBAL_PKGS }
                 val needOverlay = mutableListOf<GlobalApkItem>()
                 for (it in pack) {
                     val ok = installGlobalApk(it, disableCn = true, githubMirror = githubMirror, snap = snap, onLog = onLog)
                     if (!ok) needOverlay.add(it)
                 }
                 if (needOverlay.isNotEmpty()) {
-                    onLog("Для ${needOverlay.size} системных APK с конфликтом подписи собираю Root Overlay ZIP...")
+                    onLog("Для ${needOverlay.size} системных APK собираю Root Overlay ZIP...")
                     buildAndInstallOverlayZip(needOverlay, onLog)
                 }
-                onLog("Замена CN → Global завершена!")
+                onLog("Полная замена CN → Global завершена!")
             }
         }
     }

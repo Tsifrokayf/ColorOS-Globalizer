@@ -270,8 +270,10 @@ button.btn.sm{padding:6px 10px;font-size:12px}
       <div class="toolbar-group">
         <button class="btn sm" onclick="selectRecommendedTweaks()">Выбрать рекомендованные</button>
         <button class="btn sm" onclick="toggleAllTweaks(false)">Снять выбор</button>
+        <button class="btn sm" onclick="refreshAll()">Перепроверить статус</button>
       </div>
       <div class="toolbar-group">
+        <span class="muted" id="tweaksAppliedCount" style="font-size:12.5px"></span>
         <button class="btn primary" onclick="applySelectedTweaks()">Применить выбранные твики</button>
       </div>
     </div>
@@ -354,9 +356,11 @@ button.btn.sm{padding:6px 10px;font-size:12px}
             <span><b>VoLTE / VoWiFi / 5G Carrier Props</b> — выставляет <code>persist.dbg.ims_volte_enable=1</code> и <code>wfc_avail_ovr=1</code>.</span>
           </label>
         </div>
+        <div id="rootPatchLiveStatus" style="font-size:12.5px;color:var(--muted);margin-bottom:10px"></div>
         <div style="display:flex;flex-wrap:wrap;gap:8px">
           <button class="btn primary" onclick="buildRootPatch(true)">Собрать и установить на телефон</button>
           <button class="btn" onclick="buildRootPatch(false)">Только собрать ZIP на ПК</button>
+          <button class="btn sm" onclick="refreshAll()">Перепроверить статус</button>
         </div>
       </div>
       <div class="card">
@@ -521,6 +525,7 @@ async function refreshAll() {
   renderGlobalPack();
   renderApkPairs();
   renderBundled();
+  renderRootLiveStatus();
   renderSyncAndChanged();
   renderSnapshots();
   document.getElementById('stSnaps').textContent = (st.snapshots || []).length;
@@ -658,23 +663,30 @@ function renderTweaks() {
   const list = document.getElementById('tweaksList');
   const tweaks = STATE.status?.tweaks || [];
   const hasRoot = !!STATE.status?.device_info?.has_root;
-  list.innerHTML = tweaks.map(t => `
+  const live = STATE.status?.live_status?.tweaks || {};
+  const appliedCnt = tweaks.filter(t => live[t.id]?.applied).length;
+  const cntEl = document.getElementById('tweaksAppliedCount');
+  if (cntEl) cntEl.textContent = `Применено: ${appliedCnt} / ${tweaks.length}`;
+  list.innerHTML = tweaks.map(t => {
+    const st = live[t.id];
+    const isApplied = !!st?.applied;
+    return `
     <div class="row">
       <label class="row-left" style="cursor:pointer;flex:1">
         <input type="checkbox" ${STATE.selectedTweaks.has(t.id)?'checked':''} onchange="toggleSet('selectedTweaks','${t.id}',this.checked)">
         <div>
           <div class="row-title">${t.title}</div>
-          <div class="row-sub">${t.description}</div>
+          <div class="row-sub">${t.description}${st?.detail ? `<br><span style="color:#94a3b8">Статус: ${st.detail}</span>` : ''}</div>
         </div>
       </label>
       <div class="row-meta">
+        <span class="badge ${isApplied?'enabled':''}">${isApplied?'Применён':'Не применён'}</span>
         <span class="badge">${t.category}</span>
         ${t.requires_root ? `<span class="badge root">${hasRoot?'Root OK':'Нужен Root'}</span>` : ''}
-        ${t.recommended ? '<span class="badge imp">Реком.</span>' : ''}
-        <button class="btn sm" onclick="applyTweaks(['${t.id}'])">Применить</button>
+        <button class="btn sm" onclick="applyTweaks(['${t.id}'])">${isApplied?'Повторить':'Применить'}</button>
       </div>
-    </div>
-  `).join('');
+    </div>`;
+  }).join('');
 }
 function selectRecommendedTweaks() {
   STATE.selectedTweaks.clear();
@@ -887,8 +899,16 @@ function renderGlobalPack() {
     return;
   }
   sub.textContent = `Доступно ${all.length} Global ColorOS 17 APK (для родных приложений с одинаковым package используйте «Системная замена (Root Overlay ZIP)»).`;
+  const installedSet = new Set(STATE.status?.live_status?.installed_pkgs || []);
+  const mountedTxt = STATE.status?.live_status?.mounted_text || '';
   const items = getFilteredGlobalPack();
-  box.innerHTML = items.map(it => `
+  box.innerHTML = items.map(it => {
+    const isMounted = mountedTxt.includes(it.file);
+    const isInst = installedSet.has(it.package);
+    const stBadge = isMounted
+      ? '<span class="badge enabled">Overlay активен</span>'
+      : (isInst ? '<span class="badge enabled">Установлен</span>' : '<span class="badge">Не установлен</span>');
+    return `
     <label class="row">
       <div class="row-left">
         <input type="checkbox" ${STATE.selectedGlobalPack.has(it.file)?'checked':''} onchange="toggleSet('selectedGlobalPack','${it.file}',this.checked)">
@@ -898,10 +918,11 @@ function renderGlobalPack() {
         </div>
       </div>
       <div class="row-meta">
-        <span class="badge ${it.category==='google'?'imp':it.category==='coloros'?'enabled':''}">${it.category==='google'?'Google':it.category==='coloros'?'ColorOS Global':'Прочее'}</span>
+        ${stBadge}
+        <span class="badge ${it.category==='google'?'imp':''}">${it.category==='google'?'Google':it.category==='coloros'?'ColorOS Global':'Прочее'}</span>
       </div>
-    </label>
-  `).join('');
+    </label>`;
+  }).join('');
 }
 function selectAllGlobalPack(val) {
   STATE.selectedGlobalPack.clear();
@@ -973,6 +994,23 @@ async function syncWithPhone() {
   (res.logs || []).forEach(log);
   if (!res.ok && res.error) log('Ошибка: ' + res.error);
   refreshAll();
+}
+
+function renderRootLiveStatus() {
+  const el = document.getElementById('rootPatchLiveStatus');
+  if (!el) return;
+  const rp = STATE.status?.live_status?.root_patch;
+  if (!rp) { el.textContent = 'Подключите устройство для проверки активных Root-патчей.'; return; }
+  const pill = (ok, lbl) => `<span class="badge ${ok?'enabled':''}" style="margin-right:6px;margin-bottom:4px;display:inline-block">${lbl}: ${ok?'Активен':'Нет'}</span>`;
+  el.innerHTML =
+    pill(rp.module_installed, 'Модуль RootPatch') +
+    pill(rp.overlay_installed, 'GlobalApps Overlay') +
+    pill(rp.gms, 'Global GMS') +
+    pill(rp.discover, 'Discover') +
+    pill(rp.global_doze, 'Doze XML') +
+    pill(rp.global_features, 'App Features') +
+    pill(rp.desktop, 'Desktop') +
+    pill(rp.carrier, 'VoLTE');
 }
 
 // --- ROOT PATCHES & BUNDLED TOOLS ---

@@ -754,3 +754,144 @@ class AdbClient:
         if not pulled:
             logs.append("На устройстве не найдено установленных Global-пакетов из каталога.")
         return {"ok": True, "pulled": pulled, "logs": logs}
+
+    # ------------------------------------------------------------------ #
+    #  Живая перепроверка статуса всех твиков, APK и Root-патчей
+    # ------------------------------------------------------------------ #
+    def inspect_live_status(self) -> dict[str, Any]:
+        script = " && ".join([
+            'echo "PV=$(settings get global package_verifier_enable 2>/dev/null)"',
+            'echo "OIC=$(settings get secure oplus_app_install_check 2>/dev/null)"',
+            'echo "DOTS=$(settings get global supportIndicatorEntryMenu 2>/dev/null)"',
+            'echo "BRN=$(settings get secure speech_assist_power_wakeup 2>/dev/null)"',
+            'echo "GMS=$(settings get secure oplus_gms_enable 2>/dev/null)"',
+            'echo "NFC=$(settings get secure nfc_payment_foreground 2>/dev/null)"',
+            'echo "AD1=$(settings get system oplus_customize_ad_switch 2>/dev/null)"',
+            'echo "AD2=$(settings get secure ad_switch 2>/dev/null)"',
+            'echo "DIALER=$(cmd role get-role-holders android.app.role.DIALER 2>/dev/null | tr "\n" " ")"',
+            'echo "SMS=$(cmd role get-role-holders android.app.role.SMS 2>/dev/null | tr "\n" " ")"',
+            'echo "P_GMS=$(getprop persist.sys.oplus.gservicesRestricted 2>/dev/null)"',
+            'echo "P_DESK=$(getprop persist.wm.debug.enforce_display_extended_mode 2>/dev/null)"',
+            'echo "P_VOLTE=$(getprop persist.dbg.ims_volte_enable 2>/dev/null)"',
+            'echo "---ENABLED---"', 'pm list packages -e --user 0 2>/dev/null',
+            'echo "---DISABLED---"', 'pm list packages -d --user 0 2>/dev/null',
+            'echo "---DOZE---"', 'dumpsys deviceidle whitelist 2>/dev/null',
+        ])
+        raw = self.shell(script, timeout=25)
+        kv: dict[str, str] = {}
+        enabled: set[str] = set()
+        disabled: set[str] = set()
+        doze_wl: set[str] = set()
+        section = "kv"
+        for line in raw.splitlines():
+            s = line.strip()
+            if s == "---ENABLED---":
+                section = "enabled"; continue
+            if s == "---DISABLED---":
+                section = "disabled"; continue
+            if s == "---DOZE---":
+                section = "doze"; continue
+            if section == "kv" and "=" in s:
+                k, v = s.split("=", 1)
+                kv[k] = v.strip()
+            elif section == "enabled" and s.startswith("package:"):
+                enabled.add(s.split("package:", 1)[1].strip())
+            elif section == "disabled" and s.startswith("package:"):
+                disabled.add(s.split("package:", 1)[1].strip())
+            elif section == "doze" and "," in s:
+                parts = s.split(",")
+                if len(parts) >= 2:
+                    doze_wl.add(parts[1].strip())
+
+        has_root = self.has_root()
+        mounts_txt = ""
+        reg_xml = ""
+        mod_patch = False
+        mod_overlay = False
+        if has_root:
+            _, r_out = self.su_shell(
+                'cat /proc/1/mounts 2>/dev/null | grep -E "oplus|my_region|my_stock|my_product|product|system_ext" || true; '
+                'echo "---REG---"; grep -E "REGION_NAME|enable_non_primary_sa_switch" /my_region/etc/extension/com.oplus.app-features.xml 2>/dev/null || true; '
+                'echo "---MODS---"; '
+                '[ -d /data/adb/modules/coloros_globalizer_patch ] || [ -d /data/adb/modules_update/coloros_globalizer_patch ] && echo PATCH_OK; '
+                '[ -d /data/adb/modules/coloros_global_apks_overlay ] || [ -d /data/adb/modules_update/coloros_global_apks_overlay ] && echo OVERLAY_OK',
+                timeout=15,
+            )
+            if "---REG---" in r_out:
+                mounts_txt, rest = r_out.split("---REG---", 1)
+                if "---MODS---" in rest:
+                    reg_xml, mods_txt = rest.split("---MODS---", 1)
+                    mod_patch = "PATCH_OK" in mods_txt
+                    mod_overlay = "OVERLAY_OK" in mods_txt
+
+        def is_off(pkg: str) -> bool:
+            return pkg in disabled or pkg not in enabled
+
+        discover_active = ("String:IN" in reg_xml) or ("com.oplus.app-features.xml" in mounts_txt)
+        tweaks_status = {
+            "disable_apk_verifier": {
+                "applied": kv.get("PV") == "0" and kv.get("OIC") == "0" and is_off("com.oplus.appdetail"),
+                "detail": f"verifier={kv.get('PV','?')}, check={kv.get('OIC','?')}, appdetail={'выкл' if is_off('com.oplus.appdetail') else 'вкл'}",
+            },
+            "global_search_dots": {
+                "applied": kv.get("DOTS") == "1",
+                "detail": f"supportIndicatorEntryMenu={kv.get('DOTS','?')}",
+            },
+            "disable_power_breeno": {
+                "applied": kv.get("BRN") == "0",
+                "detail": f"speech_assist_power_wakeup={kv.get('BRN','?')}",
+            },
+            "side_swipe_disable_cn_feed": {
+                "applied": is_off("com.coloros.assistantscreen"),
+                "detail": "Breeno Feed отключён" if is_off("com.coloros.assistantscreen") else "Breeno Feed активен",
+            },
+            "side_swipe_google_discover_root": {
+                "applied": discover_active,
+                "detail": "REGION_NAME=IN активен" if discover_active else "Не активно",
+            },
+            "fix_gms_and_aa": {
+                "applied": kv.get("GMS") == "1" and "com.google.android.gms" in doze_wl,
+                "detail": f"GMS={kv.get('GMS','?')}, Doze={'OK' if 'com.google.android.gms' in doze_wl else 'нет'}",
+            },
+            "fix_link_to_windows": {
+                "applied": is_off("com.oplus.heysynergy"),
+                "detail": "HeySynergy отключён" if is_off("com.oplus.heysynergy") else "HeySynergy активен",
+            },
+            "fix_nfc_mirpay": {
+                "applied": kv.get("NFC") == "1" and is_off("com.finshell.wallet"),
+                "detail": f"nfc_fg={kv.get('NFC','?')}, FinShell={'выкл' if is_off('com.finshell.wallet') else 'вкл'}",
+            },
+            "disable_cn_telemetry_ads": {
+                "applied": kv.get("AD1") == "0" and is_off("com.oplus.statistics.rom"),
+                "detail": f"ad_switch={kv.get('AD1','?')}, telemetry={'выкл' if is_off('com.oplus.statistics.rom') else 'вкл'}",
+            },
+            "fix_contacts_google_role": {
+                "applied": ("com.google.android.dialer" in kv.get("DIALER", "")) or ("com.google.android.apps.messaging" in kv.get("SMS", "")),
+                "detail": f"DIALER={kv.get('DIALER','') or '-'}, SMS={kv.get('SMS','') or '-'}",
+            },
+        }
+
+        root_patch_status = {
+            "module_installed": mod_patch,
+            "overlay_installed": mod_overlay,
+            "gms": kv.get("P_GMS") == "0" or "oplus_google_cn_gms_features.xml" in mounts_txt,
+            "discover": discover_active,
+            "global_doze": "sys_deviceidle_whitelist.xml" in mounts_txt,
+            "global_features": "enable_non_primary_sa_switch" in reg_xml,
+            "desktop": kv.get("P_DESK") == "true",
+            "carrier": kv.get("P_VOLTE") == "1",
+        }
+
+        unlock_status = {
+            pkg: ("enabled" if pkg in enabled else ("disabled" if pkg in disabled else "missing"))
+            for pkg, _ in catalog.UNLOCK_ACCOUNT_SERVICES
+        }
+
+        return {
+            "tweaks": tweaks_status,
+            "root_patch": root_patch_status,
+            "installed_pkgs": sorted(enabled),
+            "disabled_pkgs": sorted(disabled),
+            "mounted_text": mounts_txt,
+            "unlock_status": unlock_status,
+        }
