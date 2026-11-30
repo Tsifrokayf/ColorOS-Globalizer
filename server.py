@@ -87,6 +87,21 @@ class GlobalizerHandler(BaseHTTPRequestHandler):
         parsed = urllib.parse.urlparse(self.path)
         path = parsed.path
 
+        if path.startswith("/assets/"):
+            fname = Path(path.split("/assets/", 1)[1]).name
+            asset = WEB_DIR / "assets" / fname
+            if asset.is_file():
+                ctype = "image/jpeg" if fname.lower().endswith((".jpg", ".jpeg")) else ("image/png" if fname.lower().endswith(".png") else "application/octet-stream")
+                data = asset.read_bytes()
+                self.send_response(200)
+                self._send_cors()
+                self.send_header("Content-Type", ctype)
+                self.send_header("Content-Length", str(len(data)))
+                self.send_header("Cache-Control", "public, max-age=86400")
+                self.end_headers()
+                self.wfile.write(data)
+                return
+
         if path == "/" or path == "/index.html":
             html = (WEB_DIR / "index.html").read_bytes()
             self.send_response(200)
@@ -471,6 +486,18 @@ class GlobalizerHandler(BaseHTTPRequestHandler):
                 snap = make_snapshot(client)
                 res = client.install_bundled_file(filename, snap)
                 res["snapshot_id"] = snap["id"] if snap["actions"] else None
+                self._send_json(res)
+                return
+
+            if path == "/api/uninstall_bundled":
+                filename = body.get("filename", "")
+                res = client.uninstall_bundled_file(filename)
+                self._send_json(res)
+                return
+
+            if path == "/api/uninstall_root_module":
+                module_id = body.get("module_id", "coloros_globalizer_patch")
+                res = client.uninstall_root_module(module_id)
                 self._send_json(res)
                 return
 

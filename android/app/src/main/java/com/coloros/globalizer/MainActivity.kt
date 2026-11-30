@@ -6,6 +6,7 @@ import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.compose.ui.platform.LocalContext
 import androidx.activity.compose.setContent
+import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.horizontalScroll
@@ -18,7 +19,11 @@ import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
@@ -35,9 +40,9 @@ class MainActivity : ComponentActivity() {
                 colorScheme = darkColorScheme(
                     primary = Color(0xFFE11D48),
                     secondary = Color(0xFF22C55E),
-                    background = Color(0xFF0D0F14),
-                    surface = Color(0xFF151821),
-                    surfaceVariant = Color(0xFF1D2230),
+                    background = Color.Transparent,
+                    surface = Color(0xC9141822),
+                    surfaceVariant = Color(0xD41D2230),
                 )
             ) {
                 GlobalizerApp()
@@ -114,21 +119,45 @@ fun GlobalizerApp() {
 
     val tabs = listOf("Профили", "Деблоат", "Твики", "Global APK", "Root-патчи", "Уведомления", "Бэкапы", "Разблокировка")
 
-    Scaffold(
-        containerColor = MaterialTheme.colorScheme.background,
-        topBar = {
-            Column(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .background(MaterialTheme.colorScheme.surface)
-                    .statusBarsPadding()
-                    .padding(horizontal = 14.dp, vertical = 10.dp)
-            ) {
-                Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.SpaceBetween, modifier = Modifier.fillMaxWidth()) {
-                    Column(modifier = Modifier.weight(1f)) {
-                        Text("ColorOS Globalizer", fontSize = 18.sp, fontWeight = FontWeight.Bold, color = Color.White)
-                        Text(GlobalizerEngine.deviceLabel(), fontSize = 11.5.sp, color = Color(0xFF94A3B8))
-                    }
+    Box(modifier = Modifier.fillMaxSize().background(Color(0xFF0B0D12))) {
+        Image(
+            painter = painterResource(id = R.drawable.bg_app),
+            contentDescription = null,
+            contentScale = ContentScale.Crop,
+            modifier = Modifier.fillMaxSize(),
+        )
+        Box(
+            modifier = Modifier
+                .fillMaxSize()
+                .background(
+                    Brush.verticalGradient(
+                        listOf(Color(0xA60B0D12), Color(0xBF0B0D12), Color(0xE00B0D12))
+                    )
+                )
+        )
+        Scaffold(
+            containerColor = Color.Transparent,
+            topBar = {
+                Column(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .background(Color(0xD612151E))
+                        .statusBarsPadding()
+                        .padding(horizontal = 14.dp, vertical = 10.dp)
+                ) {
+                    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.SpaceBetween, modifier = Modifier.fillMaxWidth()) {
+                        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp), modifier = Modifier.weight(1f)) {
+                            Image(
+                                painter = painterResource(id = R.drawable.ic_brand),
+                                contentDescription = null,
+                                contentScale = ContentScale.Crop,
+                                modifier = Modifier.size(36.dp).clip(RoundedCornerShape(10.dp)),
+                            )
+                            Column {
+                                Text("ColorOS Globalizer", fontSize = 17.sp, fontWeight = FontWeight.Bold, color = Color.White)
+                                Text(GlobalizerEngine.deviceLabel(), fontSize = 11.sp, color = Color(0xFF94A3B8))
+                            }
+                        }
                     Row(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalAlignment = Alignment.CenterVertically) {
                         Button(
                             onClick = {
@@ -473,19 +502,44 @@ fun GlobalizerApp() {
                                         onClick = { runAsync("Сборка и установка Root-патча") { GlobalizerEngine.buildAndInstallRootPatch(rpGms, rpWearos, rpDiscover, rpDoze, rpFeatures, rpDesktop, rpCarrier, it) } },
                                         modifier = Modifier.fillMaxWidth()
                                     ) { Text("Собрать и установить Root-патч") }
+                                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.fillMaxWidth()) {
+                                        OutlinedButton(
+                                            onClick = { runAsync("Удаление RootPatch") { GlobalizerEngine.uninstallRootModule("coloros_globalizer_patch", it) } },
+                                            modifier = Modifier.weight(1f),
+                                            contentPadding = PaddingValues(horizontal = 8.dp, vertical = 4.dp),
+                                        ) { Text("Удалить RootPatch", fontSize = 11.5.sp, color = Color(0xFFFCA5A5)) }
+                                        OutlinedButton(
+                                            onClick = { runAsync("Удаление GlobalApps Overlay") { GlobalizerEngine.uninstallRootModule("coloros_global_apks_overlay", it) } },
+                                            modifier = Modifier.weight(1f),
+                                            contentPadding = PaddingValues(horizontal = 8.dp, vertical = 4.dp),
+                                        ) { Text("Удалить Overlay", fontSize = 11.5.sp, color = Color(0xFFFCA5A5)) }
+                                    }
                                 }
                             }
                         }
                         item { Text("Встроенные APK и ZIP-модули (bundled_apks/)", fontWeight = FontWeight.Bold, color = Color.White, modifier = Modifier.padding(top = 4.dp)) }
                         items(live?.bundledFiles ?: emptyList()) { b ->
                             Surface(shape = RoundedCornerShape(10.dp), color = MaterialTheme.colorScheme.surface, modifier = Modifier.fillMaxWidth()) {
-                                Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.padding(12.dp)) {
-                                    Column(modifier = Modifier.weight(1f)) {
-                                        Text(b.name, fontSize = 13.sp, fontWeight = FontWeight.SemiBold, color = Color.White)
-                                        Text("${b.sizeMb} MB · ${if (b.isZip) "Root ZIP-модуль" else "Android APK"}", fontSize = 11.sp, color = Color(0xFF94A3B8))
+                                Column(modifier = Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                                    Row(verticalAlignment = Alignment.CenterVertically) {
+                                        Column(modifier = Modifier.weight(1f)) {
+                                            Text(b.name, fontSize = 13.sp, fontWeight = FontWeight.SemiBold, color = Color.White)
+                                            Text("${b.sizeMb} MB · ${if (b.isZip) "Root ZIP-модуль" else "Android APK"}", fontSize = 11.sp, color = Color(0xFF94A3B8))
+                                        }
+                                        StatusPill(if (b.installed) "Установлен" else "Не стоит", b.installed)
                                     }
-                                    Button(onClick = { runAsync("Установка ${b.name}") { GlobalizerEngine.installBundledFile(b, it) } }, contentPadding = PaddingValues(horizontal = 12.dp, vertical = 4.dp)) {
-                                        Text("Установить", fontSize = 11.sp)
+                                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.fillMaxWidth()) {
+                                        Button(
+                                            onClick = { runAsync("Установка ${b.name}") { GlobalizerEngine.installBundledFile(b, it) } },
+                                            modifier = Modifier.weight(1f),
+                                            contentPadding = PaddingValues(horizontal = 10.dp, vertical = 4.dp)
+                                        ) { Text(if (b.installed) "Переустановить" else "Установить", fontSize = 11.5.sp) }
+                                        if (b.installed) {
+                                            OutlinedButton(
+                                                onClick = { runAsync("Удаление ${b.name}") { GlobalizerEngine.uninstallBundledFile(b, it) } },
+                                                contentPadding = PaddingValues(horizontal = 12.dp, vertical = 4.dp)
+                                            ) { Text("Удалить", fontSize = 11.5.sp, color = Color(0xFFFCA5A5)) }
+                                        }
                                     }
                                 }
                             }
@@ -600,13 +654,14 @@ fun GlobalizerApp() {
                 }
             }
             Spacer(Modifier.height(6.dp))
-            Surface(shape = RoundedCornerShape(10.dp), color = Color(0xFF090B0F), modifier = Modifier.fillMaxWidth().height(96.dp)) {
+            Surface(shape = RoundedCornerShape(10.dp), color = Color(0xDB090B0F), modifier = Modifier.fillMaxWidth().height(96.dp)) {
                 LazyColumn(modifier = Modifier.padding(8.dp)) {
                     items(logs.reversed()) { line ->
                         Text(line, fontSize = 10.5.sp, fontFamily = FontFamily.Monospace, color = Color(0xFFCBD5E1))
                     }
                 }
             }
+        }
         }
     }
 }

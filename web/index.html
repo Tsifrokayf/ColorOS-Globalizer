@@ -4,15 +4,16 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>ColorOS Globalizer — Глобализация китайской ColorOS</title>
+<link rel="icon" type="image/png" href="/assets/icon.png">
 <style>
 :root{
   --bg:#0b0e14;
-  --bg2:#111622;
-  --card:#151c2c;
-  --card-hover:#1a2235;
-  --border:#232e44;
+  --bg2:rgba(17,22,34,.82);
+  --card:rgba(21,28,44,.78);
+  --card-hover:rgba(26,34,53,.88);
+  --border:rgba(255,255,255,.10);
   --text:#edf2f7;
-  --muted:#8b99b5;
+  --muted:#9aa8c4;
   --accent:#e52521;
   --accent-soft:rgba(229,37,33,.15);
   --green:#10b981;
@@ -26,11 +27,12 @@
 *{box-sizing:border-box;margin:0;padding:0}
 body{
   font-family:-apple-system,BlinkMacSystemFont,"SF Pro Text","Segoe UI",Roboto,Inter,sans-serif;
-  background:var(--bg);
+  background:linear-gradient(180deg, rgba(11,14,20,.62) 0%, rgba(11,14,20,.88) 45%, rgba(11,14,20,.96) 100%), url('/assets/banner.jpg') center top / cover no-repeat fixed var(--bg);
   color:var(--text);
   line-height:1.45;
   min-height:100vh;
 }
+.card{backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px)}
 .app{
   max-width:1280px;
   margin:0 auto;
@@ -182,7 +184,7 @@ button.btn.sm{padding:6px 10px;font-size:12px}
 <div class="app">
   <header>
     <div class="brand">
-      <div class="brand-logo">G</div>
+      <img src="/assets/icon.png" alt="ColorOS Globalizer" style="width:44px;height:44px;border-radius:12px;object-fit:cover;box-shadow:0 4px 16px rgba(229,37,33,.45);border:1px solid rgba(255,255,255,.18)">
       <div>
         <h1>ColorOS Globalizer</h1>
         <p>Максимальная глобализация китайской ColorOS · ADB + Root-опции + полный откат</p>
@@ -367,6 +369,8 @@ button.btn.sm{padding:6px 10px;font-size:12px}
         <div style="display:flex;flex-wrap:wrap;gap:8px">
           <button class="btn primary" onclick="buildRootPatch(true)">Собрать и установить на телефон</button>
           <button class="btn" onclick="buildRootPatch(false)">Только собрать ZIP на ПК</button>
+          <button class="btn amber" onclick="uninstallRootMod('coloros_globalizer_patch')">Удалить RootPatch</button>
+          <button class="btn sm" onclick="uninstallRootMod('coloros_global_apks_overlay')">Удалить GlobalApps Overlay</button>
           <button class="btn sm" onclick="refreshAll()">Перепроверить статус</button>
         </div>
       </div>
@@ -1025,19 +1029,26 @@ function renderRootLiveStatus() {
 function renderBundled() {
   const box = document.getElementById('bundledList');
   const items = STATE.status?.bundled_files || [];
+  const bStatus = STATE.status?.live_status?.bundled_status || {};
   if (!items.length) {
     box.innerHTML = '<div class="muted">В папке bundled_apks/ пока пусто.</div>';
     return;
   }
-  box.innerHTML = items.map(f => `
+  box.innerHTML = items.map(f => {
+    const inst = !!bStatus[f.name];
+    return `
     <div class="row">
       <div>
         <div class="row-title">${f.name}</div>
         <div class="row-sub">${f.kind.toUpperCase()} · ${f.size_mb} MB</div>
       </div>
-      <button class="btn sm ${f.kind==='zip'?'amber':'green'}" onclick="installBundled('${f.name}')">${f.kind==='zip'?'Установить модуль':'Установить APK'}</button>
-    </div>
-  `).join('');
+      <div class="row-meta">
+        <span class="badge ${inst?'enabled':''}">${inst?'Установлен':'Не установлен'}</span>
+        <button class="btn sm ${f.kind==='zip'?'amber':'green'}" onclick="installBundled('${f.name}')">${inst?'Переустановить':(f.kind==='zip'?'Установить модуль':'Установить APK')}</button>
+        ${inst ? `<button class="btn sm" style="border-color:rgba(239,68,68,.55);color:#fca5a5" onclick="uninstallBundled('${f.name}')">Удалить</button>` : ''}
+      </div>
+    </div>`;
+  }).join('');
 }
 
 async function installBundled(filename) {
@@ -1049,6 +1060,28 @@ async function installBundled(filename) {
   (res.logs || []).forEach(log);
   if (!res.ok && res.error) log('Ошибка: ' + res.error);
   if (res.snapshot_id) log(`Создан снимок для отката: ${res.snapshot_id}`);
+  refreshAll();
+}
+
+async function uninstallBundled(filename) {
+  log(`Удаляю ${filename}...`);
+  const res = await api('/api/uninstall_bundled', {
+    method:'POST', headers:{'Content-Type':'application/json'},
+    body: JSON.stringify({filename}),
+  });
+  (res.logs || []).forEach(log);
+  if (!res.ok && res.error) log('Ошибка: ' + res.error);
+  refreshAll();
+}
+
+async function uninstallRootMod(module_id) {
+  log(`Удаляю Root-модуль ${module_id}...`);
+  const res = await api('/api/uninstall_root_module', {
+    method:'POST', headers:{'Content-Type':'application/json'},
+    body: JSON.stringify({module_id}),
+  });
+  (res.logs || []).forEach(log);
+  if (!res.ok && res.error) log('Ошибка: ' + res.error);
   refreshAll();
 }
 

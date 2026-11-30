@@ -742,13 +742,78 @@ class AdbClient:
                     logs.append(out[:600])
                 # Если это наш модуль ColorOS Globalizer — сразу применяем apply.sh без перезагрузки!
                 if "ColorOS-Globalizer" in zip_path.name:
-                    self.su_shell("sh /data/adb/modules/coloros_globalizer_patch/apply.sh || sh /data/adb/modules_update/coloros_globalizer_patch/apply.sh")
+                    mod_id = "coloros_global_apks_overlay" if "GlobalApps" in zip_path.name else "coloros_globalizer_patch"
+                    self.su_shell(
+                        f"if [ -f /data/adb/modules_update/{mod_id}/apply.sh ]; then "
+                        f"sh /data/adb/modules_update/{mod_id}/apply.sh; "
+                        f"elif [ -f /data/adb/modules/{mod_id}/apply.sh ]; then "
+                        f"sh /data/adb/modules/{mod_id}/apply.sh; fi"
+                    )
                     self.shell_rc("am", "force-stop", "com.android.launcher")
                     logs.append("apply.sh выполнен сразу на лету + лаунчер перезапущен.")
                 return {"ok": True, "installed_directly": True, "logs": logs}
 
         logs.append("CLI-установщик KSU/Magisk не найден — установите ZIP из /sdcard/Download/ через менеджер KernelSU-Next / Magisk.")
         return {"ok": True, "installed_directly": False, "logs": logs}
+
+    BUNDLED_TARGETS: dict[str, tuple[str, str]] = {
+        "AddOn-GoogleNews.zip": ("zip", "GoogleNewsOnCOS16"),
+        "LSPosed-v2.0.2-7668-release.zip": ("zip", "zygisk_lsposed"),
+        "ColorOS-Globalizer-RootPatch.zip": ("zip", "coloros_globalizer_patch"),
+        "ColorOS-Globalizer-GlobalApps.zip": ("zip", "coloros_global_apks_overlay"),
+        "DeepTesting.apk": ("apk", "com.coloros.deeptesting"),
+        "Lsposed-manager.apk": ("apk", "org.lsposed.manager"),
+        "LuckyTool_v1.3.4.20950.apk": ("apk", "com.luckyzyx.luckytool"),
+        "Oplus+Assistant+Hook.apk": ("apk", "com.xdreamllc.oplus"),
+        "ColorOS-Globalizer-1.0.0.apk": ("apk", "com.kostubet.globalizer"),
+    }
+
+    def uninstall_root_module(self, module_id: str) -> dict[str, Any]:
+        logs: list[str] = []
+        if not self.has_root():
+            return {"ok": False, "logs": ["Требуется Root (su) для удаления модуля."]}
+        safe_id = re.sub(r"[^A-Za-z0-9._-]+", "", module_id)
+        if not safe_id:
+            return {"ok": False, "logs": ["Неверный ID модуля"]}
+        cmd = (
+            f"for d in /data/adb/modules/{safe_id} /data/adb/modules_update/{safe_id}; do "
+            f"  [ -f \"$d/uninstall.sh\" ] && sh \"$d/uninstall.sh\" 2>/dev/null || true; "
+            f"done; "
+            f"if [ -x /data/adb/ksud ]; then /data/adb/ksud module uninstall '{safe_id}' 2>/dev/null || true; "
+            f"elif [ -x /data/adb/ksu/bin/ksud ]; then /data/adb/ksu/bin/ksud module uninstall '{safe_id}' 2>/dev/null || true; "
+            f"elif [ -x /data/adb/apd ]; then /data/adb/apd module uninstall '{safe_id}' 2>/dev/null || true; fi; "
+            f"[ -d /data/adb/modules/{safe_id} ] && touch /data/adb/modules/{safe_id}/remove; "
+            f"rm -rf /data/adb/modules_update/{safe_id} 2>/dev/null || true; "
+            f"echo REMOVED_OK"
+        )
+        rc, out = self.su_shell(cmd, timeout=30)
+        if safe_id == "coloros_globalizer_patch":
+            self.su_shell(
+                "for p in /my_product/etc/permissions/oplus_google_cn_gms_features.xml "
+                "/my_product/etc/permissions/oplus.feature.control_cn_gms.xml "
+                "/my_product/etc/config/sys_gms_download_app_whitelist.xml "
+                "/my_region/etc/extension/com.oplus.app-features.xml "
+                "/my_region/etc/battery/sys_deviceidle_whitelist.xml; do umount -l \"$p\" 2>/dev/null || true; done"
+            )
+            self.shell_rc("am", "force-stop", "com.android.launcher")
+        logs.append(f"Модуль {safe_id} удалён / помечен на удаление (перезагрузите смартфон для полной очистки).")
+        if out:
+            logs.append(out[:300])
+        return {"ok": rc == 0 or "REMOVED_OK" in out, "logs": logs}
+
+    def uninstall_bundled_file(self, filename: str) -> dict[str, Any]:
+        safe = Path(filename).name
+        target = self.BUNDLED_TARGETS.get(safe)
+        if not target:
+            return {"ok": False, "logs": [f"Неизвестный пакет/модуль для {safe}"]}
+        kind, ident = target
+        if kind == "zip":
+            return self.uninstall_root_module(ident)
+        rc, out = self.shell_rc("pm", "uninstall", ident)
+        if rc != 0:
+            rc, out = self.shell_rc("pm", "uninstall", "--user", "0", ident)
+        ok = rc == 0 or "success" in out.lower()
+        return {"ok": ok, "logs": [f"Удаление {safe} ({ident}): {out or ('OK' if ok else 'Ошибка')}"]}
 
     def install_bundled_file(self, filename: str, snap: dict | None) -> dict[str, Any]:
         from . import root_module
@@ -837,23 +902,28 @@ class AdbClient:
         has_root = self.has_root()
         mounts_txt = ""
         reg_xml = ""
-        mod_patch = False
-        mod_overlay = False
+        gms_xml = ""
+        active_mods: set[str] = set()
         if has_root:
             _, r_out = self.su_shell(
                 'cat /proc/1/mounts 2>/dev/null | grep -E "oplus|my_region|my_stock|my_product|product|system_ext" || true; '
                 'echo "---REG---"; grep -E "REGION_NAME|enable_non_primary_sa_switch" /my_region/etc/extension/com.oplus.app-features.xml 2>/dev/null || true; '
+                'echo "---GMSXML---"; cat /my_product/etc/permissions/oplus_google_cn_gms_features.xml 2>/dev/null || true; '
                 'echo "---MODS---"; '
-                '[ -d /data/adb/modules/coloros_globalizer_patch ] || [ -d /data/adb/modules_update/coloros_globalizer_patch ] && echo PATCH_OK; '
-                '[ -d /data/adb/modules/coloros_global_apks_overlay ] || [ -d /data/adb/modules_update/coloros_global_apks_overlay ] && echo OVERLAY_OK',
+                'for d in /data/adb/modules/* /data/adb/modules_update/*; do '
+                '  [ -d "$d" ] && [ ! -f "$d/remove" ] && basename "$d"; '
+                'done 2>/dev/null || true',
                 timeout=15,
             )
             if "---REG---" in r_out:
                 mounts_txt, rest = r_out.split("---REG---", 1)
-                if "---MODS---" in rest:
-                    reg_xml, mods_txt = rest.split("---MODS---", 1)
-                    mod_patch = "PATCH_OK" in mods_txt
-                    mod_overlay = "OVERLAY_OK" in mods_txt
+                if "---GMSXML---" in rest:
+                    reg_xml, rest2 = rest.split("---GMSXML---", 1)
+                    if "---MODS---" in rest2:
+                        gms_xml, mods_txt = rest2.split("---MODS---", 1)
+                        active_mods = {m.strip() for m in mods_txt.splitlines() if m.strip()}
+        mod_patch = "coloros_globalizer_patch" in active_mods
+        mod_overlay = "coloros_global_apks_overlay" in active_mods
 
         def is_off(pkg: str) -> bool:
             return pkg in disabled or pkg not in enabled
@@ -906,18 +976,24 @@ class AdbClient:
             },
         }
 
-        wearos_clean = (not kv.get("FEAT_CN", "").strip()) and (kv.get("P_WEAR") == "false" or "oplus_google_cn_gms_features.xml" in mounts_txt)
+        gms_xml_clean = bool(gms_xml.strip()) and ("services_updater" not in gms_xml) and ("cn.google.services" not in gms_xml)
+        wearos_clean = (gms_xml_clean or not kv.get("FEAT_CN", "").strip()) and (kv.get("P_WEAR") == "false")
         root_patch_status = {
             "module_installed": mod_patch,
             "overlay_installed": mod_overlay,
             "gms": kv.get("P_GMS") == "0" or "oplus_google_cn_gms_features.xml" in mounts_txt,
             "wearos": wearos_clean,
+            "wearos_reboot_needed": wearos_clean and bool(kv.get("FEAT_CN", "").strip()),
             "discover": discover_active,
             "global_doze": "sys_deviceidle_whitelist.xml" in mounts_txt,
             "global_features": "enable_non_primary_sa_switch" in reg_xml,
             "desktop": kv.get("P_DESK") == "true",
             "carrier": kv.get("P_VOLTE") == "1",
         }
+
+        bundled_status: dict[str, bool] = {}
+        for fname, (kind, ident) in self.BUNDLED_TARGETS.items():
+            bundled_status[fname] = (ident in active_mods) if kind == "zip" else (ident in enabled)
 
         unlock_status = {
             pkg: ("enabled" if pkg in enabled else ("disabled" if pkg in disabled else "missing"))
@@ -927,6 +1003,8 @@ class AdbClient:
         return {
             "tweaks": tweaks_status,
             "root_patch": root_patch_status,
+            "bundled_status": bundled_status,
+            "active_modules": sorted(active_mods),
             "installed_pkgs": sorted(enabled),
             "disabled_pkgs": sorted(disabled),
             "mounted_text": mounts_txt,

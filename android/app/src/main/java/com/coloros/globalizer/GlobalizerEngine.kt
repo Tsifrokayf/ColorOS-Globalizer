@@ -62,6 +62,8 @@ data class BundledFileItem(
     val path: String,
     val sizeMb: Double,
     val isZip: Boolean,
+    val targetId: String,
+    val installed: Boolean,
 )
 
 data class RootPatchLiveStatus(
@@ -238,6 +240,18 @@ object GlobalizerEngine {
         "com.google.android.dialer", "com.google.android.contacts", "com.discord",
     )
 
+    val BUNDLED_TARGETS = mapOf(
+        "AddOn-GoogleNews.zip" to ("zip" to "GoogleNewsOnCOS16"),
+        "LSPosed-v2.0.2-7668-release.zip" to ("zip" to "zygisk_lsposed"),
+        "ColorOS-Globalizer-RootPatch.zip" to ("zip" to "coloros_globalizer_patch"),
+        "ColorOS-Globalizer-GlobalApps.zip" to ("zip" to "coloros_global_apks_overlay"),
+        "DeepTesting.apk" to ("apk" to "com.coloros.deeptesting"),
+        "Lsposed-manager.apk" to ("apk" to "org.lsposed.manager"),
+        "LuckyTool_v1.3.4.20950.apk" to ("apk" to "com.luckyzyx.luckytool"),
+        "Oplus+Assistant+Hook.apk" to ("apk" to "com.xdreamllc.oplus"),
+        "ColorOS-Globalizer-1.0.0.apk" to ("apk" to "com.kostubet.globalizer"),
+    )
+
     fun su(cmd: String): ShellResult {
         return try {
             val p = ProcessBuilder("su", "-c", cmd)
@@ -276,9 +290,9 @@ object GlobalizerEngine {
             echo "---DOZE---"; dumpsys deviceidle whitelist 2>/dev/null
             echo "---MOUNTS---"; cat /proc/1/mounts 2>/dev/null | grep -E "oplus|my_region|my_stock|my_product|product|system_ext" || true
             echo "---REG---"; grep -E "REGION_NAME|enable_non_primary_sa_switch" /my_region/etc/extension/com.oplus.app-features.xml 2>/dev/null || true
+            echo "---GMSXML---"; cat /my_product/etc/permissions/oplus_google_cn_gms_features.xml 2>/dev/null || true
             echo "---MODS---"
-            ([ -d /data/adb/modules/coloros_globalizer_patch ] || [ -d /data/adb/modules_update/coloros_globalizer_patch ]) && echo PATCH_OK
-            ([ -d /data/adb/modules/coloros_global_apks_overlay ] || [ -d /data/adb/modules_update/coloros_global_apks_overlay ]) && echo OVERLAY_OK
+            for d in /data/adb/modules/* /data/adb/modules_update/*; do [ -d "${'$'}d" ] && [ ! -f "${'$'}d/remove" ] && basename "${'$'}d"; done 2>/dev/null || true
         """.trimIndent()
 
         val raw = if (rootOk) su(probeCmd).output else ""
@@ -289,7 +303,8 @@ object GlobalizerEngine {
         val doze = mutableSetOf<String>()
         val mountsSb = StringBuilder()
         val regSb = StringBuilder()
-        val modsSb = StringBuilder()
+        val gmsXmlSb = StringBuilder()
+        val activeMods = mutableSetOf<String>()
 
         var section = "kv"
         for (line in raw.lines()) {
@@ -301,6 +316,7 @@ object GlobalizerEngine {
                 "---DOZE---" -> { section = "doze"; continue }
                 "---MOUNTS---" -> { section = "mounts"; continue }
                 "---REG---" -> { section = "reg"; continue }
+                "---GMSXML---" -> { section = "gmsxml"; continue }
                 "---MODS---" -> { section = "mods"; continue }
             }
             when (section) {
@@ -317,13 +333,14 @@ object GlobalizerEngine {
                 }
                 "mounts" -> mountsSb.appendLine(s)
                 "reg" -> regSb.appendLine(s)
-                "mods" -> modsSb.appendLine(s)
+                "gmsxml" -> gmsXmlSb.appendLine(s)
+                "mods" -> if (s.isNotBlank()) activeMods.add(s)
             }
         }
 
         val mountsTxt = mountsSb.toString()
         val regTxt = regSb.toString()
-        val modsTxt = modsSb.toString()
+        val gmsXmlTxt = gmsXmlSb.toString()
 
         fun isOff(pkg: String): Boolean = pkg in disabled || pkg !in enabled
         fun pkgStatus(pkg: String): String = when {
@@ -389,10 +406,11 @@ object GlobalizerEngine {
             ),
         )
 
-        val wearosClean = kv["FEAT_CN"].orEmpty().isBlank() && (kv["P_WEAR"] == "false" || "oplus_google_cn_gms_features.xml" in mountsTxt)
+        val gmsXmlClean = gmsXmlTxt.isNotBlank() && ("services_updater" !in gmsXmlTxt) && ("cn.google.services" !in gmsXmlTxt)
+        val wearosClean = (gmsXmlClean || kv["FEAT_CN"].orEmpty().isBlank()) && (kv["P_WEAR"] == "false")
         val rootStatus = RootPatchLiveStatus(
-            moduleInstalled = "PATCH_OK" in modsTxt,
-            overlayInstalled = "OVERLAY_OK" in modsTxt,
+            moduleInstalled = "coloros_globalizer_patch" in activeMods,
+            overlayInstalled = "coloros_global_apks_overlay" in activeMods,
             gms = kv["P_GMS"] == "0" || "oplus_google_cn_gms_features.xml" in mountsTxt,
             wearos = wearosClean,
             discover = discoverActive,
@@ -403,7 +421,7 @@ object GlobalizerEngine {
         )
 
         val globalPack = loadGlobalPack(enabled, mountsTxt)
-        val bundledFiles = loadBundledFiles()
+        val bundledFiles = loadBundledFiles(enabled, activeMods)
         val userApps = user3.map { pkg ->
             UserAppItem(pkg = pkg, important = pkg in IMPORTANT_APPS, dozeWhitelisted = pkg in doze)
         }.sortedWith(compareByDescending<UserAppItem> { it.important }.thenBy { it.pkg })
@@ -464,7 +482,7 @@ object GlobalizerEngine {
         }
     }
 
-    private fun loadBundledFiles(): List<BundledFileItem> {
+    private fun loadBundledFiles(enabledPkgs: Set<String>, activeMods: Set<String>): List<BundledFileItem> {
         val out = su("for f in '$BUNDLED_DIR'/*; do [ -f \"\$f\" ] && echo \"\$(basename \"\$f\")|\$(stat -c%s \"\$f\" 2>/dev/null || echo 0)\"; done").output
         if (out.isBlank()) return emptyList()
         return out.lines().mapNotNull { line ->
@@ -473,11 +491,21 @@ object GlobalizerEngine {
             val name = parts[0].trim()
             if (!name.endsWith(".apk", true) && !name.endsWith(".zip", true)) return@mapNotNull null
             val sz = (parts[1].trim().toLongOrNull() ?: 0L) / (1024.0 * 1024.0)
+            val isZip = name.endsWith(".zip", true)
+            val target = BUNDLED_TARGETS[name]
+            val targetId = target?.second ?: ""
+            val installed = when (target?.first) {
+                "zip" -> targetId in activeMods
+                "apk" -> targetId in enabledPkgs
+                else -> false
+            }
             BundledFileItem(
                 name = name,
                 path = "$BUNDLED_DIR/$name",
                 sizeMb = (sz * 100).toInt() / 100.0,
-                isZip = name.endsWith(".zip", true),
+                isZip = isZip,
+                targetId = targetId,
+                installed = installed,
             )
         }
     }
@@ -765,12 +793,51 @@ object GlobalizerEngine {
 
     fun installBundledFile(item: BundledFileItem, onLog: (String) -> Unit) {
         if (item.isZip) {
-            val f = File(item.path)
             flashModulePath(item.path, item.name, onLog)
         } else {
             val tmp = "/data/local/tmp/cg_bundled.apk"
             val r = su("cp -f '${item.path}' '$tmp' && pm install -r -g '$tmp'; RC=${'$'}?; rm -f '$tmp'; exit ${'$'}RC")
             onLog("${item.name}: ${r.output}")
+        }
+    }
+
+    fun uninstallRootModule(moduleId: String, onLog: (String) -> Unit) {
+        val safe = moduleId.replace(Regex("[^A-Za-z0-9._-]"), "")
+        if (safe.isBlank()) return
+        val cmd = """
+            for d in /data/adb/modules/$safe /data/adb/modules_update/$safe; do
+              [ -f "${'$'}d/uninstall.sh" ] && sh "${'$'}d/uninstall.sh" 2>/dev/null || true
+            done
+            if [ -x /data/adb/ksud ]; then /data/adb/ksud module uninstall '$safe' 2>/dev/null || true
+            elif [ -x /data/adb/ksu/bin/ksud ]; then /data/adb/ksu/bin/ksud module uninstall '$safe' 2>/dev/null || true
+            elif [ -x /data/adb/apd ]; then /data/adb/apd module uninstall '$safe' 2>/dev/null || true; fi
+            [ -d /data/adb/modules/$safe ] && touch /data/adb/modules/$safe/remove
+            rm -rf /data/adb/modules_update/$safe 2>/dev/null || true
+        """.trimIndent()
+        val r = su(cmd)
+        if (safe == "coloros_globalizer_patch") {
+            su(
+                "for p in /my_product/etc/permissions/oplus_google_cn_gms_features.xml " +
+                    "/my_product/etc/permissions/oplus.feature.control_cn_gms.xml " +
+                    "/my_product/etc/config/sys_gms_download_app_whitelist.xml " +
+                    "/my_region/etc/extension/com.oplus.app-features.xml " +
+                    "/my_region/etc/battery/sys_deviceidle_whitelist.xml; do umount -l \"\$p\" 2>/dev/null || true; done; " +
+                    "am force-stop com.android.launcher"
+            )
+        }
+        onLog("Модуль $safe удалён / помечен на удаление (перезагрузите смартфон для полной очистки). ${r.output.take(120)}")
+    }
+
+    fun uninstallBundledFile(item: BundledFileItem, onLog: (String) -> Unit) {
+        if (item.targetId.isBlank()) {
+            onLog("Неизвестный ID для ${item.name}")
+            return
+        }
+        if (item.isZip) {
+            uninstallRootModule(item.targetId, onLog)
+        } else {
+            val r = su("pm uninstall '${item.targetId}' 2>/dev/null || pm uninstall --user 0 '${item.targetId}'")
+            onLog("Удаление ${item.name} (${item.targetId}): ${r.output.ifBlank { "OK" }}")
         }
     }
 
@@ -846,29 +913,36 @@ object GlobalizerEngine {
         val apply = mutableListOf(
             "#!/system/bin/sh",
             "MODDIR=\"\${0%/*}\"",
-            "bind_one() { SRC=\"\$1\"; DST=\"\$2\"; [ -f \"\$SRC\" ] && [ -f \"\$DST\" ] || return 0; chmod 0644 \"\$SRC\"; chown 0:0 \"\$SRC\"; chcon u:object_r:system_file:s0 \"\$SRC\" 2>/dev/null || true; grep -q \" \$DST \" /proc/1/mounts 2>/dev/null || mount --bind \"\$SRC\" \"\$DST\" 2>/dev/null || true; }",
+            "PATH=/data/adb/ksu/bin:/data/adb/ap/bin:/system/bin:\$PATH",
+            "bind_one() { SRC=\"\$1\"; DST=\"\$2\"; [ -f \"\$SRC\" ] && [ -f \"\$DST\" ] || return 0; chmod 0644 \"\$SRC\"; chown 0:0 \"\$SRC\"; chcon u:object_r:system_file:s0 \"\$SRC\" 2>/dev/null || true; umount -l \"\$DST\" 2>/dev/null || umount \"\$DST\" 2>/dev/null || true; mount --bind \"\$SRC\" \"\$DST\" 2>/dev/null || true; mount -o remount,bind,ro \"\$DST\" 2>/dev/null || true; }",
         )
         if (gms || wearos) {
             apply.add("bind_one \"\$MODDIR/files/oplus_google_cn_gms_features.xml\" \"/my_product/etc/permissions/oplus_google_cn_gms_features.xml\"")
             apply.add("bind_one \"\$MODDIR/files/oplus.feature.control_cn_gms.xml\" \"/my_product/etc/permissions/oplus.feature.control_cn_gms.xml\"")
             apply.add("setprop persist.sys.oplus.gservicesRestricted 0 2>/dev/null || true")
+            apply.add("command -v resetprop >/dev/null 2>&1 && resetprop persist.sys.oplus.gservicesRestricted 0 2>/dev/null || true")
         }
         if (wearos) {
             apply.add("for f in /product/etc/permissions/cn.google.services.xml /system/etc/permissions/cn.google.services.xml /system_ext/etc/permissions/cn.google.services.xml /my_product/etc/permissions/cn.google.services.xml; do bind_one \"\$MODDIR/files/empty_permissions.xml\" \"\$f\"; done")
             apply.add("setprop persist.sys.bluetooth.wearcheck_support false 2>/dev/null || true")
+            apply.add("command -v resetprop >/dev/null 2>&1 && resetprop -n persist.sys.bluetooth.wearcheck_support false 2>/dev/null || true")
+            apply.add("command -v resetprop >/dev/null 2>&1 && resetprop persist.sys.bluetooth.wearcheck_support false 2>/dev/null || true")
             apply.add("pm enable com.google.android.gms/com.google.android.gms.wearable.service.WearableService 2>/dev/null || true")
             apply.add("pm enable com.google.android.gms/com.google.android.gms.wearable.service.WearableControlService 2>/dev/null || true")
         }
         if (discover || globalFeatures) {
             apply.add("REG_XML=\"/my_region/etc/extension/com.oplus.app-features.xml\"")
             apply.add("TMP_XML=\"\$MODDIR/files/patched_region_features.xml\"")
-            apply.add("if [ -f \"\$REG_XML\" ]; then cp -f \"\$REG_XML\" \"\$TMP_XML\"")
+            apply.add("umount -l \"\$REG_XML\" 2>/dev/null || umount \"\$REG_XML\" 2>/dev/null || true")
+            apply.add("if [ -f \"\$REG_XML\" ]; then")
+            apply.add("  grep -v '</extend_features>' \"\$REG_XML\" > \"\$TMP_XML\"")
             if (discover) {
-                apply.add("  if grep -q 'com.android.launcher.REGION_NAME' \"\$TMP_XML\"; then sed -E 's/(com\\.android\\.launcher\\.REGION_NAME[^>]*args=\"String:)[^\"]*(\")/\\1IN\\2/g' \"\$TMP_XML\" > \"\$TMP_XML.1\" && mv \"\$TMP_XML.1\" \"\$TMP_XML\"; else sed 's|</extend_features>|\t<app_feature name=\"com.android.launcher.REGION_NAME\" args=\"String:IN\"/>\n</extend_features>|' \"\$TMP_XML\" > \"\$TMP_XML.1\" && mv \"\$TMP_XML.1\" \"\$TMP_XML\"; fi")
+                apply.add("  if grep -q 'com.android.launcher.REGION_NAME' \"\$TMP_XML\"; then sed -E 's/(com\\.android\\.launcher\\.REGION_NAME[^>]*args=\"String:)[^\"]*(\")/\\1IN\\2/g' \"\$TMP_XML\" > \"\$TMP_XML.1\" && mv \"\$TMP_XML.1\" \"\$TMP_XML\"; else printf '\\t<app_feature name=\"com.android.launcher.REGION_NAME\" args=\"String:IN\"/>\\n' >> \"\$TMP_XML\"; fi")
             }
             if (globalFeatures) {
-                apply.add("  if ! grep -q 'enable_non_primary_sa_switch' \"\$TMP_XML\"; then sed 's|</extend_features>|\t<app_feature name=\"com.android.phone.simsettings.enable_non_primary_sa_switch\" args=\"boolean:true\"/>\n</extend_features>|' \"\$TMP_XML\" > \"\$TMP_XML.1\" && mv \"\$TMP_XML.1\" \"\$TMP_XML\"; fi")
+                apply.add("  if ! grep -q 'enable_non_primary_sa_switch' \"\$TMP_XML\"; then printf '\\t<app_feature name=\"com.android.phone.simsettings.enable_non_primary_sa_switch\" args=\"boolean:true\"/>\\n' >> \"\$TMP_XML\"; fi")
             }
+            apply.add("  printf '</extend_features>\\n' >> \"\$TMP_XML\"")
             apply.add("  bind_one \"\$TMP_XML\" \"\$REG_XML\"")
             apply.add("fi")
         }
@@ -876,25 +950,32 @@ object GlobalizerEngine {
             apply.add("if [ -f '$CONFIGS_DIR/global_deviceidle_whitelist.xml' ]; then cp -f '$CONFIGS_DIR/global_deviceidle_whitelist.xml' \"\$MODDIR/files/sys_deviceidle_whitelist.xml\"; fi")
             apply.add("bind_one \"\$MODDIR/files/sys_deviceidle_whitelist.xml\" \"/my_region/etc/battery/sys_deviceidle_whitelist.xml\"")
         }
-        if (desktop) apply.add("setprop persist.wm.debug.enforce_display_extended_mode true 2>/dev/null || true")
-        if (carrier) apply.add("for p in persist.dbg.ims_volte_enable persist.dbg.volte_avail_ovr persist.dbg.wfc_avail_ovr; do setprop \"\$p\" 1 2>/dev/null || true; done")
+        if (desktop) {
+            apply.add("setprop persist.wm.debug.enforce_display_extended_mode true 2>/dev/null || true")
+            apply.add("command -v resetprop >/dev/null 2>&1 && resetprop persist.wm.debug.enforce_display_extended_mode true 2>/dev/null || true")
+        }
+        if (carrier) {
+            apply.add("for p in persist.dbg.ims_volte_enable persist.dbg.volte_avail_ovr persist.dbg.wfc_avail_ovr; do setprop \"\$p\" 1 2>/dev/null || true; command -v resetprop >/dev/null 2>&1 && resetprop \"\$p\" 1 2>/dev/null || true; done")
+        }
+        val uninstallSh = "#!/system/bin/sh\nfor p in /my_product/etc/permissions/oplus_google_cn_gms_features.xml /my_product/etc/permissions/oplus.feature.control_cn_gms.xml /my_region/etc/extension/com.oplus.app-features.xml /my_region/etc/battery/sys_deviceidle_whitelist.xml; do umount -l \"\$p\" 2>/dev/null || true; done\n"
         ZipOutputStream(FileOutputStream(outZip)).use { z ->
             fun putStr(name: String, text: String) { z.putNextEntry(ZipEntry(name)); z.write(text.toByteArray()); z.closeEntry() }
-            putStr("module.prop", "id=coloros_globalizer_patch\nname=ColorOS Globalizer Root Patch\nversion=v1.3\nversionCode=130\nauthor=ColorOS Globalizer\ndescription=ColorOS Globalizer Android Root Patch\n")
-            putStr("customize.sh", "#!/system/bin/sh\nmkdir -p \$MODPATH/files\nchmod 0755 \$MODPATH/apply.sh \$MODPATH/post-fs-data.sh \$MODPATH/service.sh\n")
+            putStr("module.prop", "id=coloros_globalizer_patch\nname=ColorOS Globalizer Root Patch\nversion=v1.4\nversionCode=140\nauthor=ColorOS Globalizer\ndescription=ColorOS Globalizer Android Root Patch\n")
+            putStr("customize.sh", "#!/system/bin/sh\nmkdir -p \$MODPATH/files\nchmod 0755 \$MODPATH/apply.sh \$MODPATH/post-fs-data.sh \$MODPATH/service.sh \$MODPATH/uninstall.sh\n")
             putStr("apply.sh", apply.joinToString("\n") + "\n")
             putStr("post-fs-data.sh", "#!/system/bin/sh\nsh \"\${0%/*}/apply.sh\"\n")
             putStr("service.sh", "#!/system/bin/sh\nsh \"\${0%/*}/apply.sh\"\n")
+            putStr("uninstall.sh", uninstallSh)
             putStr("skip_mount", "")
-            putStr("files/oplus_google_cn_gms_features.xml", "<?xml version=\"1.0\" encoding=\"utf-8\"?>\n<permissions>\n    <feature name=\"com.google.android.feature.GOOGLE_EXPERIENCE\" />\n    <feature name=\"com.google.android.feature.EXCHANGE_6_2\" />\n</permissions>\n")
-            putStr("files/oplus.feature.control_cn_gms.xml", "<?xml version=\"1.0\" encoding=\"utf-8\"?>\n<oplus-config>\n    <oplus-feature name=\"oplus.software.country.cn_gms_restricted\" state=\"0\" />\n</oplus-config>\n")
+            putStr("files/oplus_google_cn_gms_features.xml", "<?xml version=\"1.0\" encoding=\"utf-8\"?>\n<permissions>\n    <feature name=\"com.google.android.feature.GOOGLE_BUILD\" />\n    <feature name=\"com.google.android.feature.GOOGLE_EXPERIENCE\" />\n    <feature name=\"com.google.android.feature.EXCHANGE_6_2\" />\n    <feature name=\"com.google.android.paid.chrome\" />\n    <feature name=\"com.google.android.paid.gms\" />\n    <feature name=\"com.google.android.feature.TURBO_PRELOAD\" />\n    <feature name=\"com.google.android.feature.WELLBEING\" />\n</permissions>\n")
+            putStr("files/oplus.feature.control_cn_gms.xml", "<?xml version=\"1.0\" encoding=\"utf-8\"?>\n<oplus-config>\n    <oplus-feature name=\"oplus.software.display_extended_mode\" />\n</oplus-config>\n")
             putStr("files/empty_permissions.xml", "<?xml version=\"1.0\" encoding=\"utf-8\"?>\n<permissions>\n</permissions>\n")
         }
         val ok = flashModulePath(outZip.absolutePath, "ColorOS-Globalizer-RootPatch.zip", onLog)
         outZip.delete()
         if (ok) {
-            su("sh /data/adb/modules_update/coloros_globalizer_patch/apply.sh 2>/dev/null || sh /data/adb/modules/coloros_globalizer_patch/apply.sh 2>/dev/null; am force-stop com.android.launcher")
-            onLog("Root-патч установлен и применён на лету!")
+            su("if [ -f /data/adb/modules_update/coloros_globalizer_patch/apply.sh ]; then sh /data/adb/modules_update/coloros_globalizer_patch/apply.sh; elif [ -f /data/adb/modules/coloros_globalizer_patch/apply.sh ]; then sh /data/adb/modules/coloros_globalizer_patch/apply.sh; fi; am force-stop com.android.launcher")
+            onLog("Root-патч установлен и применён на лету! (Для сброса кеша Wear OS в PackageManager перезагрузите смартфон.)")
         }
         return ok
     }

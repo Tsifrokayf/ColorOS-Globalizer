@@ -4,20 +4,22 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>ColorOS Globalizer — Веб-версия для ПК (WebUSB ADB + Local)</title>
+<link rel="icon" type="image/png" href="./assets/icon.png">
 <style>
 :root{
-  --bg:#0d0f14;--bg2:#151821;--bg3:#1d2230;--card:#141822;
-  --border:rgba(255,255,255,.08);--text:#eef2f7;--muted:#93a0b8;
+  --bg:#0d0f14;--bg2:rgba(21,24,33,.84);--bg3:rgba(29,34,48,.86);--card:rgba(20,24,34,.80);
+  --border:rgba(255,255,255,.10);--text:#eef2f7;--muted:#a1aec4;
   --accent:#e11d48;--accent2:#fb7185;--green:#22c55e;--amber:#f59e0b;--blue:#3b82f6;
   --radius:14px;
 }
 *{box-sizing:border-box;margin:0;padding:0}
 body{
   font-family:-apple-system,BlinkMacSystemFont,"SF Pro Display","Segoe UI",Roboto,sans-serif;
-  background:radial-gradient(1200px 600px at 80% -10%, rgba(225,29,72,.14), transparent 60%),
-             radial-gradient(900px 500px at 10% 0%, rgba(59,130,246,.12), transparent 55%), var(--bg);
+  background:linear-gradient(180deg, rgba(13,15,20,.58) 0%, rgba(13,15,20,.88) 42%, rgba(13,15,20,.96) 100%),
+             url('./assets/banner.jpg') center top / cover no-repeat fixed var(--bg);
   color:var(--text);min-height:100vh;line-height:1.45;
 }
+.card{backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px)}
 .app{max-width:1280px;margin:0 auto;padding:18px 20px 44px}
 header{
   display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap;
@@ -104,7 +106,7 @@ input[type="text"]:focus{border-color:var(--accent2)}
 <div class="app">
   <header>
     <div class="brand">
-      <div class="brand-logo">G</div>
+      <img src="./assets/icon.png" alt="ColorOS Globalizer" style="width:44px;height:44px;border-radius:12px;object-fit:cover;box-shadow:0 4px 18px rgba(225,29,72,.45);border:1px solid rgba(255,255,255,.2)">
       <div>
         <h1>ColorOS Globalizer · Web PC</h1>
         <p>Работает прямо из браузера по USB (WebUSB ADB) или через локальный сервер · ColorOS 15/16/17</p>
@@ -254,8 +256,10 @@ input[type="text"]:focus{border-color:var(--accent2)}
         <div id="rootLivePills" style="margin:10px 0 14px;display:flex;flex-wrap:wrap;gap:6px"></div>
         <p style="margin-bottom:12px">Готовый универсальный модуль <b>ColorOS-Globalizer-RootPatch.zip</b> (Global GMS Unlock + фикс Global-часов Wear OS / Galaxy Watch + Google Discover REGION_NAME=IN + Global Doze Whitelist + 5G SA + Desktop Mode) уже собран в GitHub Release v1.0.0.</p>
         <div style="display:flex;flex-wrap:wrap;gap:8px">
-          <button class="btn primary" onclick="installGitHubReleaseAsset('ColorOS-Globalizer-RootPatch.zip', true)">Установить RootPatch.zip на телефон</button>
-          <a class="btn" href="https://github.com/Tsifrokayf/ColorOS-Globalizer/releases/download/v1.0.0/ColorOS-Globalizer-RootPatch.zip">Скачать ZIP</a>
+          <button class="btn primary" onclick="installGitHubReleaseAsset('ColorOS-Globalizer-RootPatch.zip', true)">Установить RootPatch.zip</button>
+          <button class="btn amber" onclick="uninstallRootMod('coloros_globalizer_patch')">Удалить RootPatch</button>
+          <button class="btn sm" onclick="uninstallRootMod('coloros_global_apks_overlay')">Удалить Overlay</button>
+          <a class="btn sm" href="https://github.com/Tsifrokayf/ColorOS-Globalizer/releases/download/v1.0.0/ColorOS-Globalizer-RootPatch.zip">Скачать ZIP</a>
         </div>
       </div>
       <div class="card">
@@ -430,14 +434,14 @@ const REC_GLOBAL_PKGS = new Set([
 ]);
 
 const BUNDLED_TOOLS = [
-  {name:'ColorOS-Globalizer-1.0.0.apk',desc:'Автономное Android-приложение ColorOS Globalizer',isZip:false},
-  {name:'ColorOS-Globalizer-RootPatch.zip',desc:'Полный Root-патч (GMS + Wear OS + Discover + Doze XML + 5G SA)',isZip:true},
-  {name:'DeepTesting.apk',desc:'Приложение заявки на разблокировку загрузчика (OnePlus 16)',isZip:false},
-  {name:'LSPosed-v2.0.2-7668-release.zip',desc:'LSPosed Zygisk-модуль',isZip:true},
-  {name:'Lsposed-manager.apk',desc:'Менеджер LSPosed',isZip:false},
-  {name:'LuckyTool_v1.3.4.20950.apk',desc:'LSPosed-модуль тонкой настройки ColorOS',isZip:false},
-  {name:'Oplus+Assistant+Hook.apk',desc:'Перехватчик ассистента для Google/Gemini',isZip:false},
-  {name:'AddOn-GoogleNews.zip',desc:'Модуль Google Discover для лаунчера ColorOS',isZip:true},
+  {name:'ColorOS-Globalizer-1.0.0.apk',desc:'Автономное Android-приложение ColorOS Globalizer',isZip:false,target:'com.kostubet.globalizer'},
+  {name:'ColorOS-Globalizer-RootPatch.zip',desc:'Полный Root-патч (GMS + Wear OS + Discover + Doze XML + 5G SA)',isZip:true,target:'coloros_globalizer_patch'},
+  {name:'DeepTesting.apk',desc:'Приложение заявки на разблокировку загрузчика (OnePlus 16)',isZip:false,target:'com.coloros.deeptesting'},
+  {name:'LSPosed-v2.0.2-7668-release.zip',desc:'LSPosed Zygisk-модуль',isZip:true,target:'zygisk_lsposed'},
+  {name:'Lsposed-manager.apk',desc:'Менеджер LSPosed',isZip:false,target:'org.lsposed.manager'},
+  {name:'LuckyTool_v1.3.4.20950.apk',desc:'LSPosed-модуль тонкой настройки ColorOS',isZip:false,target:'com.luckyzyx.luckytool'},
+  {name:'Oplus+Assistant+Hook.apk',desc:'Перехватчик ассистента для Google/Gemini',isZip:false,target:'com.xdreamllc.oplus'},
+  {name:'AddOn-GoogleNews.zip',desc:'Модуль Google Discover для лаунчера ColorOS',isZip:true,target:'GoogleNewsOnCOS16'},
 ];
 
 const STATE = {
@@ -448,6 +452,7 @@ const STATE = {
   debloat: [],
   tweaksLive: {},
   rootLive: {},
+  bundledStatus: {},
   globalPack: [],
   installedSet: new Set(),
   mountedTxt: '',
@@ -583,6 +588,7 @@ async function refreshAll() {
       STATE.hasRoot = !!info.has_root;
       STATE.tweaksLive = st.live_status?.tweaks || {};
       STATE.rootLive = st.live_status?.root_patch || {};
+      STATE.bundledStatus = st.live_status?.bundled_status || {};
       STATE.installedSet = new Set(st.live_status?.installed_pkgs || []);
       STATE.mountedTxt = st.live_status?.mounted_text || '';
       STATE.unlockStatus = st.live_status?.unlock_status || {};
@@ -642,30 +648,39 @@ async function refreshAll() {
     STATE.deviceInfo = { model: `${kv.BRAND || ''} ${kv.MODEL || 'Android'}`.trim(), android: kv.ANDROID || '?' };
     STATE.hasRoot = (kv.ROOT || '').includes('uid=0');
 
-    let mountsTxt = '', regXml = '', modPatch = false, modOverlay = false;
+    let mountsTxt = '', regXml = '', gmsXml = '', activeMods = new Set();
     if (STATE.hasRoot) {
       const rOut = await adbSu(
         'cat /proc/1/mounts 2>/dev/null | grep -E "oplus|my_region|my_stock|my_product|product|system_ext" || true; ' +
         'echo "---REG---"; grep -E "REGION_NAME|enable_non_primary_sa_switch" /my_region/etc/extension/com.oplus.app-features.xml 2>/dev/null || true; ' +
+        'echo "---GMSXML---"; cat /my_product/etc/permissions/oplus_google_cn_gms_features.xml 2>/dev/null || true; ' +
         'echo "---MODS---"; ' +
-        '([ -d /data/adb/modules/coloros_globalizer_patch ] || [ -d /data/adb/modules_update/coloros_globalizer_patch ]) && echo PATCH_OK; ' +
-        '([ -d /data/adb/modules/coloros_global_apks_overlay ] || [ -d /data/adb/modules_update/coloros_global_apks_overlay ]) && echo OVERLAY_OK'
+        'for d in /data/adb/modules/* /data/adb/modules_update/*; do [ -d "$d" ] && [ ! -f "$d/remove" ] && basename "$d"; done 2>/dev/null || true'
       );
       if (rOut.includes('---REG---')) {
         const [m, rest] = rOut.split('---REG---');
         mountsTxt = m;
-        if (rest.includes('---MODS---')) {
-          const [rx, md] = rest.split('---MODS---');
-          regXml = rx; modPatch = md.includes('PATCH_OK'); modOverlay = md.includes('OVERLAY_OK');
+        if (rest.includes('---GMSXML---')) {
+          const [rx, rest2] = rest.split('---GMSXML---');
+          regXml = rx;
+          if (rest2.includes('---MODS---')) {
+            const [gx, md] = rest2.split('---MODS---');
+            gmsXml = gx;
+            activeMods = new Set(md.split('\n').map(s => s.trim()).filter(Boolean));
+          }
         }
       }
     }
+    const modPatch = activeMods.has('coloros_globalizer_patch');
+    const modOverlay = activeMods.has('coloros_global_apks_overlay');
+    const gmsXmlClean = gmsXml.trim().length > 0 && !gmsXml.includes('services_updater') && !gmsXml.includes('cn.google.services');
     const isOff = p => disabled.has(p) || !enabled.has(p);
     const pkgSt = p => enabled.has(p) ? 'enabled' : (disabled.has(p) ? 'disabled' : 'removed');
     const discOk = regXml.includes('String:IN') || mountsTxt.includes('com.oplus.app-features.xml');
 
     STATE.installedSet = enabled;
     STATE.mountedTxt = mountsTxt;
+    STATE.bundledStatus = Object.fromEntries(BUNDLED_TOOLS.map(t => [t.name, t.isZip ? activeMods.has(t.target) : enabled.has(t.target)]));
     STATE.debloat = [
       ...CN_PRELOADS.map(([pkg,title,desc]) => ({pkg,title,desc,kind:'preload',rec:true,status:pkgSt(pkg)})),
       ...CN_SYSTEM_BLOAT.map(([pkg,title,desc,rec]) => ({pkg,title,desc,kind:'system',rec,status:pkgSt(pkg)})),
@@ -687,7 +702,7 @@ async function refreshAll() {
       module_installed: modPatch,
       overlay_installed: modOverlay,
       gms: kv.P_GMS==='0' || mountsTxt.includes('oplus_google_cn_gms_features.xml'),
-      wearos: !(kv.FEAT_CN||'').trim() && (kv.P_WEAR==='false' || mountsTxt.includes('oplus_google_cn_gms_features.xml')),
+      wearos: (gmsXmlClean || !(kv.FEAT_CN||'').trim()) && kv.P_WEAR==='false',
       discover: discOk,
       global_doze: mountsTxt.includes('sys_deviceidle_whitelist.xml'),
       global_features: regXml.includes('enable_non_primary_sa_switch'),
@@ -763,6 +778,7 @@ function updateHeaderAndUI() {
   renderTweaks();
   renderGlobalPack();
   renderRootLive();
+  renderTools();
   renderNotify();
   renderSnapshots();
   renderUnlock();
@@ -863,7 +879,9 @@ function renderRootLive() {
 }
 
 function renderTools() {
-  document.getElementById('toolsList').innerHTML = BUNDLED_TOOLS.map(t => `
+  document.getElementById('toolsList').innerHTML = BUNDLED_TOOLS.map(t => {
+    const inst = !!STATE.bundledStatus[t.name];
+    return `
     <div class="row">
       <div class="row-left">
         <div>
@@ -872,11 +890,45 @@ function renderTools() {
         </div>
       </div>
       <div class="row-meta">
-        <a class="btn sm" href="${GH_V1}/${encodeURIComponent(t.name)}" target="_blank" rel="noopener">Скачать</a>
-        <button class="btn sm primary" onclick="installGitHubReleaseAsset('${t.name}', ${t.isZip})">На телефон</button>
+        <span class="badge ${inst?'ok':''}">${inst?'Установлен':'Не установлен'}</span>
+        <a class="btn sm" href="${GH_V1}/${encodeURIComponent(t.name)}" target="_blank" rel="noopener">↓</a>
+        <button class="btn sm primary" onclick="installGitHubReleaseAsset('${t.name}', ${t.isZip})">${inst?'Обновить':'Установить'}</button>
+        ${inst ? `<button class="btn sm" style="border-color:rgba(239,68,68,.55);color:#fca5a5" onclick="uninstallBundledTool('${t.name}', ${t.isZip}, '${t.target}')">Удалить</button>` : ''}
       </div>
-    </div>`).join('');
+    </div>`;
+  }).join('');
 }
+
+window.uninstallRootMod = async (modId) => {
+  if (!ensureConn()) return;
+  if (STATE.mode === 'local') {
+    const r = await fetch(`${LOCAL_BASE}/api/uninstall_root_module`, {method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({module_id:modId})}).then(x=>x.json());
+    (r.logs||[]).forEach(log); return refreshAll();
+  }
+  if (!STATE.hasRoot) return log('Требуется Root для удаления модуля.');
+  log(`Удаляю Root-модуль ${modId}...`);
+  await adbSu(
+    `for d in /data/adb/modules/${modId} /data/adb/modules_update/${modId}; do [ -f "$d/uninstall.sh" ] && sh "$d/uninstall.sh" 2>/dev/null || true; done; ` +
+    `([ -x /data/adb/ksud ] && /data/adb/ksud module uninstall '${modId}') || ([ -x /data/adb/ksu/bin/ksud ] && /data/adb/ksu/bin/ksud module uninstall '${modId}') || true; ` +
+    `[ -d /data/adb/modules/${modId} ] && touch /data/adb/modules/${modId}/remove; rm -rf /data/adb/modules_update/${modId}; ` +
+    `if [ "${modId}" = "coloros_globalizer_patch" ]; then for p in /my_product/etc/permissions/oplus_google_cn_gms_features.xml /my_product/etc/permissions/oplus.feature.control_cn_gms.xml /my_product/etc/config/sys_gms_download_app_whitelist.xml /my_region/etc/extension/com.oplus.app-features.xml /my_region/etc/battery/sys_deviceidle_whitelist.xml; do umount -l "$p" 2>/dev/null || true; done; am force-stop com.android.launcher; fi`
+  );
+  log(`Модуль ${modId} удалён (перезагрузите смартфон для полной очистки).`);
+  await refreshAll();
+};
+
+window.uninstallBundledTool = async (name, isZip, target) => {
+  if (!ensureConn()) return;
+  if (STATE.mode === 'local') {
+    const r = await fetch(`${LOCAL_BASE}/api/uninstall_bundled`, {method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({filename:name})}).then(x=>x.json());
+    (r.logs||[]).forEach(log); return refreshAll();
+  }
+  if (isZip) return window.uninstallRootMod(target);
+  log(`Удаляю ${name} (${target})...`);
+  const out = await adbShell(`pm uninstall '${target}' 2>/dev/null || pm uninstall --user 0 '${target}'`);
+  log(out.trim() || 'Удалено.');
+  await refreshAll();
+};
 
 function renderNotify() {
   const q = (document.getElementById('notifySearch')?.value || '').trim().toLowerCase();
@@ -1113,7 +1165,12 @@ window.installGitHubReleaseAsset = async (name, isZip) => {
     if (!dl.includes('OK')) return log('Ошибка скачивания модуля: ' + dl.slice(-150));
     if (!STATE.hasRoot) return log(`Модуль сохранён в ${dst} — прошейте его в KernelSU-Next / Magisk.`);
     const out = await adbSu(`([ -x /data/adb/ksud ] && /data/adb/ksud module install '${dst}') || ([ -x /data/adb/ksu/bin/ksud ] && /data/adb/ksu/bin/ksud module install '${dst}') || (command -v magisk >/dev/null && magisk --install-module '${dst}')`);
-    log(out || 'Модуль установлен! Перезагрузите смартфон.');
+    log(out || 'Модуль установлен!');
+    if (name.includes('ColorOS-Globalizer')) {
+      const mid = name.includes('GlobalApps') ? 'coloros_global_apks_overlay' : 'coloros_globalizer_patch';
+      await adbSu(`[ -f /data/adb/modules_update/${mid}/apply.sh ] && sh /data/adb/modules_update/${mid}/apply.sh || sh /data/adb/modules/${mid}/apply.sh; am force-stop com.android.launcher`);
+      log('apply.sh выполнен на лету + лаунчер перезапущен (для полного сброса кеша Wear OS в системе перезагрузите смартфон).');
+    }
     await refreshAll();
   } else {
     const acts = [];

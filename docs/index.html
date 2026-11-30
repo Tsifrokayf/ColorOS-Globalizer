@@ -4,13 +4,14 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>ColorOS Globalizer — Глобализация ColorOS 17 (ПК + Android)</title>
+  <link rel="icon" type="image/png" href="./assets/icon.png">
   <style>
     :root {
       --bg: #0b0d12;
-      --card: #131722;
-      --border: rgba(255,255,255,.08);
+      --card: rgba(19,23,34,.82);
+      --border: rgba(255,255,255,.10);
       --text: #f1f5f9;
-      --muted: #94a3b8;
+      --muted: #a1aec4;
       --accent: #e11d48;
       --green: #22c55e;
       --blue: #3b82f6;
@@ -18,12 +19,13 @@
     * { box-sizing: border-box; margin: 0; padding: 0; }
     body {
       font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Inter", sans-serif;
-      background: radial-gradient(circle at 20% 0%, rgba(225,29,72,.14), transparent 45%),
-                  radial-gradient(circle at 80% 10%, rgba(59,130,246,.12), transparent 40%), var(--bg);
+      background: linear-gradient(180deg, rgba(11,13,18,.52) 0%, rgba(11,13,18,.86) 44%, rgba(11,13,18,.97) 100%),
+                  url('./assets/banner.jpg') center top / cover no-repeat fixed var(--bg);
       color: var(--text);
       line-height: 1.55;
       min-height: 100vh;
     }
+    .card, .stat { backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px); }
     .wrap { max-width: 1040px; margin: 0 auto; padding: 48px 20px 80px; }
     .hero { text-align: center; padding: 32px 0 48px; }
     .tag {
@@ -78,7 +80,8 @@
 <body>
   <div class="wrap">
     <header class="hero">
-      <span class="tag">ColorOS 17 · OnePlus / OPPO / Realme</span>
+      <img src="./assets/icon.png" alt="ColorOS Globalizer" style="width:92px;height:92px;border-radius:24px;object-fit:cover;margin-bottom:16px;box-shadow:0 12px 36px rgba(225,29,72,.5);border:2px solid rgba(255,255,255,.22)">
+      <div><span class="tag">ColorOS 17 · OnePlus / OPPO / Realme</span></div>
       <h1>ColorOS Globalizer</h1>
       <p class="lead">Безопасная, системлес и полностью обратимая глобализация китайской ColorOS 17. Работает как локальный веб-инструмент на ПК (ADB) и как автономное Android-приложение с синхронизацией бэкапов и подгрузкой Global APK с GitHub.</p>
       <div class="cta">

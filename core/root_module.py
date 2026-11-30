@@ -115,9 +115,8 @@ def build_global_root_module(
         '  chmod 0644 "$SRC" 2>/dev/null || true',
         '  chown 0:0 "$SRC" 2>/dev/null || true',
         '  chcon u:object_r:system_file:s0 "$SRC" 2>/dev/null || true',
-        '  if ! grep -q " $DST " /proc/1/mounts 2>/dev/null; then',
-        '    mount --bind "$SRC" "$DST" 2>/dev/null || true',
-        '  fi',
+        '  umount -l "$DST" 2>/dev/null || umount "$DST" 2>/dev/null || true',
+        '  mount --bind "$SRC" "$DST" 2>/dev/null || true',
         '  mount -o remount,bind,ro "$DST" 2>/dev/null || true',
         "}",
         "",
@@ -138,6 +137,7 @@ def build_global_root_module(
             '  bind_one "$MODDIR/files/empty_permissions.xml" "$f"',
             'done',
             'setprop persist.sys.bluetooth.wearcheck_support false 2>/dev/null || true',
+            'command -v resetprop >/dev/null 2>&1 && resetprop -n persist.sys.bluetooth.wearcheck_support false 2>/dev/null || true',
             'command -v resetprop >/dev/null 2>&1 && resetprop persist.sys.bluetooth.wearcheck_support false 2>/dev/null || true',
             'pm enable com.google.android.gms/com.google.android.gms.wearable.service.WearableService 2>/dev/null || true',
             'pm enable com.google.android.gms/com.google.android.gms.wearable.service.WearableControlService 2>/dev/null || true',
@@ -147,27 +147,29 @@ def build_global_root_module(
         apply_lines += [
             'REG_XML="/my_region/etc/extension/com.oplus.app-features.xml"',
             'TMP_XML="$MODDIR/files/patched_region_features.xml"',
+            'umount -l "$REG_XML" 2>/dev/null || umount "$REG_XML" 2>/dev/null || true',
             'if [ -f "$REG_XML" ]; then',
-            '  cp -f "$REG_XML" "$TMP_XML"',
+            '  grep -v "</extend_features>" "$REG_XML" > "$TMP_XML"',
         ]
         if include_discover:
             apply_lines += [
                 '  if grep -q "com.android.launcher.REGION_NAME" "$TMP_XML"; then',
                 r'    sed -E "s/(com\.android\.launcher\.REGION_NAME[^>]*args=\"String:)[^\"]*(\")/\1IN\2/g" "$TMP_XML" > "$TMP_XML.1" && mv "$TMP_XML.1" "$TMP_XML"',
                 '  else',
-                '    sed "s|</extend_features>|\t<app_feature name=\"com.android.launcher.REGION_NAME\" args=\"String:IN\"/>\n</extend_features>|" "$TMP_XML" > "$TMP_XML.1" && mv "$TMP_XML.1" "$TMP_XML"',
+                '    printf "\t<app_feature name=\\"com.android.launcher.REGION_NAME\\" args=\\"String:IN\\"/>\\n" >> "$TMP_XML"',
                 '  fi',
             ]
         if include_global_features:
             apply_lines += [
                 '  if ! grep -q "enable_non_primary_sa_switch" "$TMP_XML"; then',
-                '    sed "s|</extend_features>|\t<app_feature name=\"com.android.phone.simsettings.enable_non_primary_sa_switch\" args=\"boolean:true\"/>\n</extend_features>|" "$TMP_XML" > "$TMP_XML.1" && mv "$TMP_XML.1" "$TMP_XML"',
+                '    printf "\t<app_feature name=\\"com.android.phone.simsettings.enable_non_primary_sa_switch\\" args=\\"boolean:true\\"/>\\n" >> "$TMP_XML"',
                 '  fi',
                 '  if ! grep -q "com.oplus.aimemory.asr_server_supported_languages" "$TMP_XML" && [ -f "$MODDIR/files/global_ai_langs.xml" ]; then',
-                r'    awk "/<\/extend_features>/{system(\"cat $MODDIR/files/global_ai_langs.xml\")}1" "$TMP_XML" > "$TMP_XML.1" && mv "$TMP_XML.1" "$TMP_XML"',
+                '    cat "$MODDIR/files/global_ai_langs.xml" >> "$TMP_XML"',
                 '  fi',
             ]
         apply_lines += [
+            '  printf "</extend_features>\\n" >> "$TMP_XML"',
             '  bind_one "$TMP_XML" "$REG_XML"',
             'fi',
         ]
