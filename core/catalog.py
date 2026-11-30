@@ -202,6 +202,14 @@ GLOBAL_TWEAKS: list[dict] = [
         "requires_root": False,
         "recommended": False,
     },
+    {
+        "id": "fix_global_wearos_watch",
+        "title": "Фикс подключения Global-часов (Wear OS / Galaxy Watch / OnePlus Watch / Pixel Watch)",
+        "category": "Часы и Wear OS",
+        "description": "Отключает китайский перехватчик HeyTap Health CN (com.heytap.health), включает службы GMS Wearable и добавляет Wear OS / Galaxy Wearable / OHealth Global / Pixel Watch в белый список Doze и фона. Для полного снятия CN-флага Wear OS также включите опцию Wear OS в Root-патче.",
+        "requires_root": False,
+        "recommended": True,
+    },
 ]
 
 # Карта замен китайских приложений на глобальные аналоги

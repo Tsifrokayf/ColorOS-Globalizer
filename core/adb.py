@@ -468,6 +468,34 @@ class AdbClient:
                 logs.append("Google Телефон / Сообщения не установлены на устройстве.")
             return {"id": tweak_id, "ok": changed, "logs": logs}
 
+        if tweak_id == "fix_global_wearos_watch":
+            _, msg = self.disable_package("com.heytap.health", snap)
+            logs.append(f"HeyTap Health CN (com.heytap.health): {msg}")
+            wear_pkgs = [
+                "com.google.android.gms",
+                "com.google.android.wearable.app",
+                "com.google.android.apps.wear.companion",
+                "com.samsung.android.app.watchmanager",
+                "com.samsung.android.app.watchmanagerstub",
+                "com.samsung.android.geargplugin",
+                "com.samsung.android.waterplugin",
+                "com.samsung.android.watch6manager",
+                "com.samsung.android.watch7manager",
+                "com.heytap.health.international",
+            ]
+            installed = self._parse_pkg_list(self.shell("pm", "list", "packages", "--user", "0"))
+            present = [p for p in wear_pkgs if p in installed]
+            if present:
+                self.unrestrict_battery_batch(present, snap)
+                self.enable_notifications_batch(present, snap)
+                logs.append(f"Doze + уведомления включены для часов: {', '.join(present)}")
+            self.shell_rc("pm", "enable", "com.google.android.gms/com.google.android.gms.wearable.service.WearableService")
+            self.shell_rc("pm", "enable", "com.google.android.gms/com.google.android.gms.wearable.service.WearableControlService")
+            if self.has_root():
+                self.su_shell("setprop persist.sys.bluetooth.wearcheck_support false 2>/dev/null || true")
+                logs.append("Отключён CN wearcheck_support (для полного снятия services_updater/cn.google.services установите Root-патч с галочкой Global-часы и перезагрузите телефон).")
+            return {"id": tweak_id, "ok": True, "logs": logs}
+
         return {"id": tweak_id, "ok": False, "logs": [f"Неизвестный твик: {tweak_id}"]}
 
     # ------------------------------------------------------------------ #
@@ -773,6 +801,8 @@ class AdbClient:
             'echo "P_GMS=$(getprop persist.sys.oplus.gservicesRestricted 2>/dev/null)"',
             'echo "P_DESK=$(getprop persist.wm.debug.enforce_display_extended_mode 2>/dev/null)"',
             'echo "P_VOLTE=$(getprop persist.dbg.ims_volte_enable 2>/dev/null)"',
+            'echo "P_WEAR=$(getprop persist.sys.bluetooth.wearcheck_support 2>/dev/null)"',
+            'echo "FEAT_CN=$(pm list features 2>/dev/null | grep -E "cn\.google\.services|services_updater" | tr "\n" ",")"',
             'echo "---ENABLED---"', 'pm list packages -e --user 0 2>/dev/null',
             'echo "---DISABLED---"', 'pm list packages -d --user 0 2>/dev/null',
             'echo "---DOZE---"', 'dumpsys deviceidle whitelist 2>/dev/null',
@@ -869,12 +899,18 @@ class AdbClient:
                 "applied": ("com.google.android.dialer" in kv.get("DIALER", "")) or ("com.google.android.apps.messaging" in kv.get("SMS", "")),
                 "detail": f"DIALER={kv.get('DIALER','') or '-'}, SMS={kv.get('SMS','') or '-'}",
             },
+            "fix_global_wearos_watch": {
+                "applied": is_off("com.heytap.health") and "com.google.android.gms" in doze_wl,
+                "detail": f"HeyTapHealthCN={'выкл' if is_off('com.heytap.health') else 'вкл'}, wearcheck={kv.get('P_WEAR','?')}, cn_feat={kv.get('FEAT_CN') or 'нет'}",
+            },
         }
 
+        wearos_clean = (not kv.get("FEAT_CN", "").strip()) and (kv.get("P_WEAR") == "false" or "oplus_google_cn_gms_features.xml" in mounts_txt)
         root_patch_status = {
             "module_installed": mod_patch,
             "overlay_installed": mod_overlay,
             "gms": kv.get("P_GMS") == "0" or "oplus_google_cn_gms_features.xml" in mounts_txt,
+            "wearos": wearos_clean,
             "discover": discover_active,
             "global_doze": "sys_deviceidle_whitelist.xml" in mounts_txt,
             "global_features": "enable_non_primary_sa_switch" in reg_xml,

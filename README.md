@@ -40,3 +40,4 @@ cd android
 
 - Подробный гайд по разблокировке и глобализации: [`GUIDE_UNLOCK_AND_GLOBAL.md`](GUIDE_UNLOCK_AND_GLOBAL.md)
 - Веб-страница проекта (GitHub Pages): `docs/index.html`
+- ☕ Поддержать разработку (На кофе): [https://pay.cloudtips.ru/p/d783fec6](https://pay.cloudtips.ru/p/d783fec6)

@@ -188,8 +188,11 @@ button.btn.sm{padding:6px 10px;font-size:12px}
         <p>Максимальная глобализация китайской ColorOS · ADB + Root-опции + полный откат</p>
       </div>
     </div>
-    <div class="device-bar" id="deviceBar">
-      <span class="chip warn">Поиск устройства...</span>
+    <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">
+      <a class="btn sm" href="https://pay.cloudtips.ru/p/d783fec6" target="_blank" rel="noopener" style="text-decoration:none;background:rgba(245,158,11,.14);border-color:rgba(245,158,11,.45);color:#fcd34d">☕ На кофе</a>
+      <div class="device-bar" id="deviceBar">
+        <span class="chip warn">Поиск устройства...</span>
+      </div>
     </div>
   </header>
 
@@ -334,6 +337,10 @@ button.btn.sm{padding:6px 10px;font-size:12px}
           <label style="display:flex;gap:8px;align-items:flex-start;font-size:13px;cursor:pointer">
             <input type="checkbox" id="rpGms" checked style="margin-top:3px">
             <span><b>Полный Global GMS Unlock</b> — убирает <code>cn.google.services</code>, включает Google Assistant/Gemini, Android Auto, Quick Share, Timeline и Wellbeing (<code>persist.sys.oplus.gservicesRestricted=0</code>).</span>
+          </label>
+          <label style="display:flex;gap:8px;align-items:flex-start;font-size:13px;cursor:pointer">
+            <input type="checkbox" id="rpWearos" checked style="margin-top:3px">
+            <span><b>Фикс Global-часов (Wear OS / Galaxy Watch / OnePlus Watch / Pixel Watch)</b> — убирает <code>services_updater</code> и <code>cn.google.services</code>, отключает CN <code>wearcheck_support</code>, включает GMS Wearable и добавляет приложения часов в Doze whitelist.</span>
           </label>
           <label style="display:flex;gap:8px;align-items:flex-start;font-size:13px;cursor:pointer">
             <input type="checkbox" id="rpDiscover" checked style="margin-top:3px">
@@ -1006,6 +1013,7 @@ function renderRootLiveStatus() {
     pill(rp.module_installed, 'Модуль RootPatch') +
     pill(rp.overlay_installed, 'GlobalApps Overlay') +
     pill(rp.gms, 'Global GMS') +
+    pill(rp.wearos, 'Global-часы (Wear OS)') +
     pill(rp.discover, 'Discover') +
     pill(rp.global_doze, 'Doze XML') +
     pill(rp.global_features, 'App Features') +
@@ -1050,6 +1058,7 @@ async function buildRootPatch(installNow) {
     method:'POST', headers:{'Content-Type':'application/json'},
     body: JSON.stringify({
       include_gms: document.getElementById('rpGms').checked,
+      include_wearos: document.getElementById('rpWearos').checked,
       include_discover: document.getElementById('rpDiscover').checked,
       include_global_doze: document.getElementById('rpGlobalDoze').checked,
       include_global_features: document.getElementById('rpGlobalFeatures').checked,

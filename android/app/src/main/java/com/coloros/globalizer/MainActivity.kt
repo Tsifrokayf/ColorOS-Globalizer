@@ -1,7 +1,10 @@
 package com.coloros.globalizer
 
+import android.content.Intent
+import android.net.Uri
 import android.os.Bundle
 import androidx.activity.ComponentActivity
+import androidx.compose.ui.platform.LocalContext
 import androidx.activity.compose.setContent
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -67,7 +70,9 @@ fun GlobalizerApp() {
     var selectedNotify by remember { mutableStateOf<Set<String>>(emptySet()) }
     var notifySearch by remember { mutableStateOf("") }
 
+    val context = LocalContext.current
     var rpGms by remember { mutableStateOf(true) }
+    var rpWearos by remember { mutableStateOf(true) }
     var rpDiscover by remember { mutableStateOf(true) }
     var rpDoze by remember { mutableStateOf(true) }
     var rpFeatures by remember { mutableStateOf(true) }
@@ -125,6 +130,15 @@ fun GlobalizerApp() {
                         Text(GlobalizerEngine.deviceLabel(), fontSize = 11.5.sp, color = Color(0xFF94A3B8))
                     }
                     Row(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalAlignment = Alignment.CenterVertically) {
+                        OutlinedButton(
+                            onClick = {
+                                runCatching {
+                                    context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse("https://pay.cloudtips.ru/p/d783fec6")))
+                                }
+                            },
+                            contentPadding = PaddingValues(horizontal = 8.dp, vertical = 2.dp),
+                            modifier = Modifier.height(30.dp),
+                        ) { Text("☕", fontSize = 12.sp) }
                         OutlinedButton(
                             onClick = { reload(showLog = true) },
                             contentPadding = PaddingValues(horizontal = 10.dp, vertical = 2.dp),
@@ -410,6 +424,7 @@ fun GlobalizerApp() {
                                         StatusPill("Модуль", rp.moduleInstalled)
                                         StatusPill("Overlay", rp.overlayInstalled)
                                         StatusPill("GMS", rp.gms)
+                                        StatusPill("Wear OS", rp.wearos)
                                         StatusPill("Discover", rp.discover)
                                         StatusPill("Doze XML", rp.globalDoze)
                                         StatusPill("5G SA", rp.globalFeatures)
@@ -419,13 +434,14 @@ fun GlobalizerApp() {
                                     Spacer(Modifier.height(4.dp))
                                     Text("Конструктор Root-модуля (KernelSU / Magisk)", fontWeight = FontWeight.Bold, color = Color.White)
                                     CheckRow("Полный Global GMS Unlock", rpGms) { rpGms = it }
+                                    CheckRow("Фикс Global-часов (Wear OS / Galaxy / OnePlus)", rpWearos) { rpWearos = it }
                                     CheckRow("Google Discover (REGION_NAME=IN)", rpDiscover) { rpDiscover = it }
                                     CheckRow("Global ColorOS 17 Doze Whitelist", rpDoze) { rpDoze = it }
                                     CheckRow("Global ColorOS 17 App Features (5G SA)", rpFeatures) { rpFeatures = it }
                                     CheckRow("Extended Desktop Mode", rpDesktop) { rpDesktop = it }
                                     CheckRow("VoLTE / VoWiFi Carrier Props", rpCarrier) { rpCarrier = it }
                                     Button(
-                                        onClick = { runAsync("Сборка и установка Root-патча") { GlobalizerEngine.buildAndInstallRootPatch(rpGms, rpDiscover, rpDoze, rpFeatures, rpDesktop, rpCarrier, it) } },
+                                        onClick = { runAsync("Сборка и установка Root-патча") { GlobalizerEngine.buildAndInstallRootPatch(rpGms, rpWearos, rpDiscover, rpDoze, rpFeatures, rpDesktop, rpCarrier, it) } },
                                         modifier = Modifier.fillMaxWidth()
                                     ) { Text("Собрать и установить Root-патч") }
                                 }

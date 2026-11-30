@@ -42,7 +42,11 @@ XML_GMS_FEATURES = '''<?xml version="1.0" encoding="utf-8"?>
     <feature name="com.google.android.paid.gms" />
     <feature name="com.google.android.feature.TURBO_PRELOAD" />
     <feature name="com.google.android.feature.WELLBEING" />
-    <feature name="com.google.android.feature.services_updater" />
+</permissions>
+'''
+
+XML_EMPTY_PERMS = '''<?xml version="1.0" encoding="utf-8"?>
+<permissions>
 </permissions>
 '''
 
@@ -68,6 +72,7 @@ def build_global_root_module(
     include_carrier: bool = False,
     include_global_doze: bool = True,
     include_global_features: bool = True,
+    include_wearos: bool = True,
 ) -> Path:
     """Собирает готовый к прошивке в Magisk / KernelSU-Next / APatch ZIP-модуль глобализации ColorOS."""
     OUT_MODULES_DIR.mkdir(parents=True, exist_ok=True)
@@ -76,6 +81,8 @@ def build_global_root_module(
     features_desc = []
     if include_gms:
         features_desc.append("Global GMS / Assistant / Android Auto / Quick Share")
+    if include_wearos:
+        features_desc.append("Global Wear OS / Galaxy Watch / OnePlus Watch Fix")
     if include_discover:
         features_desc.append("Google Discover (REGION_NAME=IN)")
     if include_global_doze:
@@ -116,13 +123,24 @@ def build_global_root_module(
         "",
     ]
 
-    if include_gms:
+    if include_gms or include_wearos:
         apply_lines += [
             'bind_one "$MODDIR/files/oplus_google_cn_gms_features.xml" "/my_product/etc/permissions/oplus_google_cn_gms_features.xml"',
             'bind_one "$MODDIR/files/oplus.feature.control_cn_gms.xml" "/my_product/etc/permissions/oplus.feature.control_cn_gms.xml"',
             'bind_one "$MODDIR/files/sys_gms_download_app_whitelist.xml" "/my_product/etc/config/sys_gms_download_app_whitelist.xml"',
             'setprop persist.sys.oplus.gservicesRestricted 0 2>/dev/null || true',
             'command -v resetprop >/dev/null 2>&1 && resetprop persist.sys.oplus.gservicesRestricted 0 2>/dev/null || true',
+        ]
+
+    if include_wearos:
+        apply_lines += [
+            'for f in /product/etc/permissions/cn.google.services.xml /system/etc/permissions/cn.google.services.xml /system_ext/etc/permissions/cn.google.services.xml /my_product/etc/permissions/cn.google.services.xml; do',
+            '  bind_one "$MODDIR/files/empty_permissions.xml" "$f"',
+            'done',
+            'setprop persist.sys.bluetooth.wearcheck_support false 2>/dev/null || true',
+            'command -v resetprop >/dev/null 2>&1 && resetprop persist.sys.bluetooth.wearcheck_support false 2>/dev/null || true',
+            'pm enable com.google.android.gms/com.google.android.gms.wearable.service.WearableService 2>/dev/null || true',
+            'pm enable com.google.android.gms/com.google.android.gms.wearable.service.WearableControlService 2>/dev/null || true',
         ]
 
     if include_discover or include_global_features:
@@ -204,6 +222,7 @@ def build_global_root_module(
         zf.writestr("files/oplus_google_cn_gms_features.xml", XML_GMS_FEATURES)
         zf.writestr("files/oplus.feature.control_cn_gms.xml", XML_CONTROL_CN_GMS)
         zf.writestr("files/sys_gms_download_app_whitelist.xml", XML_GMS_WHITELIST)
+        zf.writestr("files/empty_permissions.xml", XML_EMPTY_PERMS)
 
         doze_src = GLOBAL_CONFIGS_DIR / "global_deviceidle_whitelist.xml"
         if doze_src.is_file():
@@ -216,6 +235,12 @@ def build_global_root_module(
                     "com.google.android.gm",
                     "com.microsoft.appmanager",
                     "com.discord",
+                    "com.google.android.wearable.app",
+                    "com.google.android.apps.wear.companion",
+                    "com.samsung.android.app.watchmanager",
+                    "com.samsung.android.geargplugin",
+                    "com.samsung.android.waterplugin",
+                    "com.heytap.health.international",
                 )
                 if p not in doze_xml
             )

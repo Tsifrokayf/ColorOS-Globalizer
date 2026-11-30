@@ -68,6 +68,7 @@ data class RootPatchLiveStatus(
     val moduleInstalled: Boolean = false,
     val overlayInstalled: Boolean = false,
     val gms: Boolean = false,
+    val wearos: Boolean = false,
     val discover: Boolean = false,
     val globalDoze: Boolean = false,
     val globalFeatures: Boolean = false,
@@ -208,6 +209,7 @@ object GlobalizerEngine {
         TweakDef("fix_nfc_mirpay", "NFC-оплата (Mir Pay / Sber / T-Pay)", "Платежи", "nfc_payment_foreground=1 + отключение FinShell и UnionPay TSM", false, false),
         TweakDef("disable_cn_telemetry_ads", "Отключить рекламу и телеметрию ColorOS", "Приватность", "ad_switch=0 + отключение statistics.rom, logkit, crashbox, commercial", false, true),
         TweakDef("fix_contacts_google_role", "Google Телефон / Сообщения по умолчанию", "Контакты", "Назначает роли DIALER и SMS на Google Phone / Messages", false, false),
+        TweakDef("fix_global_wearos_watch", "Фикс подключения Global-часов (Wear OS / Galaxy / OnePlus)", "Часы / Wear OS", "Отключает HeyTap Health CN, включает GMS Wearable и Doze whitelist для часов", false, true),
     )
 
     val UNLOCK_SERVICES = listOf(
@@ -266,6 +268,8 @@ object GlobalizerEngine {
             echo "P_GMS=${'$'}(getprop persist.sys.oplus.gservicesRestricted 2>/dev/null)"
             echo "P_DESK=${'$'}(getprop persist.wm.debug.enforce_display_extended_mode 2>/dev/null)"
             echo "P_VOLTE=${'$'}(getprop persist.dbg.ims_volte_enable 2>/dev/null)"
+            echo "P_WEAR=${'$'}(getprop persist.sys.bluetooth.wearcheck_support 2>/dev/null)"
+            echo "FEAT_CN=${'$'}(pm list features 2>/dev/null | grep -E 'cn\.google\.services|services_updater' | tr '\n' ',')"
             echo "---ENABLED---"; pm list packages -e --user 0 2>/dev/null
             echo "---DISABLED---"; pm list packages -d --user 0 2>/dev/null
             echo "---USER3---"; pm list packages -3 --user 0 2>/dev/null
@@ -379,12 +383,18 @@ object GlobalizerEngine {
                 applied = ("com.google.android.dialer" in (kv["DIALER"] ?: "")) || ("com.google.android.apps.messaging" in (kv["SMS"] ?: "")),
                 detail = "DIALER=${kv["DIALER"].orEmpty().ifBlank { "-" }}, SMS=${kv["SMS"].orEmpty().ifBlank { "-" }}",
             ),
+            "fix_global_wearos_watch" to TweakLiveStatus(
+                applied = isOff("com.heytap.health") && "com.google.android.gms" in doze,
+                detail = "HeyTapHealthCN=${if (isOff("com.heytap.health")) "выкл" else "вкл"}, wearcheck=${kv["P_WEAR"] ?: "?"}, cn_feat=${kv["FEAT_CN"].orEmpty().ifBlank { "нет" }}",
+            ),
         )
 
+        val wearosClean = kv["FEAT_CN"].orEmpty().isBlank() && (kv["P_WEAR"] == "false" || "oplus_google_cn_gms_features.xml" in mountsTxt)
         val rootStatus = RootPatchLiveStatus(
             moduleInstalled = "PATCH_OK" in modsTxt,
             overlayInstalled = "OVERLAY_OK" in modsTxt,
             gms = kv["P_GMS"] == "0" || "oplus_google_cn_gms_features.xml" in mountsTxt,
+            wearos = wearosClean,
             discover = discoverActive,
             globalDoze = "sys_deviceidle_whitelist.xml" in mountsTxt,
             globalFeatures = "enable_non_primary_sa_switch" in regTxt,
@@ -668,6 +678,16 @@ object GlobalizerEngine {
                     su("cmd role add-role-holder android.app.role.SMS com.google.android.apps.messaging 2>/dev/null")
                     onLog("Назначены роли DIALER / SMS для Google Телефон и Сообщения (если установлены)")
                 }
+                "fix_global_wearos_watch" -> {
+                    su("pm disable-user --user 0 com.heytap.health 2>/dev/null")
+                    recordAction(snap, "pkg_disable", "com.heytap.health", mapOf("enabled" to true), mapOf("enabled" to false), "Отключён HeyTap Health CN")
+                    val wearPkgs = listOf("com.google.android.gms", "com.google.android.wearable.app", "com.google.android.apps.wear.companion", "com.samsung.android.app.watchmanager", "com.samsung.android.geargplugin", "com.samsung.android.waterplugin", "com.heytap.health.international")
+                    for (p in wearPkgs) {
+                        su("dumpsys deviceidle whitelist +$p 2>/dev/null; appops set $p RUN_IN_BACKGROUND allow 2>/dev/null; appops set $p RUN_ANY_IN_BACKGROUND allow 2>/dev/null; pm grant $p android.permission.POST_NOTIFICATIONS 2>/dev/null")
+                    }
+                    su("pm enable com.google.android.gms/com.google.android.gms.wearable.service.WearableService 2>/dev/null; pm enable com.google.android.gms/com.google.android.gms.wearable.service.WearableControlService 2>/dev/null; setprop persist.sys.bluetooth.wearcheck_support false 2>/dev/null || true")
+                    onLog("Фикс Global-часов применён! Для полного снятия services_updater/cn.google.services установите Root-патч и перезагрузите телефон.")
+                }
             }
         }
     }
@@ -821,17 +841,23 @@ object GlobalizerEngine {
         return ok
     }
 
-    fun buildAndInstallRootPatch(gms: Boolean, discover: Boolean, globalDoze: Boolean, globalFeatures: Boolean, desktop: Boolean, carrier: Boolean, onLog: (String) -> Unit): Boolean {
+    fun buildAndInstallRootPatch(gms: Boolean, wearos: Boolean, discover: Boolean, globalDoze: Boolean, globalFeatures: Boolean, desktop: Boolean, carrier: Boolean, onLog: (String) -> Unit): Boolean {
         val outZip = File.createTempFile("ColorOS-Globalizer-RootPatch", ".zip")
         val apply = mutableListOf(
             "#!/system/bin/sh",
             "MODDIR=\"\${0%/*}\"",
             "bind_one() { SRC=\"\$1\"; DST=\"\$2\"; [ -f \"\$SRC\" ] && [ -f \"\$DST\" ] || return 0; chmod 0644 \"\$SRC\"; chown 0:0 \"\$SRC\"; chcon u:object_r:system_file:s0 \"\$SRC\" 2>/dev/null || true; grep -q \" \$DST \" /proc/1/mounts 2>/dev/null || mount --bind \"\$SRC\" \"\$DST\" 2>/dev/null || true; }",
         )
-        if (gms) {
+        if (gms || wearos) {
             apply.add("bind_one \"\$MODDIR/files/oplus_google_cn_gms_features.xml\" \"/my_product/etc/permissions/oplus_google_cn_gms_features.xml\"")
             apply.add("bind_one \"\$MODDIR/files/oplus.feature.control_cn_gms.xml\" \"/my_product/etc/permissions/oplus.feature.control_cn_gms.xml\"")
             apply.add("setprop persist.sys.oplus.gservicesRestricted 0 2>/dev/null || true")
+        }
+        if (wearos) {
+            apply.add("for f in /product/etc/permissions/cn.google.services.xml /system/etc/permissions/cn.google.services.xml /system_ext/etc/permissions/cn.google.services.xml /my_product/etc/permissions/cn.google.services.xml; do bind_one \"\$MODDIR/files/empty_permissions.xml\" \"\$f\"; done")
+            apply.add("setprop persist.sys.bluetooth.wearcheck_support false 2>/dev/null || true")
+            apply.add("pm enable com.google.android.gms/com.google.android.gms.wearable.service.WearableService 2>/dev/null || true")
+            apply.add("pm enable com.google.android.gms/com.google.android.gms.wearable.service.WearableControlService 2>/dev/null || true")
         }
         if (discover || globalFeatures) {
             apply.add("REG_XML=\"/my_region/etc/extension/com.oplus.app-features.xml\"")
@@ -862,6 +888,7 @@ object GlobalizerEngine {
             putStr("skip_mount", "")
             putStr("files/oplus_google_cn_gms_features.xml", "<?xml version=\"1.0\" encoding=\"utf-8\"?>\n<permissions>\n    <feature name=\"com.google.android.feature.GOOGLE_EXPERIENCE\" />\n    <feature name=\"com.google.android.feature.EXCHANGE_6_2\" />\n</permissions>\n")
             putStr("files/oplus.feature.control_cn_gms.xml", "<?xml version=\"1.0\" encoding=\"utf-8\"?>\n<oplus-config>\n    <oplus-feature name=\"oplus.software.country.cn_gms_restricted\" state=\"0\" />\n</oplus-config>\n")
+            putStr("files/empty_permissions.xml", "<?xml version=\"1.0\" encoding=\"utf-8\"?>\n<permissions>\n</permissions>\n")
         }
         val ok = flashModulePath(outZip.absolutePath, "ColorOS-Globalizer-RootPatch.zip", onLog)
         outZip.delete()

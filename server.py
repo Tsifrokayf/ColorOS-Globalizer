@@ -101,7 +101,7 @@ class GlobalizerHandler(BaseHTTPRequestHandler):
                     "device_info": info,
                     "tweaks": catalog.GLOBAL_TWEAKS,
                     "pairs": catalog.CHINA_TO_GLOBAL_PAIRS,
-                    "snapshots": rollback.list_snapshots(),
+                    "snapshots": (sync_mod.sync_with_phone(client) if client.serial else None) and rollback.list_snapshots() or rollback.list_snapshots(),
                     "cached_apks": sorted(p.name for p in APK_CACHE.glob("*.apk")),
                     "bundled_files": [
                         {"name": p.name, "size_mb": round(p.stat().st_size / (1024 * 1024), 2), "kind": p.suffix.lower().lstrip(".")}
@@ -388,6 +388,7 @@ class GlobalizerHandler(BaseHTTPRequestHandler):
                     include_carrier=bool(body.get("include_carrier", False)),
                     include_global_doze=bool(body.get("include_global_doze", True)),
                     include_global_features=bool(body.get("include_global_features", True)),
+                    include_wearos=bool(body.get("include_wearos", True)),
                 )
                 logs = [f"Собран Magisk/KSU ZIP-модуль: {out_zip}"]
                 if body.get("install_now", True):
