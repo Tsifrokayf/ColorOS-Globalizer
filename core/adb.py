@@ -96,7 +96,8 @@ class AdbClient:
         return cp.returncode, out
 
     def su_shell(self, command: str, timeout: int = 30) -> tuple[int, str]:
-        return self.shell_rc("su", "-c", command, timeout=timeout)
+        import shlex
+        return self.shell_rc(f"su -c {shlex.quote(command)}", timeout=timeout)
 
     def has_root(self) -> bool:
         rc, out = self.su_shell("id", timeout=8)
