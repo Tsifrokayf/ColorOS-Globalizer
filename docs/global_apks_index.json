@@ -1,0 +1,2882 @@
+[
+  {
+    "file": "AndroidAutoStub.apk",
+    "package": "com.google.android.projection.gearhead",
+    "title": "Android Auto",
+    "size_mb": 3.91,
+    "category": "google",
+    "orig_rel_path": "my_product/priv-app/AndroidAutoStub/AndroidAutoStub.apk",
+    "device_path": "/sdcard/ColorOS-Globalizer/global_apks/AndroidAutoStub.apk",
+    "cn_pkg": "com.oplus.ocar"
+  },
+  {
+    "file": "GoogleFiles.apk",
+    "package": "com.google.android.apps.nbu.files",
+    "title": "Files by Google",
+    "size_mb": 26.12,
+    "category": "google",
+    "orig_rel_path": "my_product/priv-app/GoogleFiles/GoogleFiles.apk",
+    "device_path": "/sdcard/ColorOS-Globalizer/global_apks/GoogleFiles.apk",
+    "cn_pkg": ""
+  },
+  {
+    "file": "LatinImeGoogle.apk",
+    "package": "com.google.android.inputmethod.latin",
+    "title": "Gboard (Клавиатура Google)",
+    "size_mb": 75.72,
+    "category": "google",
+    "orig_rel_path": "my_product/app/LatinImeGoogle/LatinImeGoogle.apk",
+    "device_path": "/sdcard/ColorOS-Globalizer/global_apks/LatinImeGoogle.apk",
+    "cn_pkg": "com.baidu.input_oppo"
+  },
+  {
+    "file": "Gmail2.apk",
+    "package": "com.google.android.gm",
+    "title": "Gmail",
+    "size_mb": 158.38,
+    "category": "google",
+    "orig_rel_path": "my_product/app/Gmail2/Gmail2.apk",
+    "device_path": "/sdcard/ColorOS-Globalizer/global_apks/Gmail2.apk",
+    "cn_pkg": ""
+  },
+  {
+    "file": "Chrome64.apk",
+    "package": "com.android.chrome",
+    "title": "Google Chrome",
+    "size_mb": 52.64,
+    "category": "google",
+    "orig_rel_path": "my_product/app/Chrome64/Chrome64.apk",
+    "device_path": "/sdcard/ColorOS-Globalizer/global_apks/Chrome64.apk",
+    "cn_pkg": "com.heytap.browser"
+  },
+  {
+    "file": "Meet.apk",
+    "package": "com.google.android.apps.tachyon",
+    "title": "Google Meet",
+    "size_mb": 109.43,
+    "category": "google",
+    "orig_rel_path": "my_product/app/Meet/Meet.apk",
+    "device_path": "/sdcard/ColorOS-Globalizer/global_apks/Meet.apk",
+    "cn_pkg": ""
+  },
+  {
+    "file": "Videos.apk",
+    "package": "com.google.android.videos",
+    "title": "Google TV",
+    "size_mb": 27.97,
+    "category": "google",
+    "orig_rel_path": "my_product/del-app-pre/Videos_del/Videos.apk",
+    "device_path": "/sdcard/ColorOS-Globalizer/global_apks/Videos.apk",
+    "cn_pkg": ""
+  },
+  {
+    "file": "Drive.apk",
+    "package": "com.google.android.apps.docs",
+    "title": "Google Диск",
+    "size_mb": 61.86,
+    "category": "google",
+    "orig_rel_path": "my_product/del-app-pre/Drive_del/Drive.apk",
+    "device_path": "/sdcard/ColorOS-Globalizer/global_apks/Drive.apk",
+    "cn_pkg": ""
+  },
+  {
+    "file": "CalendarGoogle.apk",
+    "package": "com.google.android.calendar",
+    "title": "Google Календарь",
+    "size_mb": 29.24,
+    "category": "google",
+    "orig_rel_path": "my_product/app/CalendarGoogle/CalendarGoogle.apk",
+    "device_path": "/sdcard/ColorOS-Globalizer/global_apks/CalendarGoogle.apk",
+    "cn_pkg": "com.coloros.calendar"
+  },
+  {
+    "file": "Maps.apk",
+    "package": "com.google.android.apps.maps",
+    "title": "Google Карты",
+    "size_mb": 160.97,
+    "category": "google",
+    "orig_rel_path": "my_product/app/Maps/Maps.apk",
+    "device_path": "/sdcard/ColorOS-Globalizer/global_apks/Maps.apk",
+    "cn_pkg": ""
+  },
+  {
+    "file": "GoogleContacts.apk",
+    "package": "com.google.android.contacts",
+    "title": "Google Контакты",
+    "size_mb": 22.12,
+    "category": "google",
+    "orig_rel_path": "my_product/app/GoogleContacts/GoogleContacts.apk",
+    "device_path": "/sdcard/ColorOS-Globalizer/global_apks/GoogleContacts.apk",
+    "cn_pkg": "com.android.contacts"
+  },
+  {
+    "file": "GoogleWallet.apk",
+    "package": "com.google.android.apps.walletnfcrel",
+    "title": "Google Кошелёк (Wallet)",
+    "size_mb": 27.76,
+    "category": "google",
+    "orig_rel_path": "my_product/app/GoogleWallet/GoogleWallet.apk",
+    "device_path": "/sdcard/ColorOS-Globalizer/global_apks/GoogleWallet.apk",
+    "cn_pkg": ""
+  },
+  {
+    "file": "GoogleVelvet_CTS.apk",
+    "package": "com.google.android.googlequicksearchbox",
+    "title": "Google Поиск / Discover / Gemini",
+    "size_mb": 316.36,
+    "category": "google",
+    "orig_rel_path": "my_product/priv-app/GoogleVelvet_CTS/GoogleVelvet_CTS.apk",
+    "device_path": "/sdcard/ColorOS-Globalizer/global_apks/GoogleVelvet_CTS.apk",
+    "cn_pkg": ""
+  },
+  {
+    "file": "GoogleDialer.apk",
+    "package": "com.google.android.dialer",
+    "title": "Google Телефон (Звонилка)",
+    "size_mb": 83.04,
+    "category": "google",
+    "orig_rel_path": "my_product/priv-app/GoogleDialer/GoogleDialer.apk",
+    "device_path": "/sdcard/ColorOS-Globalizer/global_apks/GoogleDialer.apk",
+    "cn_pkg": "com.android.contacts"
+  },
+  {
+    "file": "Photos.apk",
+    "package": "com.google.android.apps.photos",
+    "title": "Google Фото",
+    "size_mb": 153.5,
+    "category": "google",
+    "orig_rel_path": "my_product/app/Photos/Photos.apk",
+    "device_path": "/sdcard/ColorOS-Globalizer/global_apks/Photos.apk",
+    "cn_pkg": ""
+  },
+  {
+    "file": "YouTube.apk",
+    "package": "com.google.android.youtube",
+    "title": "YouTube",
+    "size_mb": 128.25,
+    "category": "google",
+    "orig_rel_path": "my_product/app/YouTube/YouTube.apk",
+    "device_path": "/sdcard/ColorOS-Globalizer/global_apks/YouTube.apk",
+    "cn_pkg": ""
+  },
+  {
+    "file": "YTMusic.apk",
+    "package": "com.google.android.apps.youtube.music",
+    "title": "YouTube Music",
+    "size_mb": 65.87,
+    "category": "google",
+    "orig_rel_path": "my_product/del-app-pre/YTMusic_del/YTMusic.apk",
+    "device_path": "/sdcard/ColorOS-Globalizer/global_apks/YTMusic.apk",
+    "cn_pkg": ""
+  },
+  {
+    "file": "AccessCard.apk",
+    "package": "com.oplus.accesscard",
+    "title": "AccessCard",
+    "size_mb": 10.52,
+    "category": "coloros",
+    "orig_rel_path": "my_stock/priv-app/AccessCard/AccessCard.apk",
+    "device_path": "/sdcard/ColorOS-Globalizer/global_apks/AccessCard.apk",
+    "cn_pkg": ""
+  },
+  {
+    "file": "AccessibilityMenu.apk",
+    "package": "com.android.systemui.accessibility.accessibilitymenu",
+    "title": "AccessibilityMenu",
+    "size_mb": 2.48,
+    "category": "coloros",
+    "orig_rel_path": "system_ext/app/AccessibilityMenu/AccessibilityMenu.apk",
+    "device_path": "/sdcard/ColorOS-Globalizer/global_apks/AccessibilityMenu.apk",
+    "cn_pkg": ""
+  },
+  {
+    "file": "AccessoryFramework.apk",
+    "package": "com.heytap.accessory",
+    "title": "AccessoryFramework",
+    "size_mb": 54.7,
+    "category": "coloros",
+    "orig_rel_path": "my_stock/priv-app/AccessoryFramework/AccessoryFramework.apk",
+    "device_path": "/sdcard/ColorOS-Globalizer/global_apks/AccessoryFramework.apk",
+    "cn_pkg": ""
+  },
+  {
+    "file": "AICallAssistant.apk",
+    "package": "com.oplus.aicall",
+    "title": "AICallAssistant",
+    "size_mb": 29.54,
+    "category": "coloros",
+    "orig_rel_path": "my_product/priv-app/AICallAssistant/AICallAssistant.apk",
+    "device_path": "/sdcard/ColorOS-Globalizer/global_apks/AICallAssistant.apk",
+    "cn_pkg": ""
+  },
+  {
+    "file": "AIMemory.apk",
+    "package": "com.oplus.aimemory",
+    "title": "AIMemory",
+    "size_mb": 98.18,
+    "category": "coloros",
+    "orig_rel_path": "my_stock/app/AIMemory/AIMemory.apk",
+    "device_path": "/sdcard/ColorOS-Globalizer/global_apks/AIMemory.apk",
+    "cn_pkg": ""
+  },
+  {
+    "file": "AISeal.apk",
+    "package": "com.oplus.aiseal",
+    "title": "AISeal",
+    "size_mb": 3.29,
+    "category": "coloros",
+    "orig_rel_path": "my_stock/priv-app/AISeal/AISeal.apk",
+    "device_path": "/sdcard/ColorOS-Globalizer/global_apks/AISeal.apk",
+    "cn_pkg": ""
+  },
+  {
+    "file": "AIUnit.apk",
+    "package": "com.oplus.aiunit",
+    "title": "AIUnit",
+    "size_mb": 84.27,
+    "category": "coloros",
+    "orig_rel_path": "my_stock/priv-app/AIUnit/AIUnit.apk",
+    "device_path": "/sdcard/ColorOS-Globalizer/global_apks/AIUnit.apk",
+    "cn_pkg": ""
+  },
+  {
+    "file": "AIWriter.apk",
+    "package": "com.oplus.aiwriter",
+    "title": "AIWriter",
+    "size_mb": 30.23,
+    "category": "coloros",
+    "orig_rel_path": "my_stock/app/AIWriter/AIWriter.apk",
+    "device_path": "/sdcard/ColorOS-Globalizer/global_apks/AIWriter.apk",
+    "cn_pkg": ""
+  },
+  {
+    "file": "Aod.apk",
+    "package": "com.oplus.aod",
+    "title": "Always-On Display Global",
+    "size_mb": 39.63,
+    "category": "coloros",
+    "orig_rel_path": "my_stock/app/Aod/Aod.apk",
+    "device_path": "/sdcard/ColorOS-Globalizer/global_apks/Aod.apk",
+    "cn_pkg": ""
+  },
+  {
+    "file": "ambientalert.apk",
+    "package": "com.oplus.ambient.livealert",
+    "title": "ambientalert",
+    "size_mb": 18.33,
+    "category": "coloros",
+    "orig_rel_path": "my_stock/app/ambientalert/ambientalert.apk",
+    "device_path": "/sdcard/ColorOS-Globalizer/global_apks/ambientalert.apk",
+    "cn_pkg": ""
+  },
+  {
+    "file": "AppBooster.apk",
+    "package": "com.oplus.appbooster",
+    "title": "AppBooster",
+    "size_mb": 4.47,
+    "category": "coloros",
+    "orig_rel_path": "system_ext/priv-app/AppBooster/AppBooster.apk",
+    "device_path": "/sdcard/ColorOS-Globalizer/global_apks/AppBooster.apk",
+    "cn_pkg": ""
+  },
+  {
+    "file": "Athena.apk",
+    "package": "com.oplus.athena",
+    "title": "Athena",
+    "size_mb": 3.07,
+    "category": "coloros",
+    "orig_rel_path": "system_ext/app/Athena/Athena.apk",
+    "device_path": "/sdcard/ColorOS-Globalizer/global_apks/Athena.apk",
+    "cn_pkg": ""
+  },
+  {
+    "file": "AudioEffectCenter.apk",
+    "package": "com.oplus.audio.effectcenter",
+    "title": "AudioEffectCenter",
+    "size_mb": 0.98,
+    "category": "coloros",
+    "orig_rel_path": "my_product/app/AudioEffectCenter/AudioEffectCenter.apk",
+    "device_path": "/sdcard/ColorOS-Globalizer/global_apks/AudioEffectCenter.apk",
+    "cn_pkg": ""
+  },
+  {
+    "file": "BaseOcrScanner.apk",
+    "package": "com.coloros.baseocrscanner",
+    "title": "BaseOcrScanner",
+    "size_mb": 6.6,
+    "category": "coloros",
+    "orig_rel_path": "my_stock/app/BaseOcrScanner/BaseOcrScanner.apk",
+    "device_path": "/sdcard/ColorOS-Globalizer/global_apks/BaseOcrScanner.apk",
+    "cn_pkg": ""
+  },
+  {
+    "file": "BeaconLink.apk",
+    "package": "com.oplus.beaconlink",
+    "title": "BeaconLink",
+    "size_mb": 34.14,
+    "category": "coloros",
+    "orig_rel_path": "my_stock/app/BeaconLink/BeaconLink.apk",
+    "device_path": "/sdcard/ColorOS-Globalizer/global_apks/BeaconLink.apk",
+    "cn_pkg": ""
+  },
+  {
+    "file": "BlackListApp.apk",
+    "package": "com.oplus.blacklistapp",
+    "title": "BlackListApp",
+    "size_mb": 15.9,
+    "category": "coloros",
+    "orig_rel_path": "my_stock/priv-app/BlackListApp/BlackListApp.apk",
+    "device_path": "/sdcard/ColorOS-Globalizer/global_apks/BlackListApp.apk",
+    "cn_pkg": ""
+  },
+  {
+    "file": "BlurService.apk",
+    "package": "com.oplus.blur",
+    "title": "BlurService",
+    "size_mb": 1.19,
+    "category": "coloros",
+    "orig_rel_path": "system_ext/priv-app/BlurService/BlurService.apk",
+    "device_path": "/sdcard/ColorOS-Globalizer/global_apks/BlurService.apk",
+    "cn_pkg": ""
+  },
+  {
+    "file": "BTtestmode.apk",
+    "package": "com.oplus.bttestmode",
+    "title": "BTtestmode",
+    "size_mb": 0.11,
+    "category": "coloros",
+    "orig_rel_path": "system_ext/app/BTtestmode/BTtestmode.apk",
+    "device_path": "/sdcard/ColorOS-Globalizer/global_apks/BTtestmode.apk",
+    "cn_pkg": ""
+  },
+  {
+    "file": "ColorAccessibilityAssistant.apk",
+    "package": "com.coloros.accessibilityassistant",
+    "title": "ColorAccessibilityAssistant",
+    "size_mb": 54.27,
+    "category": "coloros",
+    "orig_rel_path": "my_stock/app/ColorAccessibilityAssistant/ColorAccessibilityAssistant.apk",
+    "device_path": "/sdcard/ColorOS-Globalizer/global_apks/ColorAccessibilityAssistant.apk",
+    "cn_pkg": ""
+  },
+  {
+    "file": "ColorDirectService.apk",
+    "package": "com.coloros.colordirectservice",
+    "title": "ColorDirectService",
+    "size_mb": 36.25,
+    "category": "coloros",
+    "orig_rel_path": "my_stock/app/ColorDirectService/ColorDirectService.apk",
+    "device_path": "/sdcard/ColorOS-Globalizer/global_apks/ColorDirectService.apk",
+    "cn_pkg": ""
+  },
+  {
+    "file": "ColorfulEngine.apk",
+    "package": "com.heytap.colorfulengine",
+    "title": "ColorfulEngine",
+    "size_mb": 39.48,
+    "category": "coloros",
+    "orig_rel_path": "my_stock/priv-app/ColorfulEngine/ColorfulEngine.apk",
+    "device_path": "/sdcard/ColorOS-Globalizer/global_apks/ColorfulEngine.apk",
+    "cn_pkg": ""
+  },
+  {
+    "file": "Colorx.apk",
+    "package": "com.oplus.colorx",
+    "title": "Colorx",
+    "size_mb": 22.29,
+    "category": "coloros",
+    "orig_rel_path": "my_stock/app/Colorx/Colorx.apk",
+    "device_path": "/sdcard/ColorOS-Globalizer/global_apks/Colorx.apk",
+    "cn_pkg": ""
+  },
+  {
+    "file": "ConsumerIRApp.apk",
+    "package": "com.oplus.consumerIRApp",
+    "title": "ConsumerIRApp",
+    "size_mb": 35.94,
+    "category": "coloros",
+    "orig_rel_path": "my_product/del-app/ConsumerIRApp/ConsumerIRApp.apk",
+    "device_path": "/sdcard/ColorOS-Globalizer/global_apks/ConsumerIRApp.apk",
+    "cn_pkg": ""
+  },
+  {
+    "file": "ContactsPicker.apk",
+    "package": "com.android.contactspicker",
+    "title": "ContactsPicker",
+    "size_mb": 13.7,
+    "category": "coloros",
+    "orig_rel_path": "system_ext/priv-app/ContactsPicker/ContactsPicker.apk",
+    "device_path": "/sdcard/ColorOS-Globalizer/global_apks/ContactsPicker.apk",
+    "cn_pkg": ""
+  },
+  {
+    "file": "ContentPortal.apk",
+    "package": "com.oplus.contentportal",
+    "title": "ContentPortal",
+    "size_mb": 18.09,
+    "category": "coloros",
+    "orig_rel_path": "my_stock/priv-app/ContentPortal/ContentPortal.apk",
+    "device_path": "/sdcard/ColorOS-Globalizer/global_apks/ContentPortal.apk",
+    "cn_pkg": ""
+  },
+  {
+    "file": "COSA.apk",
+    "package": "com.oplus.cosa",
+    "title": "COSA",
+    "size_mb": 12.01,
+    "category": "coloros",
+    "orig_rel_path": "my_stock/app/COSA/COSA.apk",
+    "device_path": "/sdcard/ColorOS-Globalizer/global_apks/COSA.apk",
+    "cn_pkg": ""
+  },
+  {
+    "file": "Cota.apk",
+    "package": "com.oplus.cota",
+    "title": "Cota",
+    "size_mb": 11.71,
+    "category": "coloros",
+    "orig_rel_path": "my_stock/priv-app/Cota/Cota.apk",
+    "device_path": "/sdcard/ColorOS-Globalizer/global_apks/Cota.apk",
+    "cn_pkg": ""
+  },
+  {
+    "file": "CrsVcrbtSwitch.apk",
+    "package": "com.oplus.voice.crs",
+    "title": "CrsVcrbtSwitch",
+    "size_mb": 1.63,
+    "category": "coloros",
+    "orig_rel_path": "system_ext/app/CrsVcrbtSwitch/CrsVcrbtSwitch.apk",
+    "device_path": "/sdcard/ColorOS-Globalizer/global_apks/CrsVcrbtSwitch.apk",
+    "cn_pkg": ""
+  },
+  {
+    "file": "DCS.apk",
+    "package": "com.oplus.statistics.rom",
+    "title": "DCS",
+    "size_mb": 13.14,
+    "category": "coloros",
+    "orig_rel_path": "my_stock/priv-app/DCS/DCS.apk",
+    "device_path": "/sdcard/ColorOS-Globalizer/global_apks/DCS.apk",
+    "cn_pkg": ""
+  },
+  {
+    "file": "DeepThinker.apk",
+    "package": "com.oplus.deepthinker",
+    "title": "DeepThinker",
+    "size_mb": 21.19,
+    "category": "coloros",
+    "orig_rel_path": "system_ext/priv-app/DeepThinker/DeepThinker.apk",
+    "device_path": "/sdcard/ColorOS-Globalizer/global_apks/DeepThinker.apk",
+    "cn_pkg": ""
+  },
+  {
+    "file": "DeviceHub.apk",
+    "package": "com.oplus.devicehub",
+    "title": "DeviceHub",
+    "size_mb": 33.91,
+    "category": "coloros",
+    "orig_rel_path": "my_stock/priv-app/DeviceHub/DeviceHub.apk",
+    "device_path": "/sdcard/ColorOS-Globalizer/global_apks/DeviceHub.apk",
+    "cn_pkg": ""
+  },
+  {
+    "file": "DFS.apk",
+    "package": "com.oplus.dfs",
+    "title": "DFS",
+    "size_mb": 24.59,
+    "category": "coloros",
+    "orig_rel_path": "system_ext/priv-app/DFS/DFS.apk",
+    "device_path": "/sdcard/ColorOS-Globalizer/global_apks/DFS.apk",
+    "cn_pkg": ""
+  },
+  {
+    "file": "DoubleWakeSettingsV2.apk",
+    "package": "com.oplus.doublewake.settings",
+    "title": "DoubleWakeSettingsV2",
+    "size_mb": 6.68,
+    "category": "coloros",
+    "orig_rel_path": "my_stock/app/DoubleWakeSettingsV2/DoubleWakeSettingsV2.apk",
+    "device_path": "/sdcard/ColorOS-Globalizer/global_apks/DoubleWakeSettingsV2.apk",
+    "cn_pkg": ""
+  },
+  {
+    "file": "DRS.apk",
+    "package": "com.oplus.framework.network.drs",
+    "title": "DRS",
+    "size_mb": 5.28,
+    "category": "coloros",
+    "orig_rel_path": "my_stock/priv-app/DRS/DRS.apk",
+    "device_path": "/sdcard/ColorOS-Globalizer/global_apks/DRS.apk",
+    "cn_pkg": ""
+  },
+  {
+    "file": "DSF.apk",
+    "package": "com.oplus.ndsf",
+    "title": "DSF",
+    "size_mb": 6.98,
+    "category": "coloros",
+    "orig_rel_path": "my_stock/priv-app/DSF/DSF.apk",
+    "device_path": "/sdcard/ColorOS-Globalizer/global_apks/DSF.apk",
+    "cn_pkg": ""
+  },
+  {
+    "file": "ElectronicBadge.apk",
+    "package": "com.oplus.ebadge",
+    "title": "ElectronicBadge",
+    "size_mb": 49.62,
+    "category": "coloros",
+    "orig_rel_path": "my_product/del-app/ElectronicBadge/ElectronicBadge.apk",
+    "device_path": "/sdcard/ColorOS-Globalizer/global_apks/ElectronicBadge.apk",
+    "cn_pkg": ""
+  },
+  {
+    "file": "FileEncryption.apk",
+    "package": "com.oplus.encryption",
+    "title": "FileEncryption",
+    "size_mb": 11.5,
+    "category": "coloros",
+    "orig_rel_path": "my_stock/app/FileEncryption/FileEncryption.apk",
+    "device_path": "/sdcard/ColorOS-Globalizer/global_apks/FileEncryption.apk",
+    "cn_pkg": ""
+  },
+  {
+    "file": "Gleaner.apk",
+    "package": "com.oplus.gleanerservice",
+    "title": "Gleaner",
+    "size_mb": 31.1,
+    "category": "coloros",
+    "orig_rel_path": "my_stock/app/Gleaner/Gleaner.apk",
+    "device_path": "/sdcard/ColorOS-Globalizer/global_apks/Gleaner.apk",
+    "cn_pkg": ""
+  },
+  {
+    "file": "Health.apk",
+    "package": "com.heytap.health.international",
+    "title": "Health",
+    "size_mb": 197.33,
+    "category": "coloros",
+    "orig_rel_path": "my_product/del-app/Health/Health.apk",
+    "device_path": "/sdcard/ColorOS-Globalizer/global_apks/Health.apk",
+    "cn_pkg": ""
+  },
+  {
+    "file": "HealthService.apk",
+    "package": "com.oplus.healthservice",
+    "title": "HealthService",
+    "size_mb": 0.55,
+    "category": "coloros",
+    "orig_rel_path": "system_ext/app/HealthService/HealthService.apk",
+    "device_path": "/sdcard/ColorOS-Globalizer/global_apks/HealthService.apk",
+    "cn_pkg": ""
+  },
+  {
+    "file": "HeyCast.apk",
+    "package": "com.oplus.cast",
+    "title": "HeyCast",
+    "size_mb": 13.5,
+    "category": "coloros",
+    "orig_rel_path": "my_stock/priv-app/HeyCast/HeyCast.apk",
+    "device_path": "/sdcard/ColorOS-Globalizer/global_apks/HeyCast.apk",
+    "cn_pkg": ""
+  },
+  {
+    "file": "IDOppoStore.apk",
+    "package": "com.heytap.mall",
+    "title": "IDOppoStore",
+    "size_mb": 42.62,
+    "category": "coloros",
+    "orig_rel_path": "my_stock/del-app/IDOppoStore/IDOppoStore.apk",
+    "device_path": "/sdcard/ColorOS-Globalizer/global_apks/IDOppoStore.apk",
+    "cn_pkg": ""
+  },
+  {
+    "file": "INOppoStore.apk",
+    "package": "com.heytap.store",
+    "title": "INOppoStore",
+    "size_mb": 47.39,
+    "category": "coloros",
+    "orig_rel_path": "my_stock/del-app/INOppoStore/INOppoStore.apk",
+    "device_path": "/sdcard/ColorOS-Globalizer/global_apks/INOppoStore.apk",
+    "cn_pkg": ""
+  },
+  {
+    "file": "Karaoke.apk",
+    "package": "com.coloros.karaoke",
+    "title": "Karaoke",
+    "size_mb": 12.32,
+    "category": "coloros",
+    "orig_rel_path": "my_stock/app/Karaoke/Karaoke.apk",
+    "device_path": "/sdcard/ColorOS-Globalizer/global_apks/Karaoke.apk",
+    "cn_pkg": ""
+  },
+  {
+    "file": "KeKePay.apk",
+    "package": "com.oplus.pay",
+    "title": "KeKePay",
+    "size_mb": 36.87,
+    "category": "coloros",
+    "orig_rel_path": "my_stock/app/KeKePay/KeKePay.apk",
+    "device_path": "/sdcard/ColorOS-Globalizer/global_apks/KeKePay.apk",
+    "cn_pkg": ""
+  },
+  {
+    "file": "KeKeUserCenterMember.apk",
+    "package": "com.oplus.member",
+    "title": "KeKeUserCenterMember",
+    "size_mb": 35.75,
+    "category": "coloros",
+    "orig_rel_path": "my_stock/del-app/KeKeUserCenterMember/KeKeUserCenterMember.apk",
+    "device_path": "/sdcard/ColorOS-Globalizer/global_apks/KeKeUserCenterMember.apk",
+    "cn_pkg": ""
+  },
+  {
+    "file": "KeyguardClockBase.apk",
+    "package": "com.oplus.keyguard.clock.base",
+    "title": "KeyguardClockBase",
+    "size_mb": 8.47,
+    "category": "coloros",
+    "orig_rel_path": "system_ext/app/KeyguardClockBase/KeyguardClockBase.apk",
+    "device_path": "/sdcard/ColorOS-Globalizer/global_apks/KeyguardClockBase.apk",
+    "cn_pkg": ""
+  },
+  {
+    "file": "KeyguardPersonalityClocks.apk",
+    "package": "com.oplus.keyguard.personality.clocks",
+    "title": "KeyguardPersonalityClocks",
+    "size_mb": 16.16,
+    "category": "coloros",
+    "orig_rel_path": "system_ext/app/KeyguardPersonalityClocks/KeyguardPersonalityClocks.apk",
+    "device_path": "/sdcard/ColorOS-Globalizer/global_apks/KeyguardPersonalityClocks.apk",
+    "cn_pkg": ""
+  },
+  {
+    "file": "KeyguardStyleWidget.apk",
+    "package": "com.oplus.keyguard.style.widgets",
+    "title": "KeyguardStyleWidget",
+    "size_mb": 11.08,
+    "category": "coloros",
+    "orig_rel_path": "system_ext/app/KeyguardStyleWidget/KeyguardStyleWidget.apk",
+    "device_path": "/sdcard/ColorOS-Globalizer/global_apks/KeyguardStyleWidget.apk",
+    "cn_pkg": ""
+  },
+  {
+    "file": "LFEHer.apk",
+    "package": "com.oplus.lfeh",
+    "title": "LFEHer",
+    "size_mb": 0.37,
+    "category": "coloros",
+    "orig_rel_path": "system_ext/app/LFEHer/LFEHer.apk",
+    "device_path": "/sdcard/ColorOS-Globalizer/global_apks/LFEHer.apk",
+    "cn_pkg": ""
+  },
+  {
+    "file": "LocationProxy.apk",
+    "package": "com.oplus.locationproxy",
+    "title": "LocationProxy",
+    "size_mb": 7.48,
+    "category": "coloros",
+    "orig_rel_path": "my_stock/app/LocationProxy/LocationProxy.apk",
+    "device_path": "/sdcard/ColorOS-Globalizer/global_apks/LocationProxy.apk",
+    "cn_pkg": ""
+  },
+  {
+    "file": "LogKit.apk",
+    "package": "com.oplus.logkit",
+    "title": "LogKit",
+    "size_mb": 26.06,
+    "category": "coloros",
+    "orig_rel_path": "system_ext/app/LogKit/LogKit.apk",
+    "device_path": "/sdcard/ColorOS-Globalizer/global_apks/LogKit.apk",
+    "cn_pkg": ""
+  },
+  {
+    "file": "MCS.apk",
+    "package": "com.heytap.mcs",
+    "title": "MCS",
+    "size_mb": 26.15,
+    "category": "coloros",
+    "orig_rel_path": "my_stock/app/MCS/MCS.apk",
+    "device_path": "/sdcard/ColorOS-Globalizer/global_apks/MCS.apk",
+    "cn_pkg": ""
+  },
+  {
+    "file": "Melody.apk",
+    "package": "com.oplus.melody",
+    "title": "Melody",
+    "size_mb": 35.73,
+    "category": "coloros",
+    "orig_rel_path": "my_stock/app/Melody/Melody.apk",
+    "device_path": "/sdcard/ColorOS-Globalizer/global_apks/Melody.apk",
+    "cn_pkg": ""
+  },
+  {
+    "file": "MmsService.apk",
+    "package": "com.android.mms.service",
+    "title": "MmsService",
+    "size_mb": 2.0,
+    "category": "coloros",
+    "orig_rel_path": "system_ext/priv-app/MmsService/MmsService.apk",
+    "device_path": "/sdcard/ColorOS-Globalizer/global_apks/MmsService.apk",
+    "cn_pkg": ""
+  },
+  {
+    "file": "MSPService.apk",
+    "package": "com.heytap.htms",
+    "title": "MSPService",
+    "size_mb": 58.75,
+    "category": "coloros",
+    "orig_rel_path": "my_stock/app/MSPService/MSPService.apk",
+    "device_path": "/sdcard/ColorOS-Globalizer/global_apks/MSPService.apk",
+    "cn_pkg": ""
+  },
+  {
+    "file": "NetworkAssistSys_plugin_CellularAcc.apk",
+    "package": "com.oplus.nas.acc",
+    "title": "NetworkAssistSys_plugin_CellularAcc",
+    "size_mb": 0.21,
+    "category": "coloros",
+    "orig_rel_path": "system_ext/app/NetworkAssistSys_plugin_CellularAcc/NetworkAssistSys_plugin_CellularAcc.apk",
+    "device_path": "/sdcard/ColorOS-Globalizer/global_apks/NetworkAssistSys_plugin_CellularAcc.apk",
+    "cn_pkg": ""
+  },
+  {
+    "file": "NetworkAssistSys_plugin_CellularCall.apk",
+    "package": "com.oplus.nas.voice",
+    "title": "NetworkAssistSys_plugin_CellularCall",
+    "size_mb": 0.64,
+    "category": "coloros",
+    "orig_rel_path": "system_ext/app/NetworkAssistSys_plugin_CellularCall/NetworkAssistSys_plugin_CellularCall.apk",
+    "device_path": "/sdcard/ColorOS-Globalizer/global_apks/NetworkAssistSys_plugin_CellularCall.apk",
+    "cn_pkg": ""
+  },
+  {
+    "file": "NetworkAssistSys_plugin_CellularData.apk",
+    "package": "com.oplus.nas.data",
+    "title": "NetworkAssistSys_plugin_CellularData",
+    "size_mb": 0.7,
+    "category": "coloros",
+    "orig_rel_path": "system_ext/app/NetworkAssistSys_plugin_CellularData/NetworkAssistSys_plugin_CellularData.apk",
+    "device_path": "/sdcard/ColorOS-Globalizer/global_apks/NetworkAssistSys_plugin_CellularData.apk",
+    "cn_pkg": ""
+  },
+  {
+    "file": "NetworkAssistSys_plugin_CellularDataSwitch.apk",
+    "package": "com.oplus.nas.dds",
+    "title": "NetworkAssistSys_plugin_CellularDataSwitch",
+    "size_mb": 0.39,
+    "category": "coloros",
+    "orig_rel_path": "system_ext/app/NetworkAssistSys_plugin_CellularDataSwitch/NetworkAssistSys_plugin_CellularDataSwitch.apk",
+    "device_path": "/sdcard/ColorOS-Globalizer/global_apks/NetworkAssistSys_plugin_CellularDataSwitch.apk",
+    "cn_pkg": ""
+  },
+  {
+    "file": "NetworkAssistSys_plugin_CellularNetwork.apk",
+    "package": "com.oplus.nas.network",
+    "title": "NetworkAssistSys_plugin_CellularNetwork",
+    "size_mb": 3.23,
+    "category": "coloros",
+    "orig_rel_path": "system_ext/app/NetworkAssistSys_plugin_CellularNetwork/NetworkAssistSys_plugin_CellularNetwork.apk",
+    "device_path": "/sdcard/ColorOS-Globalizer/global_apks/NetworkAssistSys_plugin_CellularNetwork.apk",
+    "cn_pkg": ""
+  },
+  {
+    "file": "NetworkAssistSys_plugin_CellularQoE.apk",
+    "package": "com.oplus.nas.smartcommu",
+    "title": "NetworkAssistSys_plugin_CellularQoE",
+    "size_mb": 1.01,
+    "category": "coloros",
+    "orig_rel_path": "system_ext/app/NetworkAssistSys_plugin_CellularQoE/NetworkAssistSys_plugin_CellularQoE.apk",
+    "device_path": "/sdcard/ColorOS-Globalizer/global_apks/NetworkAssistSys_plugin_CellularQoE.apk",
+    "cn_pkg": ""
+  },
+  {
+    "file": "NetworkAssistSys_plugin_CellularReg.apk",
+    "package": "com.oplus.nas.recovery",
+    "title": "NetworkAssistSys_plugin_CellularReg",
+    "size_mb": 2.06,
+    "category": "coloros",
+    "orig_rel_path": "system_ext/app/NetworkAssistSys_plugin_CellularReg/NetworkAssistSys_plugin_CellularReg.apk",
+    "device_path": "/sdcard/ColorOS-Globalizer/global_apks/NetworkAssistSys_plugin_CellularReg.apk",
+    "cn_pkg": ""
+  },
+  {
+    "file": "NetworkAssistSys_plugin_CellularVirtualData.apk",
+    "package": "com.oplus.nas.virtualdata",
+    "title": "NetworkAssistSys_plugin_CellularVirtualData",
+    "size_mb": 1.14,
+    "category": "coloros",
+    "orig_rel_path": "system_ext/app/NetworkAssistSys_plugin_CellularVirtualData/NetworkAssistSys_plugin_CellularVirtualData.apk",
+    "device_path": "/sdcard/ColorOS-Globalizer/global_apks/NetworkAssistSys_plugin_CellularVirtualData.apk",
+    "cn_pkg": ""
+  },
+  {
+    "file": "NetworkHealthService.apk",
+    "package": "com.oplus.nhs",
+    "title": "NetworkHealthService",
+    "size_mb": 2.89,
+    "category": "coloros",
+    "orig_rel_path": "system_ext/app/NetworkHealthService/NetworkHealthService.apk",
+    "device_path": "/sdcard/ColorOS-Globalizer/global_apks/NetworkHealthService.apk",
+    "cn_pkg": ""
+  },
+  {
+    "file": "NetworkSense_plugin_NetPrediction.apk",
+    "package": "com.oplus.sense.netprediction",
+    "title": "NetworkSense_plugin_NetPrediction",
+    "size_mb": 1.27,
+    "category": "coloros",
+    "orig_rel_path": "system_ext/app/NetworkSense_plugin_NetPrediction/NetworkSense_plugin_NetPrediction.apk",
+    "device_path": "/sdcard/ColorOS-Globalizer/global_apks/NetworkSense_plugin_NetPrediction.apk",
+    "cn_pkg": ""
+  },
+  {
+    "file": "NetworkSense_plugin_NetScore.apk",
+    "package": "com.oplus.sense.netscore",
+    "title": "NetworkSense_plugin_NetScore",
+    "size_mb": 0.4,
+    "category": "coloros",
+    "orig_rel_path": "system_ext/app/NetworkSense_plugin_NetScore/NetworkSense_plugin_NetScore.apk",
+    "device_path": "/sdcard/ColorOS-Globalizer/global_apks/NetworkSense_plugin_NetScore.apk",
+    "cn_pkg": ""
+  },
+  {
+    "file": "NetworkSense_plugin_NetworkSense.apk",
+    "package": "com.oplus.networksense",
+    "title": "NetworkSense_plugin_NetworkSense",
+    "size_mb": 0.52,
+    "category": "coloros",
+    "orig_rel_path": "system_ext/app/NetworkSense_plugin_NetworkSense/NetworkSense_plugin_NetworkSense.apk",
+    "device_path": "/sdcard/ColorOS-Globalizer/global_apks/NetworkSense_plugin_NetworkSense.apk",
+    "cn_pkg": ""
+  },
+  {
+    "file": "NetworkSense_plugin_NwEstimate.apk",
+    "package": "com.oplus.nwestimate",
+    "title": "NetworkSense_plugin_NwEstimate",
+    "size_mb": 0.3,
+    "category": "coloros",
+    "orig_rel_path": "system_ext/app/NetworkSense_plugin_NwEstimate/NetworkSense_plugin_NwEstimate.apk",
+    "device_path": "/sdcard/ColorOS-Globalizer/global_apks/NetworkSense_plugin_NwEstimate.apk",
+    "cn_pkg": ""
+  },
+  {
+    "file": "NfcEngineerTest.apk",
+    "package": "com.oplus.nfcengineertest",
+    "title": "NfcEngineerTest",
+    "size_mb": 0.14,
+    "category": "coloros",
+    "orig_rel_path": "system_ext/app/NfcEngineerTest/NfcEngineerTest/NfcEngineerTest.apk",
+    "device_path": "/sdcard/ColorOS-Globalizer/global_apks/NfcEngineerTest.apk",
+    "cn_pkg": ""
+  },
+  {
+    "file": "oaa_vision_image_antispam_oversea-17834126-3003-all-all-all-all-release-Oplus_key-20260616-8033497925.apk",
+    "package": "com.oplus.ai.oaa_vision_image_antispam_oversea",
+    "title": "oaa_vision_image_antispam_oversea-17834126-3003-all-all-all-all-release-Oplus_key-20260616-8033497925",
+    "size_mb": 23.36,
+    "category": "coloros",
+    "orig_rel_path": "my_product/etc/aisubsystemv2/unit/oaa_vision_image_antispam_oversea-17834126-3003-all-all-all-all-release-Oplus_key-20260616-8033497925.apk",
+    "device_path": "/sdcard/ColorOS-Globalizer/global_apks/oaa_vision_image_antispam_oversea-17834126-3003-all-all-all-all-release-Oplus_key-20260616-8033497925.apk",
+    "cn_pkg": ""
+  },
+  {
+    "file": "OBrain.apk",
+    "package": "com.oplus.obrain",
+    "title": "OBrain",
+    "size_mb": 4.49,
+    "category": "coloros",
+    "orig_rel_path": "my_stock/non_overlay/app/OBrain/OBrain.apk",
+    "device_path": "/sdcard/ColorOS-Globalizer/global_apks/OBrain.apk",
+    "cn_pkg": ""
+  },
+  {
+    "file": "OcrScanner.apk",
+    "package": "com.coloros.ocrscanner",
+    "title": "OcrScanner",
+    "size_mb": 116.58,
+    "category": "coloros",
+    "orig_rel_path": "my_stock/del-app/OcrScanner/OcrScanner.apk",
+    "device_path": "/sdcard/ColorOS-Globalizer/global_apks/OcrScanner.apk",
+    "cn_pkg": ""
+  },
+  {
+    "file": "Olc.apk",
+    "package": "com.oplus.olc",
+    "title": "Olc",
+    "size_mb": 5.18,
+    "category": "coloros",
+    "orig_rel_path": "system_ext/app/Olc/Olc.apk",
+    "device_path": "/sdcard/ColorOS-Globalizer/global_apks/Olc.apk",
+    "cn_pkg": ""
+  },
+  {
+    "file": "OneKeyLockScreen.apk",
+    "package": "com.coloros.onekeylockscreen",
+    "title": "OneKeyLockScreen",
+    "size_mb": 0.24,
+    "category": "coloros",
+    "orig_rel_path": "my_stock/del-app/OneKeyLockScreen/OneKeyLockScreen.apk",
+    "device_path": "/sdcard/ColorOS-Globalizer/global_apks/OneKeyLockScreen.apk",
+    "cn_pkg": ""
+  },
+  {
+    "file": "OPBreathMode.apk",
+    "package": "com.oneplus.brickmode",
+    "title": "OPBreathMode",
+    "size_mb": 59.15,
+    "category": "coloros",
+    "orig_rel_path": "my_stock/del-app/OPBreathMode/OPBreathMode.apk",
+    "device_path": "/sdcard/ColorOS-Globalizer/global_apks/OPBreathMode.apk",
+    "cn_pkg": ""
+  },
+  {
+    "file": "OpenCapabilityService.apk",
+    "package": "com.coloros.ocs.opencapabilityservice",
+    "title": "OpenCapabilityService",
+    "size_mb": 7.88,
+    "category": "coloros",
+    "orig_rel_path": "my_stock/app/OpenCapabilityService/OpenCapabilityService.apk",
+    "device_path": "/sdcard/ColorOS-Globalizer/global_apks/OpenCapabilityService.apk",
+    "cn_pkg": ""
+  },
+  {
+    "file": "OplusAppPlatform.apk",
+    "package": "com.oplus.appplatform",
+    "title": "OplusAppPlatform",
+    "size_mb": 0.21,
+    "category": "coloros",
+    "orig_rel_path": "system_ext/priv-app/OplusAppPlatform/OplusAppPlatform.apk",
+    "device_path": "/sdcard/ColorOS-Globalizer/global_apks/OplusAppPlatform.apk",
+    "cn_pkg": ""
+  },
+  {
+    "file": "OplusAtlasService.apk",
+    "package": "com.oplus.atlas",
+    "title": "OplusAtlasService",
+    "size_mb": 0.63,
+    "category": "coloros",
+    "orig_rel_path": "system_ext/app/OplusAtlasService/OplusAtlasService.apk",
+    "device_path": "/sdcard/ColorOS-Globalizer/global_apks/OplusAtlasService.apk",
+    "cn_pkg": ""
+  },
+  {
+    "file": "OplusCamera.apk",
+    "package": "com.oplus.camera",
+    "title": "OplusCamera",
+    "size_mb": 177.93,
+    "category": "coloros",
+    "orig_rel_path": "my_product/app/OplusCamera/OplusCamera.apk",
+    "device_path": "/sdcard/ColorOS-Globalizer/global_apks/OplusCamera.apk",
+    "cn_pkg": ""
+  },
+  {
+    "file": "OplusCommercialEngineerCamera.apk",
+    "package": "com.oplus.engineercamera",
+    "title": "OplusCommercialEngineerCamera",
+    "size_mb": 32.57,
+    "category": "coloros",
+    "orig_rel_path": "system_ext/app/OplusCommercialEngineerCamera/OplusCommercialEngineerCamera.apk",
+    "device_path": "/sdcard/ColorOS-Globalizer/global_apks/OplusCommercialEngineerCamera.apk",
+    "cn_pkg": ""
+  },
+  {
+    "file": "OplusCommercialEngineerMode.apk",
+    "package": "com.oplus.engineermode",
+    "title": "OplusCommercialEngineerMode",
+    "size_mb": 13.81,
+    "category": "coloros",
+    "orig_rel_path": "system_ext/app/OplusCommercialEngineerMode/OplusCommercialEngineerMode.apk",
+    "device_path": "/sdcard/ColorOS-Globalizer/global_apks/OplusCommercialEngineerMode.apk",
+    "cn_pkg": ""
+  },
+  {
+    "file": "OplusEngineerNetwork.apk",
+    "package": "com.oplus.engineernetwork",
+    "title": "OplusEngineerNetwork",
+    "size_mb": 19.9,
+    "category": "coloros",
+    "orig_rel_path": "system_ext/app/OplusEngineerNetwork/OplusEngineerNetwork.apk",
+    "device_path": "/sdcard/ColorOS-Globalizer/global_apks/OplusEngineerNetwork.apk",
+    "cn_pkg": ""
+  },
+  {
+    "file": "OplusExSystemService.apk",
+    "package": "com.oplus.exsystemservice",
+    "title": "OplusExSystemService",
+    "size_mb": 20.61,
+    "category": "coloros",
+    "orig_rel_path": "system_ext/priv-app/OplusExSystemService/OplusExSystemService.apk",
+    "device_path": "/sdcard/ColorOS-Globalizer/global_apks/OplusExSystemService.apk",
+    "cn_pkg": ""
+  },
+  {
+    "file": "OplusEyeProtect.apk",
+    "package": "com.oplus.eyeprotect",
+    "title": "OplusEyeProtect",
+    "size_mb": 13.67,
+    "category": "coloros",
+    "orig_rel_path": "system_ext/app/OplusEyeProtect/OplusEyeProtect.apk",
+    "device_path": "/sdcard/ColorOS-Globalizer/global_apks/OplusEyeProtect.apk",
+    "cn_pkg": ""
+  },
+  {
+    "file": "OplusFlexibleWindowUI.apk",
+    "package": "com.oplus.pscanvas",
+    "title": "OplusFlexibleWindowUI",
+    "size_mb": 9.9,
+    "category": "coloros",
+    "orig_rel_path": "system_ext/app/OplusFlexibleWindowUI/OplusFlexibleWindowUI.apk",
+    "device_path": "/sdcard/ColorOS-Globalizer/global_apks/OplusFlexibleWindowUI.apk",
+    "cn_pkg": ""
+  },
+  {
+    "file": "OplusGestureUI.apk",
+    "package": "com.oplus.gesture",
+    "title": "OplusGestureUI",
+    "size_mb": 29.98,
+    "category": "coloros",
+    "orig_rel_path": "system_ext/app/OplusGestureUI/OplusGestureUI.apk",
+    "device_path": "/sdcard/ColorOS-Globalizer/global_apks/OplusGestureUI.apk",
+    "cn_pkg": ""
+  },
+  {
+    "file": "OplusLocationService.apk",
+    "package": "com.oplus.location",
+    "title": "OplusLocationService",
+    "size_mb": 5.67,
+    "category": "coloros",
+    "orig_rel_path": "system_ext/app/OplusLocationService/OplusLocationService.apk",
+    "device_path": "/sdcard/ColorOS-Globalizer/global_apks/OplusLocationService.apk",
+    "cn_pkg": ""
+  },
+  {
+    "file": "OplusMultiApp.apk",
+    "package": "com.oplus.multiapp",
+    "title": "OplusMultiApp",
+    "size_mb": 10.63,
+    "category": "coloros",
+    "orig_rel_path": "system_ext/app/OplusMultiApp/OplusMultiApp.apk",
+    "device_path": "/sdcard/ColorOS-Globalizer/global_apks/OplusMultiApp.apk",
+    "cn_pkg": ""
+  },
+  {
+    "file": "OplusNearComm.apk",
+    "package": "com.oplus.nearcomm",
+    "title": "OplusNearComm",
+    "size_mb": 1.16,
+    "category": "coloros",
+    "orig_rel_path": "system_ext/priv-app/OplusNearComm/OplusNearComm.apk",
+    "device_path": "/sdcard/ColorOS-Globalizer/global_apks/OplusNearComm.apk",
+    "cn_pkg": ""
+  },
+  {
+    "file": "OplusOperationManual.apk",
+    "package": "com.coloros.operationManual",
+    "title": "OplusOperationManual",
+    "size_mb": 27.36,
+    "category": "coloros",
+    "orig_rel_path": "my_stock/app/OplusOperationManual/OplusOperationManual.apk",
+    "device_path": "/sdcard/ColorOS-Globalizer/global_apks/OplusOperationManual.apk",
+    "cn_pkg": ""
+  },
+  {
+    "file": "OplusPhoneActivation.apk",
+    "package": "com.coloros.activation",
+    "title": "OplusPhoneActivation",
+    "size_mb": 9.31,
+    "category": "coloros",
+    "orig_rel_path": "my_stock/app/OplusPhoneActivation/OplusPhoneActivation.apk",
+    "device_path": "/sdcard/ColorOS-Globalizer/global_apks/OplusPhoneActivation.apk",
+    "cn_pkg": ""
+  },
+  {
+    "file": "OplusQualityProtect.apk",
+    "package": "com.oplus.qualityprotect",
+    "title": "OplusQualityProtect",
+    "size_mb": 1.61,
+    "category": "coloros",
+    "orig_rel_path": "system_ext/app/OplusQualityProtect/OplusQualityProtect.apk",
+    "device_path": "/sdcard/ColorOS-Globalizer/global_apks/OplusQualityProtect.apk",
+    "cn_pkg": ""
+  },
+  {
+    "file": "OplusSecurityKeyboard.apk",
+    "package": "com.oplus.securitykeyboard",
+    "title": "OplusSecurityKeyboard",
+    "size_mb": 0.69,
+    "category": "coloros",
+    "orig_rel_path": "my_stock/app/OplusSecurityKeyboard/OplusSecurityKeyboard.apk",
+    "device_path": "/sdcard/ColorOS-Globalizer/global_apks/OplusSecurityKeyboard.apk",
+    "cn_pkg": ""
+  },
+  {
+    "file": "OplusVirtualComm.apk",
+    "package": "com.oplus.virtualcomm",
+    "title": "OplusVirtualComm",
+    "size_mb": 1.34,
+    "category": "coloros",
+    "orig_rel_path": "system_ext/priv-app/OplusVirtualComm/OplusVirtualComm.apk",
+    "device_path": "/sdcard/ColorOS-Globalizer/global_apks/OplusVirtualComm.apk",
+    "cn_pkg": ""
+  },
+  {
+    "file": "OppoTranslation.apk",
+    "package": "com.coloros.translate",
+    "title": "OppoTranslation",
+    "size_mb": 110.27,
+    "category": "coloros",
+    "orig_rel_path": "my_stock/del-app/OppoTranslation/OppoTranslation.apk",
+    "device_path": "/sdcard/ColorOS-Globalizer/global_apks/OppoTranslation.apk",
+    "cn_pkg": ""
+  },
+  {
+    "file": "OTrace.apk",
+    "package": "com.oplus.onetrace",
+    "title": "OTrace",
+    "size_mb": 4.72,
+    "category": "coloros",
+    "orig_rel_path": "system_ext/app/OTrace/OTrace.apk",
+    "device_path": "/sdcard/ColorOS-Globalizer/global_apks/OTrace.apk",
+    "cn_pkg": ""
+  },
+  {
+    "file": "PhoneNOAreaInquireProvider.apk",
+    "package": "com.oplus.phonenoareainquire",
+    "title": "PhoneNOAreaInquireProvider",
+    "size_mb": 3.93,
+    "category": "coloros",
+    "orig_rel_path": "my_stock/app/PhoneNOAreaInquireProvider/PhoneNOAreaInquireProvider.apk",
+    "device_path": "/sdcard/ColorOS-Globalizer/global_apks/PhoneNOAreaInquireProvider.apk",
+    "cn_pkg": ""
+  },
+  {
+    "file": "Pictorial.apk",
+    "package": "com.heytap.pictorial",
+    "title": "Pictorial",
+    "size_mb": 65.07,
+    "category": "coloros",
+    "orig_rel_path": "my_stock/app/Pictorial/Pictorial.apk",
+    "device_path": "/sdcard/ColorOS-Globalizer/global_apks/Pictorial.apk",
+    "cn_pkg": ""
+  },
+  {
+    "file": "plugin-cloud_entity_extraction-187699205-1011-pall-export.apk",
+    "package": "com.oplus.aiunit.plugin.cloudEntityExtractionOversea",
+    "title": "plugin-cloud_entity_extraction-187699205-1011-pall-export",
+    "size_mb": 2.19,
+    "category": "coloros",
+    "orig_rel_path": "my_product/etc/aisubsystem/Plugin/plugin-cloud_entity_extraction-187699205-1011-pall-export.apk",
+    "device_path": "/sdcard/ColorOS-Globalizer/global_apks/plugin-cloud_entity_extraction-187699205-1011-pall-export.apk",
+    "cn_pkg": ""
+  },
+  {
+    "file": "PostmanService.apk",
+    "package": "com.oplus.postmanservice",
+    "title": "PostmanService",
+    "size_mb": 32.6,
+    "category": "coloros",
+    "orig_rel_path": "system_ext/app/PostmanService/PostmanService.apk",
+    "device_path": "/sdcard/ColorOS-Globalizer/global_apks/PostmanService.apk",
+    "cn_pkg": ""
+  },
+  {
+    "file": "PowerMonitor.apk",
+    "package": "com.oplus.powermonitor",
+    "title": "PowerMonitor",
+    "size_mb": 2.34,
+    "category": "coloros",
+    "orig_rel_path": "system_ext/app/PowerMonitor/PowerMonitor.apk",
+    "device_path": "/sdcard/ColorOS-Globalizer/global_apks/PowerMonitor.apk",
+    "cn_pkg": ""
+  },
+  {
+    "file": "RiderMode.apk",
+    "package": "com.oplus.riderMode",
+    "title": "RiderMode",
+    "size_mb": 12.79,
+    "category": "coloros",
+    "orig_rel_path": "my_stock/del-app/RiderMode/RiderMode.apk",
+    "device_path": "/sdcard/ColorOS-Globalizer/global_apks/RiderMode.apk",
+    "cn_pkg": ""
+  },
+  {
+    "file": "RomUpdate.apk",
+    "package": "com.oplus.romupdate",
+    "title": "RomUpdate",
+    "size_mb": 2.18,
+    "category": "coloros",
+    "orig_rel_path": "my_stock/app/RomUpdate/RomUpdate.apk",
+    "device_path": "/sdcard/ColorOS-Globalizer/global_apks/RomUpdate.apk",
+    "cn_pkg": ""
+  },
+  {
+    "file": "SceneMode.apk",
+    "package": "com.coloros.scenemode",
+    "title": "SceneMode",
+    "size_mb": 12.33,
+    "category": "coloros",
+    "orig_rel_path": "my_stock/app/SceneMode/SceneMode.apk",
+    "device_path": "/sdcard/ColorOS-Globalizer/global_apks/SceneMode.apk",
+    "cn_pkg": ""
+  },
+  {
+    "file": "SecurePay.apk",
+    "package": "com.coloros.securepay",
+    "title": "SecurePay",
+    "size_mb": 14.61,
+    "category": "coloros",
+    "orig_rel_path": "my_stock/app/SecurePay/SecurePay.apk",
+    "device_path": "/sdcard/ColorOS-Globalizer/global_apks/SecurePay.apk",
+    "cn_pkg": ""
+  },
+  {
+    "file": "SecurityPermission.apk",
+    "package": "com.oplus.securitypermission",
+    "title": "SecurityPermission",
+    "size_mb": 11.66,
+    "category": "coloros",
+    "orig_rel_path": "system_ext/app/SecurityPermission/SecurityPermission.apk",
+    "device_path": "/sdcard/ColorOS-Globalizer/global_apks/SecurityPermission.apk",
+    "cn_pkg": ""
+  },
+  {
+    "file": "SettingsIntelligence.apk",
+    "package": "com.android.settings.intelligence",
+    "title": "SettingsIntelligence",
+    "size_mb": 7.36,
+    "category": "coloros",
+    "orig_rel_path": "system_ext/priv-app/SettingsIntelligence/SettingsIntelligence.apk",
+    "device_path": "/sdcard/ColorOS-Globalizer/global_apks/SettingsIntelligence.apk",
+    "cn_pkg": ""
+  },
+  {
+    "file": "AssistantScreen.apk",
+    "package": "com.coloros.assistantscreen",
+    "title": "Shelf / Assistant Screen Global",
+    "size_mb": 55.94,
+    "category": "coloros",
+    "orig_rel_path": "my_stock/app/AssistantScreen/AssistantScreen.apk",
+    "device_path": "/sdcard/ColorOS-Globalizer/global_apks/AssistantScreen.apk",
+    "cn_pkg": ""
+  },
+  {
+    "file": "SmartEngine.apk",
+    "package": "com.oplus.smartengine",
+    "title": "SmartEngine",
+    "size_mb": 22.2,
+    "category": "coloros",
+    "orig_rel_path": "my_stock/app/SmartEngine/SmartEngine.apk",
+    "device_path": "/sdcard/ColorOS-Globalizer/global_apks/SmartEngine.apk",
+    "cn_pkg": ""
+  },
+  {
+    "file": "StdID.apk",
+    "package": "com.oplus.stdid",
+    "title": "StdID",
+    "size_mb": 1.02,
+    "category": "coloros",
+    "orig_rel_path": "system_ext/priv-app/StdID/StdID/StdID.apk",
+    "device_path": "/sdcard/ColorOS-Globalizer/global_apks/StdID.apk",
+    "cn_pkg": ""
+  },
+  {
+    "file": "SubsysInterfacePlugin.apk",
+    "package": "com.oplus.plugin",
+    "title": "SubsysInterfacePlugin",
+    "size_mb": 4.2,
+    "category": "coloros",
+    "orig_rel_path": "system_ext/priv-app/SubsysInterfacePlugin/SubsysInterfacePlugin.apk",
+    "device_path": "/sdcard/ColorOS-Globalizer/global_apks/SubsysInterfacePlugin.apk",
+    "cn_pkg": ""
+  },
+  {
+    "file": "SubsysPlugins_plugin_AppSense.apk",
+    "package": "com.oplus.appsense",
+    "title": "SubsysPlugins_plugin_AppSense",
+    "size_mb": 0.38,
+    "category": "coloros",
+    "orig_rel_path": "system_ext/app/SubsysPlugins_plugin_AppSense/SubsysPlugins_plugin_AppSense.apk",
+    "device_path": "/sdcard/ColorOS-Globalizer/global_apks/SubsysPlugins_plugin_AppSense.apk",
+    "cn_pkg": ""
+  },
+  {
+    "file": "SubsysPlugins_plugin_CellMap.apk",
+    "package": "com.oplus.cell.map",
+    "title": "SubsysPlugins_plugin_CellMap",
+    "size_mb": 0.2,
+    "category": "coloros",
+    "orig_rel_path": "system_ext/app/SubsysPlugins_plugin_CellMap/SubsysPlugins_plugin_CellMap.apk",
+    "device_path": "/sdcard/ColorOS-Globalizer/global_apks/SubsysPlugins_plugin_CellMap.apk",
+    "cn_pkg": ""
+  },
+  {
+    "file": "SubsysPlugins_plugin_CellularQoe.apk",
+    "package": "com.oplus.cellularqoe",
+    "title": "SubsysPlugins_plugin_CellularQoe",
+    "size_mb": 1.43,
+    "category": "coloros",
+    "orig_rel_path": "system_ext/app/SubsysPlugins_plugin_CellularQoe/SubsysPlugins_plugin_CellularQoe.apk",
+    "device_path": "/sdcard/ColorOS-Globalizer/global_apks/SubsysPlugins_plugin_CellularQoe.apk",
+    "cn_pkg": ""
+  },
+  {
+    "file": "SubsysPlugins_plugin_MotionSense.apk",
+    "package": "com.oplus.motionsense",
+    "title": "SubsysPlugins_plugin_MotionSense",
+    "size_mb": 0.57,
+    "category": "coloros",
+    "orig_rel_path": "system_ext/app/SubsysPlugins_plugin_MotionSense/SubsysPlugins_plugin_MotionSense.apk",
+    "device_path": "/sdcard/ColorOS-Globalizer/global_apks/SubsysPlugins_plugin_MotionSense.apk",
+    "cn_pkg": ""
+  },
+  {
+    "file": "SubsysPlugins_plugin_WifiQoe.apk",
+    "package": "com.oplus.tai.wifiqoe",
+    "title": "SubsysPlugins_plugin_WifiQoe",
+    "size_mb": 0.4,
+    "category": "coloros",
+    "orig_rel_path": "system_ext/app/SubsysPlugins_plugin_WifiQoe/SubsysPlugins_plugin_WifiQoe.apk",
+    "device_path": "/sdcard/ColorOS-Globalizer/global_apks/SubsysPlugins_plugin_WifiQoe.apk",
+    "cn_pkg": ""
+  },
+  {
+    "file": "SubsystemApp.apk",
+    "package": "com.oplus.subsys",
+    "title": "SubsystemApp",
+    "size_mb": 1.04,
+    "category": "coloros",
+    "orig_rel_path": "system_ext/app/SubsystemApp/SubsystemApp.apk",
+    "device_path": "/sdcard/ColorOS-Globalizer/global_apks/SubsystemApp.apk",
+    "cn_pkg": ""
+  },
+  {
+    "file": "SystemAppUpdateService.apk",
+    "package": "com.oplus.sau",
+    "title": "SystemAppUpdateService",
+    "size_mb": 8.29,
+    "category": "coloros",
+    "orig_rel_path": "system_ext/app/SystemAppUpdateService/SystemAppUpdateService.apk",
+    "device_path": "/sdcard/ColorOS-Globalizer/global_apks/SystemAppUpdateService.apk",
+    "cn_pkg": ""
+  },
+  {
+    "file": "SystemUI.apk",
+    "package": "com.android.systemui",
+    "title": "SystemUI ColorOS Global",
+    "size_mb": 107.35,
+    "category": "coloros",
+    "orig_rel_path": "system_ext/priv-app/SystemUI/SystemUI.apk",
+    "device_path": "/sdcard/ColorOS-Globalizer/global_apks/SystemUI.apk",
+    "cn_pkg": ""
+  },
+  {
+    "file": "SystemUIPlugin.apk",
+    "package": "com.oplus.systemui.plugins",
+    "title": "SystemUIPlugin",
+    "size_mb": 8.8,
+    "category": "coloros",
+    "orig_rel_path": "system_ext/app/SystemUIPlugin/SystemUIPlugin.apk",
+    "device_path": "/sdcard/ColorOS-Globalizer/global_apks/SystemUIPlugin.apk",
+    "cn_pkg": ""
+  },
+  {
+    "file": "Tips.apk",
+    "package": "com.oplus.tips",
+    "title": "Tips",
+    "size_mb": 16.04,
+    "category": "coloros",
+    "orig_rel_path": "my_stock/del-app/Tips/Tips.apk",
+    "device_path": "/sdcard/ColorOS-Globalizer/global_apks/Tips.apk",
+    "cn_pkg": ""
+  },
+  {
+    "file": "TrafficMonitor.apk",
+    "package": "com.oplus.trafficmonitor",
+    "title": "TrafficMonitor",
+    "size_mb": 21.35,
+    "category": "coloros",
+    "orig_rel_path": "system_ext/priv-app/TrafficMonitor/TrafficMonitor.apk",
+    "device_path": "/sdcard/ColorOS-Globalizer/global_apks/TrafficMonitor.apk",
+    "cn_pkg": ""
+  },
+  {
+    "file": "UpgradeGuide.apk",
+    "package": "com.oplus.upgradeguide",
+    "title": "UpgradeGuide",
+    "size_mb": 37.61,
+    "category": "coloros",
+    "orig_rel_path": "system_ext/priv-app/UpgradeGuide/UpgradeGuide.apk",
+    "device_path": "/sdcard/ColorOS-Globalizer/global_apks/UpgradeGuide.apk",
+    "cn_pkg": ""
+  },
+  {
+    "file": "VariUIEngine.apk",
+    "package": "com.oplus.uiengine",
+    "title": "VariUIEngine",
+    "size_mb": 12.65,
+    "category": "coloros",
+    "orig_rel_path": "my_stock/app/VariUIEngine/VariUIEngine.apk",
+    "device_path": "/sdcard/ColorOS-Globalizer/global_apks/VariUIEngine.apk",
+    "cn_pkg": ""
+  },
+  {
+    "file": "VDCService.apk",
+    "package": "com.oplus.vdc",
+    "title": "VDCService",
+    "size_mb": 11.03,
+    "category": "coloros",
+    "orig_rel_path": "system_ext/priv-app/VDCService/VDCService.apk",
+    "device_path": "/sdcard/ColorOS-Globalizer/global_apks/VDCService.apk",
+    "cn_pkg": ""
+  },
+  {
+    "file": "VirtualCommService.apk",
+    "package": "com.oplus.virtualcomm2",
+    "title": "VirtualCommService",
+    "size_mb": 1.5,
+    "category": "coloros",
+    "orig_rel_path": "system_ext/priv-app/VirtualCommService/VirtualCommService.apk",
+    "device_path": "/sdcard/ColorOS-Globalizer/global_apks/VirtualCommService.apk",
+    "cn_pkg": ""
+  },
+  {
+    "file": "WifiBackupRestore.apk",
+    "package": "com.oplus.wifibackuprestore",
+    "title": "WifiBackupRestore",
+    "size_mb": 11.2,
+    "category": "coloros",
+    "orig_rel_path": "my_stock/app/WifiBackupRestore/WifiBackupRestore.apk",
+    "device_path": "/sdcard/ColorOS-Globalizer/global_apks/WifiBackupRestore.apk",
+    "cn_pkg": ""
+  },
+  {
+    "file": "WirelessSettings.apk",
+    "package": "com.oplus.wirelesssettings",
+    "title": "WirelessSettings",
+    "size_mb": 23.75,
+    "category": "coloros",
+    "orig_rel_path": "system_ext/priv-app/WirelessSettings/WirelessSettings.apk",
+    "device_path": "/sdcard/ColorOS-Globalizer/global_apks/WirelessSettings.apk",
+    "cn_pkg": ""
+  },
+  {
+    "file": "Battery.apk",
+    "package": "com.oplus.battery",
+    "title": "Батарея ColorOS Global",
+    "size_mb": 27.72,
+    "category": "coloros",
+    "orig_rel_path": "system_ext/app/Battery/Battery.apk",
+    "device_path": "/sdcard/ColorOS-Globalizer/global_apks/Battery.apk",
+    "cn_pkg": ""
+  },
+  {
+    "file": "SafeCenter.apk",
+    "package": "com.oplus.safecenter",
+    "title": "Безопасность (SafeCenter) Global",
+    "size_mb": 27.73,
+    "category": "coloros",
+    "orig_rel_path": "system_ext/app/SafeCenter/SafeCenter.apk",
+    "device_path": "/sdcard/ColorOS-Globalizer/global_apks/SafeCenter.apk",
+    "cn_pkg": ""
+  },
+  {
+    "file": "Browser.apk",
+    "package": "com.heytap.browser",
+    "title": "Браузер Global",
+    "size_mb": 296.94,
+    "category": "coloros",
+    "orig_rel_path": "my_stock/app/Browser/Browser.apk",
+    "device_path": "/sdcard/ColorOS-Globalizer/global_apks/Browser.apk",
+    "cn_pkg": ""
+  },
+  {
+    "file": "ChildrenSpace.apk",
+    "package": "com.coloros.childrenspace",
+    "title": "Детский режим Global",
+    "size_mb": 39.29,
+    "category": "coloros",
+    "orig_rel_path": "my_stock/app/ChildrenSpace/ChildrenSpace.apk",
+    "device_path": "/sdcard/ColorOS-Globalizer/global_apks/ChildrenSpace.apk",
+    "cn_pkg": ""
+  },
+  {
+    "file": "NewSoundRecorder.apk",
+    "package": "com.coloros.soundrecorder",
+    "title": "Диктофон ColorOS Global",
+    "size_mb": 68.49,
+    "category": "coloros",
+    "orig_rel_path": "my_stock/app/NewSoundRecorder/NewSoundRecorder.apk",
+    "device_path": "/sdcard/ColorOS-Globalizer/global_apks/NewSoundRecorder.apk",
+    "cn_pkg": ""
+  },
+  {
+    "file": "OppoNote2.apk",
+    "package": "com.coloros.note",
+    "title": "Заметки ColorOS Global",
+    "size_mb": 294.2,
+    "category": "coloros",
+    "orig_rel_path": "my_stock/del-app/OppoNote2/OppoNote2.apk",
+    "device_path": "/sdcard/ColorOS-Globalizer/global_apks/OppoNote2.apk",
+    "cn_pkg": ""
+  },
+  {
+    "file": "Calculator2.apk",
+    "package": "com.coloros.calculator",
+    "title": "Калькулятор ColorOS Global",
+    "size_mb": 19.18,
+    "category": "coloros",
+    "orig_rel_path": "my_stock/app/Calculator2/Calculator2.apk",
+    "device_path": "/sdcard/ColorOS-Globalizer/global_apks/Calculator2.apk",
+    "cn_pkg": ""
+  },
+  {
+    "file": "BackupAndRestore.apk",
+    "package": "com.coloros.backuprestore",
+    "title": "Клонирование и Бэкап Global",
+    "size_mb": 50.63,
+    "category": "coloros",
+    "orig_rel_path": "my_stock/del-app/BackupAndRestore/BackupAndRestore.apk",
+    "device_path": "/sdcard/ColorOS-Globalizer/global_apks/BackupAndRestore.apk",
+    "cn_pkg": ""
+  },
+  {
+    "file": "OppoCompass2.apk",
+    "package": "com.coloros.compass2",
+    "title": "Компас ColorOS Global",
+    "size_mb": 9.38,
+    "category": "coloros",
+    "orig_rel_path": "my_stock/app/OppoCompass2/OppoCompass2.apk",
+    "device_path": "/sdcard/ColorOS-Globalizer/global_apks/OppoCompass2.apk",
+    "cn_pkg": ""
+  },
+  {
+    "file": "Contacts.apk",
+    "package": "com.android.contacts",
+    "title": "Контакты ColorOS Global",
+    "size_mb": 70.05,
+    "category": "coloros",
+    "orig_rel_path": "my_stock/priv-app/Contacts/Contacts.apk",
+    "device_path": "/sdcard/ColorOS-Globalizer/global_apks/Contacts.apk",
+    "cn_pkg": ""
+  },
+  {
+    "file": "Music.apk",
+    "package": "com.heytap.music",
+    "title": "Музыка Global",
+    "size_mb": 46.84,
+    "category": "coloros",
+    "orig_rel_path": "my_stock/app/Music/Music.apk",
+    "device_path": "/sdcard/ColorOS-Globalizer/global_apks/Music.apk",
+    "cn_pkg": ""
+  },
+  {
+    "file": "Settings.apk",
+    "package": "com.android.settings",
+    "title": "Настройки ColorOS Global",
+    "size_mb": 268.2,
+    "category": "coloros",
+    "orig_rel_path": "system_ext/priv-app/Settings/Settings.apk",
+    "device_path": "/sdcard/ColorOS-Globalizer/global_apks/Settings.apk",
+    "cn_pkg": ""
+  },
+  {
+    "file": "CloudService.apk",
+    "package": "com.heytap.cloud",
+    "title": "Облако Global",
+    "size_mb": 30.07,
+    "category": "coloros",
+    "orig_rel_path": "my_stock/app/CloudService/CloudService.apk",
+    "device_path": "/sdcard/ColorOS-Globalizer/global_apks/CloudService.apk",
+    "cn_pkg": ""
+  },
+  {
+    "file": "OTA.apk",
+    "package": "com.oplus.ota",
+    "title": "Обновление ПО (OTA) Global",
+    "size_mb": 21.41,
+    "category": "coloros",
+    "orig_rel_path": "system_ext/app/OTA/OTA.apk",
+    "device_path": "/sdcard/ColorOS-Globalizer/global_apks/OTA.apk",
+    "cn_pkg": ""
+  },
+  {
+    "file": "UXDesign.apk",
+    "package": "com.oplus.uxdesign",
+    "title": "Персонализация (UXDesign) Global",
+    "size_mb": 19.32,
+    "category": "coloros",
+    "orig_rel_path": "system_ext/app/UXDesign/UXDesign.apk",
+    "device_path": "/sdcard/ColorOS-Globalizer/global_apks/UXDesign.apk",
+    "cn_pkg": ""
+  },
+  {
+    "file": "FloatAssistant.apk",
+    "package": "com.coloros.floatassistant",
+    "title": "Плавающая кнопка Global",
+    "size_mb": 35.5,
+    "category": "coloros",
+    "orig_rel_path": "my_stock/app/FloatAssistant/FloatAssistant.apk",
+    "device_path": "/sdcard/ColorOS-Globalizer/global_apks/FloatAssistant.apk",
+    "cn_pkg": ""
+  },
+  {
+    "file": "OppoWeather2.apk",
+    "package": "com.coloros.weather2",
+    "title": "Погода ColorOS Global",
+    "size_mb": 102.4,
+    "category": "coloros",
+    "orig_rel_path": "my_stock/app/OppoWeather2/OppoWeather2.apk",
+    "device_path": "/sdcard/ColorOS-Globalizer/global_apks/OppoWeather2.apk",
+    "cn_pkg": ""
+  },
+  {
+    "file": "OplusLauncher.apk",
+    "package": "com.android.launcher",
+    "title": "Рабочий стол (OplusLauncher) Global",
+    "size_mb": 53.21,
+    "category": "coloros",
+    "orig_rel_path": "system_ext/priv-app/OplusLauncher/OplusLauncher.apk",
+    "device_path": "/sdcard/ColorOS-Globalizer/global_apks/OplusLauncher.apk",
+    "cn_pkg": ""
+  },
+  {
+    "file": "Calendar.apk",
+    "package": "com.oplus.calendar",
+    "title": "Родной Календарь ColorOS Global",
+    "size_mb": 103.98,
+    "category": "coloros",
+    "orig_rel_path": "my_stock/priv-app/Calendar/Calendar.apk",
+    "device_path": "/sdcard/ColorOS-Globalizer/global_apks/Calendar.apk",
+    "cn_pkg": "com.coloros.calendar"
+  },
+  {
+    "file": "OppoWeatherService.apk",
+    "package": "com.coloros.weather.service",
+    "title": "Сервис Погоды Global",
+    "size_mb": 15.33,
+    "category": "coloros",
+    "orig_rel_path": "my_stock/app/OppoWeatherService/OppoWeatherService.apk",
+    "device_path": "/sdcard/ColorOS-Globalizer/global_apks/OppoWeatherService.apk",
+    "cn_pkg": ""
+  },
+  {
+    "file": "SmartSideBar.apk",
+    "package": "com.coloros.smartsidebar",
+    "title": "Умная боковая панель Global",
+    "size_mb": 27.62,
+    "category": "coloros",
+    "orig_rel_path": "my_stock/app/SmartSideBar/SmartSideBar.apk",
+    "device_path": "/sdcard/ColorOS-Globalizer/global_apks/SmartSideBar.apk",
+    "cn_pkg": ""
+  },
+  {
+    "file": "FileManager.apk",
+    "package": "com.coloros.filemanager",
+    "title": "Файлы ColorOS Global",
+    "size_mb": 75.9,
+    "category": "coloros",
+    "orig_rel_path": "my_stock/app/FileManager/FileManager.apk",
+    "device_path": "/sdcard/ColorOS-Globalizer/global_apks/FileManager.apk",
+    "cn_pkg": ""
+  },
+  {
+    "file": "NotificationCenter.apk",
+    "package": "com.oplus.notificationmanager",
+    "title": "Центр уведомлений Global",
+    "size_mb": 35.53,
+    "category": "coloros",
+    "orig_rel_path": "system_ext/app/NotificationCenter/NotificationCenter.apk",
+    "device_path": "/sdcard/ColorOS-Globalizer/global_apks/NotificationCenter.apk",
+    "cn_pkg": ""
+  },
+  {
+    "file": "Clock.apk",
+    "package": "com.coloros.alarmclock",
+    "title": "Часы ColorOS Global",
+    "size_mb": 49.41,
+    "category": "coloros",
+    "orig_rel_path": "my_stock/app/Clock/Clock.apk",
+    "device_path": "/sdcard/ColorOS-Globalizer/global_apks/Clock.apk",
+    "cn_pkg": ""
+  },
+  {
+    "file": "InCallUI.apk",
+    "package": "com.android.incallui",
+    "title": "Экран вызова (InCallUI) Global",
+    "size_mb": 22.08,
+    "category": "coloros",
+    "orig_rel_path": "my_stock/priv-app/InCallUI/InCallUI.apk",
+    "device_path": "/sdcard/ColorOS-Globalizer/global_apks/InCallUI.apk",
+    "cn_pkg": ""
+  },
+  {
+    "file": "AndroidDeveloperVerifier.apk",
+    "package": "com.google.android.verifier",
+    "title": "AndroidDeveloperVerifier",
+    "size_mb": 2.96,
+    "category": "google",
+    "orig_rel_path": "my_product/priv-app/AndroidDeveloperVerifier/AndroidDeveloperVerifier.apk",
+    "device_path": "/sdcard/ColorOS-Globalizer/global_apks/AndroidDeveloperVerifier.apk",
+    "cn_pkg": ""
+  },
+  {
+    "file": "AndroidPlatformServices.apk",
+    "package": "com.google.android.gms.policy_sidecar_aps",
+    "title": "AndroidPlatformServices",
+    "size_mb": 28.17,
+    "category": "google",
+    "orig_rel_path": "my_product/priv-app/GmsCore/m/independent/AndroidPlatformServices.apk",
+    "device_path": "/sdcard/ColorOS-Globalizer/global_apks/AndroidPlatformServices.apk",
+    "cn_pkg": ""
+  },
+  {
+    "file": "AndroidSystemIntelligence_Features.apk",
+    "package": "com.google.android.as",
+    "title": "AndroidSystemIntelligence_Features",
+    "size_mb": 64.69,
+    "category": "google",
+    "orig_rel_path": "my_product/priv-app/AndroidSystemIntelligence_Features/AndroidSystemIntelligence_Features.apk",
+    "device_path": "/sdcard/ColorOS-Globalizer/global_apks/AndroidSystemIntelligence_Features.apk",
+    "cn_pkg": ""
+  },
+  {
+    "file": "ARCore.apk",
+    "package": "com.google.ar.core",
+    "title": "ARCore",
+    "size_mb": 1.11,
+    "category": "google",
+    "orig_rel_path": "my_stock/app/ARCore/ARCore.apk",
+    "device_path": "/sdcard/ColorOS-Globalizer/global_apks/ARCore.apk",
+    "cn_pkg": ""
+  },
+  {
+    "file": "clouddpc.apk",
+    "package": "com.google.android.apps.work.clouddpc",
+    "title": "clouddpc",
+    "size_mb": 22.98,
+    "category": "google",
+    "orig_rel_path": "my_product/app/clouddpc/clouddpc.apk",
+    "device_path": "/sdcard/ColorOS-Globalizer/global_apks/clouddpc.apk",
+    "cn_pkg": ""
+  },
+  {
+    "file": "ConfigUpdater.apk",
+    "package": "com.google.android.configupdater",
+    "title": "ConfigUpdater",
+    "size_mb": 3.6,
+    "category": "google",
+    "orig_rel_path": "my_product/priv-app/ConfigUpdater/ConfigUpdater.apk",
+    "device_path": "/sdcard/ColorOS-Globalizer/global_apks/ConfigUpdater.apk",
+    "cn_pkg": ""
+  },
+  {
+    "file": "EuiccGoogle.apk",
+    "package": "com.google.android.euicc",
+    "title": "EuiccGoogle",
+    "size_mb": 15.95,
+    "category": "google",
+    "orig_rel_path": "my_product/priv-app/EuiccGoogle/EuiccGoogle.apk",
+    "device_path": "/sdcard/ColorOS-Globalizer/global_apks/EuiccGoogle.apk",
+    "cn_pkg": ""
+  },
+  {
+    "file": "FamilyLinkParentalControls.apk",
+    "package": "com.google.android.gms.supervision",
+    "title": "FamilyLinkParentalControls",
+    "size_mb": 29.89,
+    "category": "google",
+    "orig_rel_path": "my_product/priv-app/FamilyLinkParentalControls/FamilyLinkParentalControls.apk",
+    "device_path": "/sdcard/ColorOS-Globalizer/global_apks/FamilyLinkParentalControls.apk",
+    "cn_pkg": ""
+  },
+  {
+    "file": "GmsSettingsOverlaySafetyCenter.apk",
+    "package": "com.google.android.overlay.settings.safetycenter",
+    "title": "GmsSettingsOverlaySafetyCenter",
+    "size_mb": 0.11,
+    "category": "google",
+    "orig_rel_path": "my_product/overlay/GmsSettingsOverlaySafetyCenter/GmsSettingsOverlaySafetyCenter.apk",
+    "device_path": "/sdcard/ColorOS-Globalizer/global_apks/GmsSettingsOverlaySafetyCenter.apk",
+    "cn_pkg": ""
+  },
+  {
+    "file": "GoogleCalendarSyncAdapter.apk",
+    "package": "com.google.android.syncadapters.calendar",
+    "title": "GoogleCalendarSyncAdapter",
+    "size_mb": 2.97,
+    "category": "google",
+    "orig_rel_path": "my_product/app/GoogleCalendarSyncAdapter/GoogleCalendarSyncAdapter.apk",
+    "device_path": "/sdcard/ColorOS-Globalizer/global_apks/GoogleCalendarSyncAdapter.apk",
+    "cn_pkg": ""
+  },
+  {
+    "file": "GoogleFeedback.apk",
+    "package": "com.google.android.feedback",
+    "title": "GoogleFeedback",
+    "size_mb": 0.52,
+    "category": "google",
+    "orig_rel_path": "my_product/non_overlay/priv-app/GoogleFeedback/GoogleFeedback.apk",
+    "device_path": "/sdcard/ColorOS-Globalizer/global_apks/GoogleFeedback.apk",
+    "cn_pkg": ""
+  },
+  {
+    "file": "GoogleFindMyDevice.apk",
+    "package": "com.google.android.apps.adm",
+    "title": "GoogleFindMyDevice",
+    "size_mb": 18.23,
+    "category": "google",
+    "orig_rel_path": "my_product/del-app-pre/GoogleFindMyDevice/GoogleFindMyDevice.apk",
+    "device_path": "/sdcard/ColorOS-Globalizer/global_apks/GoogleFindMyDevice.apk",
+    "cn_pkg": ""
+  },
+  {
+    "file": "GoogleGemini.apk",
+    "package": "com.google.android.apps.bard",
+    "title": "GoogleGemini",
+    "size_mb": 5.4,
+    "category": "google",
+    "orig_rel_path": "my_product/app/GoogleGemini/GoogleGemini.apk",
+    "device_path": "/sdcard/ColorOS-Globalizer/global_apks/GoogleGemini.apk",
+    "cn_pkg": ""
+  },
+  {
+    "file": "GoogleHome.apk",
+    "package": "com.google.android.apps.chromecast.app",
+    "title": "GoogleHome",
+    "size_mb": 117.3,
+    "category": "google",
+    "orig_rel_path": "my_product/del-app-pre/GoogleHome/GoogleHome.apk",
+    "device_path": "/sdcard/ColorOS-Globalizer/global_apks/GoogleHome.apk",
+    "cn_pkg": ""
+  },
+  {
+    "file": "GoogleLens.apk",
+    "package": "com.google.ar.lens",
+    "title": "GoogleLens",
+    "size_mb": 3.25,
+    "category": "google",
+    "orig_rel_path": "my_product/app/GoogleLens/GoogleLens.apk",
+    "device_path": "/sdcard/ColorOS-Globalizer/global_apks/GoogleLens.apk",
+    "cn_pkg": ""
+  },
+  {
+    "file": "GoogleLocationHistory.apk",
+    "package": "com.google.android.gms.location.history",
+    "title": "GoogleLocationHistory",
+    "size_mb": 2.58,
+    "category": "google",
+    "orig_rel_path": "my_product/app/GoogleLocationHistory/GoogleLocationHistory.apk",
+    "device_path": "/sdcard/ColorOS-Globalizer/global_apks/GoogleLocationHistory.apk",
+    "cn_pkg": ""
+  },
+  {
+    "file": "GoogleOdad.apk",
+    "package": "com.google.android.odad",
+    "title": "GoogleOdad",
+    "size_mb": 1.1,
+    "category": "google",
+    "orig_rel_path": "my_product/priv-app/GoogleOdad/GoogleOdad.apk",
+    "device_path": "/sdcard/ColorOS-Globalizer/global_apks/GoogleOdad.apk",
+    "cn_pkg": ""
+  },
+  {
+    "file": "GoogleOne.apk",
+    "package": "com.google.android.apps.subscriptions.red",
+    "title": "GoogleOne",
+    "size_mb": 25.53,
+    "category": "google",
+    "orig_rel_path": "my_product/del-app-pre/GoogleOne/GoogleOne.apk",
+    "device_path": "/sdcard/ColorOS-Globalizer/global_apks/GoogleOne.apk",
+    "cn_pkg": ""
+  },
+  {
+    "file": "GooglePackageInstaller.apk",
+    "package": "com.google.android.packageinstaller",
+    "title": "GooglePackageInstaller",
+    "size_mb": 3.79,
+    "category": "google",
+    "orig_rel_path": "my_product/non_overlay/priv-app/GooglePackageInstaller/GooglePackageInstaller.apk",
+    "device_path": "/sdcard/ColorOS-Globalizer/global_apks/GooglePackageInstaller.apk",
+    "cn_pkg": ""
+  },
+  {
+    "file": "GooglePartnerSetup.apk",
+    "package": "com.google.android.partnersetup",
+    "title": "GooglePartnerSetup",
+    "size_mb": 1.58,
+    "category": "google",
+    "orig_rel_path": "my_product/priv-app/GooglePartnerSetup/GooglePartnerSetup.apk",
+    "device_path": "/sdcard/ColorOS-Globalizer/global_apks/GooglePartnerSetup.apk",
+    "cn_pkg": ""
+  },
+  {
+    "file": "GooglePrintRecommendationService.apk",
+    "package": "com.google.android.printservice.recommendation",
+    "title": "GooglePrintRecommendationService",
+    "size_mb": 0.19,
+    "category": "google",
+    "orig_rel_path": "my_product/non_overlay/app/GooglePrintRecommendationService/GooglePrintRecommendationService.apk",
+    "device_path": "/sdcard/ColorOS-Globalizer/global_apks/GooglePrintRecommendationService.apk",
+    "cn_pkg": ""
+  },
+  {
+    "file": "GoogleRestore.apk",
+    "package": "com.google.android.apps.restore",
+    "title": "GoogleRestore",
+    "size_mb": 29.75,
+    "category": "google",
+    "orig_rel_path": "my_product/priv-app/GoogleRestore/GoogleRestore.apk",
+    "device_path": "/sdcard/ColorOS-Globalizer/global_apks/GoogleRestore.apk",
+    "cn_pkg": ""
+  },
+  {
+    "file": "GoogleServicesFramework.apk",
+    "package": "com.google.android.gsf",
+    "title": "GoogleServicesFramework",
+    "size_mb": 1.07,
+    "category": "google",
+    "orig_rel_path": "my_product/non_overlay/priv-app/GoogleServicesFramework/GoogleServicesFramework.apk",
+    "device_path": "/sdcard/ColorOS-Globalizer/global_apks/GoogleServicesFramework.apk",
+    "cn_pkg": ""
+  },
+  {
+    "file": "GPay3.apk",
+    "package": "com.google.android.apps.nbu.paisa.user",
+    "title": "GPay3",
+    "size_mb": 69.54,
+    "category": "google",
+    "orig_rel_path": "my_product/app/GPay3/GPay3.apk",
+    "device_path": "/sdcard/ColorOS-Globalizer/global_apks/GPay3.apk",
+    "cn_pkg": ""
+  },
+  {
+    "file": "MoseyApp.apk",
+    "package": "com.google.android.mosey",
+    "title": "MoseyApp",
+    "size_mb": 4.91,
+    "category": "google",
+    "orig_rel_path": "system_ext/priv-app/MoseyApp/MoseyApp/MoseyApp.apk",
+    "device_path": "/sdcard/ColorOS-Globalizer/global_apks/MoseyApp.apk",
+    "cn_pkg": ""
+  },
+  {
+    "file": "SetupWizard.apk",
+    "package": "com.google.android.setupwizard",
+    "title": "SetupWizard",
+    "size_mb": 18.7,
+    "category": "google",
+    "orig_rel_path": "my_product/non_overlay/priv-app/SetupWizard/SetupWizard.apk",
+    "device_path": "/sdcard/ColorOS-Globalizer/global_apks/SetupWizard.apk",
+    "cn_pkg": ""
+  },
+  {
+    "file": "SpeechServicesByGoogle.apk",
+    "package": "com.google.android.tts",
+    "title": "SpeechServicesByGoogle",
+    "size_mb": 71.45,
+    "category": "google",
+    "orig_rel_path": "my_product/app/SpeechServicesByGoogle/SpeechServicesByGoogle.apk",
+    "device_path": "/sdcard/ColorOS-Globalizer/global_apks/SpeechServicesByGoogle.apk",
+    "cn_pkg": ""
+  },
+  {
+    "file": "SwitchAccess.apk",
+    "package": "com.google.android.accessibility.switchaccess",
+    "title": "SwitchAccess",
+    "size_mb": 11.64,
+    "category": "google",
+    "orig_rel_path": "my_product/app/SwitchAccess/SwitchAccess.apk",
+    "device_path": "/sdcard/ColorOS-Globalizer/global_apks/SwitchAccess.apk",
+    "cn_pkg": ""
+  },
+  {
+    "file": "talkback.apk",
+    "package": "com.google.android.marvin.talkback",
+    "title": "talkback",
+    "size_mb": 42.38,
+    "category": "google",
+    "orig_rel_path": "my_product/app/talkback/talkback.apk",
+    "device_path": "/sdcard/ColorOS-Globalizer/global_apks/talkback.apk",
+    "cn_pkg": ""
+  },
+  {
+    "file": "TrichromeLibrary64.apk",
+    "package": "com.google.android.trichromelibrary",
+    "title": "TrichromeLibrary64",
+    "size_mb": 189.66,
+    "category": "google",
+    "orig_rel_path": "my_product/app/TrichromeLibrary64/TrichromeLibrary64.apk",
+    "device_path": "/sdcard/ColorOS-Globalizer/global_apks/TrichromeLibrary64.apk",
+    "cn_pkg": ""
+  },
+  {
+    "file": "WebViewGoogle64.apk",
+    "package": "com.google.android.webview",
+    "title": "WebViewGoogle64",
+    "size_mb": 242.81,
+    "category": "google",
+    "orig_rel_path": "my_product/app/WebViewGoogle64/WebViewGoogle64.apk",
+    "device_path": "/sdcard/ColorOS-Globalizer/global_apks/WebViewGoogle64.apk",
+    "cn_pkg": ""
+  },
+  {
+    "file": "AONService.apk",
+    "package": "com.aiunit.aon",
+    "title": "AONService",
+    "size_mb": 21.95,
+    "category": "other",
+    "orig_rel_path": "my_product/app/AONService/AONService.apk",
+    "device_path": "/sdcard/ColorOS-Globalizer/global_apks/AONService.apk",
+    "cn_pkg": ""
+  },
+  {
+    "file": "AtciService.apk",
+    "package": "com.mediatek.atci.service",
+    "title": "AtciService",
+    "size_mb": 1.86,
+    "category": "other",
+    "orig_rel_path": "system_ext/priv-app/AtciService/AtciService.apk",
+    "device_path": "/sdcard/ColorOS-Globalizer/global_apks/AtciService.apk",
+    "cn_pkg": ""
+  },
+  {
+    "file": "AutoConfigService.apk",
+    "package": "com.mediatek.rcs.provisioning",
+    "title": "AutoConfigService",
+    "size_mb": 0.15,
+    "category": "other",
+    "orig_rel_path": "system_ext/priv-app/AutoConfigService/AutoConfigService.apk",
+    "device_path": "/sdcard/ColorOS-Globalizer/global_apks/AutoConfigService.apk",
+    "cn_pkg": ""
+  },
+  {
+    "file": "AvatarPicker.apk",
+    "package": "com.android.avatarpicker",
+    "title": "AvatarPicker",
+    "size_mb": 4.0,
+    "category": "other",
+    "orig_rel_path": "system_ext/priv-app/AvatarPicker/AvatarPicker.apk",
+    "device_path": "/sdcard/ColorOS-Globalizer/global_apks/AvatarPicker.apk",
+    "cn_pkg": ""
+  },
+  {
+    "file": "BlockedNumberProvider.apk",
+    "package": "com.android.providers.blockednumber",
+    "title": "BlockedNumberProvider",
+    "size_mb": 1.79,
+    "category": "other",
+    "orig_rel_path": "system_ext/priv-app/BlockedNumberProvider/BlockedNumberProvider.apk",
+    "device_path": "/sdcard/ColorOS-Globalizer/global_apks/BlockedNumberProvider.apk",
+    "cn_pkg": ""
+  },
+  {
+    "file": "BuiltInPrintService.apk",
+    "package": "com.android.bips",
+    "title": "BuiltInPrintService",
+    "size_mb": 7.79,
+    "category": "other",
+    "orig_rel_path": "system_ext/priv-app/BuiltInPrintService/BuiltInPrintService.apk",
+    "device_path": "/sdcard/ColorOS-Globalizer/global_apks/BuiltInPrintService.apk",
+    "cn_pkg": ""
+  },
+  {
+    "file": "CalendarProvider.apk",
+    "package": "com.android.providers.calendar",
+    "title": "CalendarProvider",
+    "size_mb": 1.53,
+    "category": "other",
+    "orig_rel_path": "system_ext/priv-app/CalendarProvider/CalendarProvider.apk",
+    "device_path": "/sdcard/ColorOS-Globalizer/global_apks/CalendarProvider.apk",
+    "cn_pkg": ""
+  },
+  {
+    "file": "CardService.apk",
+    "package": "com.nearme.instant.card",
+    "title": "CardService",
+    "size_mb": 21.36,
+    "category": "other",
+    "orig_rel_path": "my_stock/app/CardService/CardService.apk",
+    "device_path": "/sdcard/ColorOS-Globalizer/global_apks/CardService.apk",
+    "cn_pkg": ""
+  },
+  {
+    "file": "CarrierConfig.apk",
+    "package": "com.android.carrierconfig",
+    "title": "CarrierConfig",
+    "size_mb": 0.3,
+    "category": "other",
+    "orig_rel_path": "system_ext/priv-app/CarrierConfig/CarrierConfig.apk",
+    "device_path": "/sdcard/ColorOS-Globalizer/global_apks/CarrierConfig.apk",
+    "cn_pkg": ""
+  },
+  {
+    "file": "CertInstaller.apk",
+    "package": "com.android.certinstaller",
+    "title": "CertInstaller",
+    "size_mb": 2.19,
+    "category": "other",
+    "orig_rel_path": "system_ext/app/CertInstaller/CertInstaller.apk",
+    "device_path": "/sdcard/ColorOS-Globalizer/global_apks/CertInstaller.apk",
+    "cn_pkg": ""
+  },
+  {
+    "file": "ChromePartnerProvider.apk",
+    "package": "com.android.providers.partnerbookmarks",
+    "title": "ChromePartnerProvider",
+    "size_mb": 1.29,
+    "category": "other",
+    "orig_rel_path": "my_stock/app/ChromePartnerProvider/ChromePartnerProvider.apk",
+    "device_path": "/sdcard/ColorOS-Globalizer/global_apks/ChromePartnerProvider.apk",
+    "cn_pkg": ""
+  },
+  {
+    "file": "co.sitic.pp_v006130_202509.apk",
+    "package": "co.sitic.pp",
+    "title": "co.sitic.pp_v006130_202509",
+    "size_mb": 12.76,
+    "category": "other",
+    "orig_rel_path": "my_product/apps_extension/Telcel/SimSwitchFirstTime/priv-app/co.sitic.pp_v006130_202509/co.sitic.pp_v006130_202509.apk",
+    "device_path": "/sdcard/ColorOS-Globalizer/global_apks/co.sitic.pp_v006130_202509.apk",
+    "cn_pkg": ""
+  },
+  {
+    "file": "com.android.SystemUIResOverlay.26201.apk",
+    "package": "com.android.SystemUIResOverlay",
+    "title": "com.android.SystemUIResOverlay.26201",
+    "size_mb": 0.18,
+    "category": "other",
+    "orig_rel_path": "my_product/overlay/com.android.SystemUIResOverlay.26201.apk",
+    "device_path": "/sdcard/ColorOS-Globalizer/global_apks/com.android.SystemUIResOverlay.26201.apk",
+    "cn_pkg": ""
+  },
+  {
+    "file": "com.android.wallpaper.livepicker.overlay.26011.apk",
+    "package": "com.android.wallpaper.livepicker.overlay",
+    "title": "com.android.wallpaper.livepicker.overlay.26011",
+    "size_mb": 0.11,
+    "category": "other",
+    "orig_rel_path": "my_product/overlay/com.android.wallpaper.livepicker.overlay.26011.apk",
+    "device_path": "/sdcard/ColorOS-Globalizer/global_apks/com.android.wallpaper.livepicker.overlay.26011.apk",
+    "cn_pkg": ""
+  },
+  {
+    "file": "ContactsProvider.apk",
+    "package": "com.android.providers.contacts",
+    "title": "ContactsProvider",
+    "size_mb": 20.79,
+    "category": "other",
+    "orig_rel_path": "system_ext/priv-app/ContactsProvider/ContactsProvider.apk",
+    "device_path": "/sdcard/ColorOS-Globalizer/global_apks/ContactsProvider.apk",
+    "cn_pkg": ""
+  },
+  {
+    "file": "DataChannelService.apk",
+    "package": "com.mediatek.datachannel.service",
+    "title": "DataChannelService",
+    "size_mb": 0.11,
+    "category": "other",
+    "orig_rel_path": "system_ext/priv-app/DataChannelService/DataChannelService.apk",
+    "device_path": "/sdcard/ColorOS-Globalizer/global_apks/DataChannelService.apk",
+    "cn_pkg": ""
+  },
+  {
+    "file": "DebugLoggerUI.apk",
+    "package": "com.debug.loggerui",
+    "title": "DebugLoggerUI",
+    "size_mb": 0.99,
+    "category": "other",
+    "orig_rel_path": "system_ext/app/DebugLoggerUI/DebugLoggerUI.apk",
+    "device_path": "/sdcard/ColorOS-Globalizer/global_apks/DebugLoggerUI.apk",
+    "cn_pkg": ""
+  },
+  {
+    "file": "DeviceIntegrationService.apk",
+    "package": "com.microsoft.deviceintegrationservice",
+    "title": "DeviceIntegrationService",
+    "size_mb": 3.12,
+    "category": "other",
+    "orig_rel_path": "my_stock/priv-app/DeviceIntegrationService/DeviceIntegrationService.apk",
+    "device_path": "/sdcard/ColorOS-Globalizer/global_apks/DeviceIntegrationService.apk",
+    "cn_pkg": ""
+  },
+  {
+    "file": "DownloadProvider.apk",
+    "package": "com.android.providers.downloads",
+    "title": "DownloadProvider",
+    "size_mb": 0.31,
+    "category": "other",
+    "orig_rel_path": "system_ext/priv-app/DownloadProvider/DownloadProvider.apk",
+    "device_path": "/sdcard/ColorOS-Globalizer/global_apks/DownloadProvider.apk",
+    "cn_pkg": ""
+  },
+  {
+    "file": "EmailPartnerProvider.apk",
+    "package": "com.android.email.partnerprovider",
+    "title": "EmailPartnerProvider",
+    "size_mb": 1.31,
+    "category": "other",
+    "orig_rel_path": "my_stock/app/EmailPartnerProvider/EmailPartnerProvider.apk",
+    "device_path": "/sdcard/ColorOS-Globalizer/global_apks/EmailPartnerProvider.apk",
+    "cn_pkg": ""
+  },
+  {
+    "file": "EmergencyInfoGms.apk",
+    "package": "com.android.emergency",
+    "title": "EmergencyInfoGms",
+    "size_mb": 7.79,
+    "category": "other",
+    "orig_rel_path": "my_product/priv-app/EmergencyInfoGms/EmergencyInfoGms.apk",
+    "device_path": "/sdcard/ColorOS-Globalizer/global_apks/EmergencyInfoGms.apk",
+    "cn_pkg": ""
+  },
+  {
+    "file": "EmojiKeyboard.apk",
+    "package": "com.preff.kb.op",
+    "title": "EmojiKeyboard",
+    "size_mb": 109.17,
+    "category": "other",
+    "orig_rel_path": "my_product/app/EmojiKeyboard/EmojiKeyboard.apk",
+    "device_path": "/sdcard/ColorOS-Globalizer/global_apks/EmojiKeyboard.apk",
+    "cn_pkg": ""
+  },
+  {
+    "file": "Facebook.apk",
+    "package": "com.facebook.katana",
+    "title": "Facebook",
+    "size_mb": 0.29,
+    "category": "other",
+    "orig_rel_path": "my_product/del-app-pre/Facebook/Facebook.apk",
+    "device_path": "/sdcard/ColorOS-Globalizer/global_apks/Facebook.apk",
+    "cn_pkg": ""
+  },
+  {
+    "file": "Facebook-appmanager.apk",
+    "package": "com.facebook.appmanager",
+    "title": "Facebook-appmanager",
+    "size_mb": 8.22,
+    "category": "other",
+    "orig_rel_path": "my_product/app/Facebook-appmanager/Facebook-appmanager.apk",
+    "device_path": "/sdcard/ColorOS-Globalizer/global_apks/Facebook-appmanager.apk",
+    "cn_pkg": ""
+  },
+  {
+    "file": "Facebook-installer.apk",
+    "package": "com.facebook.system",
+    "title": "Facebook-installer",
+    "size_mb": 0.52,
+    "category": "other",
+    "orig_rel_path": "my_product/priv-app/Facebook-installer/Facebook-installer.apk",
+    "device_path": "/sdcard/ColorOS-Globalizer/global_apks/Facebook-installer.apk",
+    "cn_pkg": ""
+  },
+  {
+    "file": "Facebook-services.apk",
+    "package": "com.facebook.services",
+    "title": "Facebook-services",
+    "size_mb": 10.01,
+    "category": "other",
+    "orig_rel_path": "my_product/priv-app/Facebook-services/Facebook-services.apk",
+    "device_path": "/sdcard/ColorOS-Globalizer/global_apks/Facebook-services.apk",
+    "cn_pkg": ""
+  },
+  {
+    "file": "Fido2Client.apk",
+    "package": "com.fido.fido2client",
+    "title": "Fido2Client",
+    "size_mb": 9.3,
+    "category": "other",
+    "orig_rel_path": "system_ext/app/Fido2Client/Fido2Client.apk",
+    "device_path": "/sdcard/ColorOS-Globalizer/global_apks/Fido2Client.apk",
+    "cn_pkg": ""
+  },
+  {
+    "file": "FidoAsm.apk",
+    "package": "com.fido.asm",
+    "title": "FidoAsm",
+    "size_mb": 0.36,
+    "category": "other",
+    "orig_rel_path": "system_ext/app/FidoAsm/FidoAsm.apk",
+    "device_path": "/sdcard/ColorOS-Globalizer/global_apks/FidoAsm.apk",
+    "cn_pkg": ""
+  },
+  {
+    "file": "FinShellPay.apk",
+    "package": "com.finshell.fin",
+    "title": "FinShellPay",
+    "size_mb": 18.2,
+    "category": "other",
+    "orig_rel_path": "my_stock/del-app/FinShellPay/FinShellPay.apk",
+    "device_path": "/sdcard/ColorOS-Globalizer/global_apks/FinShellPay.apk",
+    "cn_pkg": ""
+  },
+  {
+    "file": "Gamecenter.apk",
+    "package": "com.nearme.gamecenter",
+    "title": "Gamecenter",
+    "size_mb": 76.37,
+    "category": "other",
+    "orig_rel_path": "my_stock/del-app/Gamecenter/Gamecenter.apk",
+    "device_path": "/sdcard/ColorOS-Globalizer/global_apks/Gamecenter.apk",
+    "cn_pkg": ""
+  },
+  {
+    "file": "GlobalDrag.apk",
+    "package": "com.globaldrag.dragplugin",
+    "title": "GlobalDrag",
+    "size_mb": 2.32,
+    "category": "other",
+    "orig_rel_path": "my_stock/priv-app/GlobalDrag/GlobalDrag.apk",
+    "device_path": "/sdcard/ColorOS-Globalizer/global_apks/GlobalDrag.apk",
+    "cn_pkg": ""
+  },
+  {
+    "file": "GnssDebugReport.apk",
+    "package": "com.mediatek.gnssdebugreport",
+    "title": "GnssDebugReport",
+    "size_mb": 0.1,
+    "category": "other",
+    "orig_rel_path": "system_ext/app/GnssDebugReport/GnssDebugReport.apk",
+    "device_path": "/sdcard/ColorOS-Globalizer/global_apks/GnssDebugReport.apk",
+    "cn_pkg": ""
+  },
+  {
+    "file": "HotwordEnrollmentXGoogleRISCV_WIDEBAND.apk",
+    "package": "com.android.hotwordenrollment.xgoogle",
+    "title": "HotwordEnrollmentXGoogleRISCV_WIDEBAND",
+    "size_mb": 0.29,
+    "category": "other",
+    "orig_rel_path": "my_product/priv-app/HotwordEnrollmentXGoogleRISCV_WIDEBAND.apk",
+    "device_path": "/sdcard/ColorOS-Globalizer/global_apks/HotwordEnrollmentXGoogleRISCV_WIDEBAND.apk",
+    "cn_pkg": ""
+  },
+  {
+    "file": "HotwordEnrollmentYGoogleRISCV_WIDEBAND.apk",
+    "package": "com.android.hotwordenrollment.okgoogle",
+    "title": "HotwordEnrollmentYGoogleRISCV_WIDEBAND",
+    "size_mb": 0.33,
+    "category": "other",
+    "orig_rel_path": "my_product/priv-app/HotwordEnrollmentYGoogleRISCV_WIDEBAND.apk",
+    "device_path": "/sdcard/ColorOS-Globalizer/global_apks/HotwordEnrollmentYGoogleRISCV_WIDEBAND.apk",
+    "cn_pkg": ""
+  },
+  {
+    "file": "HTMLViewer.apk",
+    "package": "com.android.htmlviewer",
+    "title": "HTMLViewer",
+    "size_mb": 11.6,
+    "category": "other",
+    "orig_rel_path": "system_ext/app/HTMLViewer/HTMLViewer.apk",
+    "device_path": "/sdcard/ColorOS-Globalizer/global_apks/HTMLViewer.apk",
+    "cn_pkg": ""
+  },
+  {
+    "file": "ImsService.apk",
+    "package": "com.mediatek.ims",
+    "title": "ImsService",
+    "size_mb": 5.81,
+    "category": "other",
+    "orig_rel_path": "system_ext/priv-app/ImsService/ImsService.apk",
+    "device_path": "/sdcard/ColorOS-Globalizer/global_apks/ImsService.apk",
+    "cn_pkg": ""
+  },
+  {
+    "file": "InstagramStub.apk",
+    "package": "com.instagram.android",
+    "title": "InstagramStub",
+    "size_mb": 0.53,
+    "category": "other",
+    "orig_rel_path": "my_product/del-app-pre/InstagramStub/InstagramStub.apk",
+    "device_path": "/sdcard/ColorOS-Globalizer/global_apks/InstagramStub.apk",
+    "cn_pkg": ""
+  },
+  {
+    "file": "Instant.apk",
+    "package": "com.nearme.instant.platform",
+    "title": "Instant",
+    "size_mb": 61.19,
+    "category": "other",
+    "orig_rel_path": "my_stock/app/Instant/Instant.apk",
+    "device_path": "/sdcard/ColorOS-Globalizer/global_apks/Instant.apk",
+    "cn_pkg": ""
+  },
+  {
+    "file": "KeyChain.apk",
+    "package": "com.android.keychain",
+    "title": "KeyChain",
+    "size_mb": 2.06,
+    "category": "other",
+    "orig_rel_path": "system_ext/app/KeyChain/KeyChain.apk",
+    "device_path": "/sdcard/ColorOS-Globalizer/global_apks/KeyChain.apk",
+    "cn_pkg": ""
+  },
+  {
+    "file": "LocationEM2.apk",
+    "package": "com.mediatek.lbs.em2.ui",
+    "title": "LocationEM2",
+    "size_mb": 4.26,
+    "category": "other",
+    "orig_rel_path": "system_ext/app/LocationEM2/LocationEM2.apk",
+    "device_path": "/sdcard/ColorOS-Globalizer/global_apks/LocationEM2.apk",
+    "cn_pkg": ""
+  },
+  {
+    "file": "LPPeService.apk",
+    "package": "com.mediatek.location.lppe.main",
+    "title": "LPPeService",
+    "size_mb": 0.17,
+    "category": "other",
+    "orig_rel_path": "system_ext/priv-app/LPPeService/LPPeService.apk",
+    "device_path": "/sdcard/ColorOS-Globalizer/global_apks/LPPeService.apk",
+    "cn_pkg": ""
+  },
+  {
+    "file": "mediatek-res.apk",
+    "package": "com.mediatek",
+    "title": "mediatek-res",
+    "size_mb": 1.86,
+    "category": "other",
+    "orig_rel_path": "system_ext/app/mediatek-res/mediatek-res.apk",
+    "device_path": "/sdcard/ColorOS-Globalizer/global_apks/mediatek-res.apk",
+    "cn_pkg": ""
+  },
+  {
+    "file": "MiraVision.apk",
+    "package": "com.mediatek.miravision.ui",
+    "title": "MiraVision",
+    "size_mb": 62.13,
+    "category": "other",
+    "orig_rel_path": "system_ext/app/MiraVision/MiraVision.apk",
+    "device_path": "/sdcard/ColorOS-Globalizer/global_apks/MiraVision.apk",
+    "cn_pkg": ""
+  },
+  {
+    "file": "oplus-framework-res.apk",
+    "package": "oplus-framework-res",
+    "title": "oplus-framework-res",
+    "size_mb": 10.87,
+    "category": "other",
+    "orig_rel_path": "system_ext/framework/oplus-framework-res.apk",
+    "device_path": "/sdcard/ColorOS-Globalizer/global_apks/oplus-framework-res.apk",
+    "cn_pkg": ""
+  },
+  {
+    "file": "OplusBluetoothResource.apk",
+    "package": "com.android.bluetooth.oplus.overlay",
+    "title": "OplusBluetoothResource",
+    "size_mb": 0.52,
+    "category": "other",
+    "orig_rel_path": "system_ext/overlay/OplusBluetoothResource.apk",
+    "device_path": "/sdcard/ColorOS-Globalizer/global_apks/OplusBluetoothResource.apk",
+    "cn_pkg": ""
+  },
+  {
+    "file": "OplusCarrierConfig.apk",
+    "package": "com.android.carrierconfig.oplus.overlay",
+    "title": "OplusCarrierConfig",
+    "size_mb": 0.17,
+    "category": "other",
+    "orig_rel_path": "product/overlay/OplusCarrierConfig.apk",
+    "device_path": "/sdcard/ColorOS-Globalizer/global_apks/OplusCarrierConfig.apk",
+    "cn_pkg": ""
+  },
+  {
+    "file": "OplusDocumentsReader.apk",
+    "package": "andes.oplus.documentsreader",
+    "title": "OplusDocumentsReader",
+    "size_mb": 138.52,
+    "category": "other",
+    "orig_rel_path": "my_stock/del-app/OplusDocumentsReader/OplusDocumentsReader.apk",
+    "device_path": "/sdcard/ColorOS-Globalizer/global_apks/OplusDocumentsReader.apk",
+    "cn_pkg": ""
+  },
+  {
+    "file": "Presence.apk",
+    "package": "com.mediatek.presence",
+    "title": "Presence",
+    "size_mb": 3.42,
+    "category": "other",
+    "orig_rel_path": "system_ext/priv-app/Presence/Presence.apk",
+    "device_path": "/sdcard/ColorOS-Globalizer/global_apks/Presence.apk",
+    "cn_pkg": ""
+  },
+  {
+    "file": "PrintSpooler.apk",
+    "package": "com.android.printspooler",
+    "title": "PrintSpooler",
+    "size_mb": 8.62,
+    "category": "other",
+    "orig_rel_path": "system_ext/app/PrintSpooler/PrintSpooler.apk",
+    "device_path": "/sdcard/ColorOS-Globalizer/global_apks/PrintSpooler.apk",
+    "cn_pkg": ""
+  },
+  {
+    "file": "RcsUaService.apk",
+    "package": "com.mediatek.ims.rcsua.service",
+    "title": "RcsUaService",
+    "size_mb": 0.81,
+    "category": "other",
+    "orig_rel_path": "system_ext/priv-app/RcsUaService/RcsUaService.apk",
+    "device_path": "/sdcard/ColorOS-Globalizer/global_apks/RcsUaService.apk",
+    "cn_pkg": ""
+  },
+  {
+    "file": "RsuService.apk",
+    "package": "com.mediatek.rsu",
+    "title": "RsuService",
+    "size_mb": 1.6,
+    "category": "other",
+    "orig_rel_path": "system_ext/priv-app/RsuService/RsuService.apk",
+    "device_path": "/sdcard/ColorOS-Globalizer/global_apks/RsuService.apk",
+    "cn_pkg": ""
+  },
+  {
+    "file": "SettingsProvider.apk",
+    "package": "com.android.providers.settings",
+    "title": "SettingsProvider",
+    "size_mb": 5.8,
+    "category": "other",
+    "orig_rel_path": "system_ext/priv-app/SettingsProvider/SettingsProvider.apk",
+    "device_path": "/sdcard/ColorOS-Globalizer/global_apks/SettingsProvider.apk",
+    "cn_pkg": ""
+  },
+  {
+    "file": "SoftsimRedteaBridge.apk",
+    "package": "com.android.vendors.bridge.softsim",
+    "title": "SoftsimRedteaBridge",
+    "size_mb": 0.1,
+    "category": "other",
+    "orig_rel_path": "system_ext/priv-app/SoftsimRedteaBridge/SoftsimRedteaBridge.apk",
+    "device_path": "/sdcard/ColorOS-Globalizer/global_apks/SoftsimRedteaBridge.apk",
+    "cn_pkg": ""
+  },
+  {
+    "file": "SoftsimRedteaRoaming.apk",
+    "package": "com.redteamobile.roaming",
+    "title": "SoftsimRedteaRoaming",
+    "size_mb": 25.94,
+    "category": "other",
+    "orig_rel_path": "my_stock/app/SoftsimRedteaRoaming/SoftsimRedteaRoaming.apk",
+    "device_path": "/sdcard/ColorOS-Globalizer/global_apks/SoftsimRedteaRoaming.apk",
+    "cn_pkg": ""
+  },
+  {
+    "file": "StatementService.apk",
+    "package": "com.android.statementservice",
+    "title": "StatementService",
+    "size_mb": 1.86,
+    "category": "other",
+    "orig_rel_path": "product/priv-app/StatementService/StatementService.apk",
+    "device_path": "/sdcard/ColorOS-Globalizer/global_apks/StatementService.apk",
+    "cn_pkg": ""
+  },
+  {
+    "file": "Stk.apk",
+    "package": "com.android.stk",
+    "title": "Stk",
+    "size_mb": 7.26,
+    "category": "other",
+    "orig_rel_path": "system_ext/app/Stk/Stk.apk",
+    "device_path": "/sdcard/ColorOS-Globalizer/global_apks/Stk.apk",
+    "cn_pkg": ""
+  },
+  {
+    "file": "StorageManager.apk",
+    "package": "com.android.storagemanager",
+    "title": "StorageManager",
+    "size_mb": 10.46,
+    "category": "other",
+    "orig_rel_path": "system_ext/priv-app/StorageManager/StorageManager.apk",
+    "device_path": "/sdcard/ColorOS-Globalizer/global_apks/StorageManager.apk",
+    "cn_pkg": ""
+  },
+  {
+    "file": "SystemUIFingerprintRes_17_0_New_FY_Icon.apk",
+    "package": "com.android.systemui.overlay.fingerprint.anim.fy.icon",
+    "title": "SystemUIFingerprintRes_17_0_New_FY_Icon",
+    "size_mb": 0.2,
+    "category": "other",
+    "orig_rel_path": "my_product/overlay/SystemUIFingerprintRes_17_0_New_FY_Icon.apk",
+    "device_path": "/sdcard/ColorOS-Globalizer/global_apks/SystemUIFingerprintRes_17_0_New_FY_Icon.apk",
+    "cn_pkg": ""
+  },
+  {
+    "file": "SystemUIFingerprintRes_17_0_New_FY_Press.apk",
+    "package": "com.android.systemui.overlay.fingerprint.anim.fy.press",
+    "title": "SystemUIFingerprintRes_17_0_New_FY_Press",
+    "size_mb": 3.98,
+    "category": "other",
+    "orig_rel_path": "my_product/overlay/SystemUIFingerprintRes_17_0_New_FY_Press.apk",
+    "device_path": "/sdcard/ColorOS-Globalizer/global_apks/SystemUIFingerprintRes_17_0_New_FY_Press.apk",
+    "cn_pkg": ""
+  },
+  {
+    "file": "SystemUIFingerprintRes_17_0_New_Halo_Icon.apk",
+    "package": "com.android.systemui.overlay.fingerprint.anim.halo.icon",
+    "title": "SystemUIFingerprintRes_17_0_New_Halo_Icon",
+    "size_mb": 0.11,
+    "category": "other",
+    "orig_rel_path": "my_product/overlay/SystemUIFingerprintRes_17_0_New_Halo_Icon.apk",
+    "device_path": "/sdcard/ColorOS-Globalizer/global_apks/SystemUIFingerprintRes_17_0_New_Halo_Icon.apk",
+    "cn_pkg": ""
+  },
+  {
+    "file": "SystemUIFingerprintRes_17_0_New_Halo_Press.apk",
+    "package": "com.android.systemui.overlay.fingerprint.anim.halo.press",
+    "title": "SystemUIFingerprintRes_17_0_New_Halo_Press",
+    "size_mb": 2.5,
+    "category": "other",
+    "orig_rel_path": "my_product/overlay/SystemUIFingerprintRes_17_0_New_Halo_Press.apk",
+    "device_path": "/sdcard/ColorOS-Globalizer/global_apks/SystemUIFingerprintRes_17_0_New_Halo_Press.apk",
+    "cn_pkg": ""
+  },
+  {
+    "file": "SystemUIFingerprintRes_17_0_New_HY_Icon.apk",
+    "package": "com.android.systemui.overlay.fingerprint.anim.huanying.icon",
+    "title": "SystemUIFingerprintRes_17_0_New_HY_Icon",
+    "size_mb": 0.38,
+    "category": "other",
+    "orig_rel_path": "my_product/overlay/SystemUIFingerprintRes_17_0_New_HY_Icon.apk",
+    "device_path": "/sdcard/ColorOS-Globalizer/global_apks/SystemUIFingerprintRes_17_0_New_HY_Icon.apk",
+    "cn_pkg": ""
+  },
+  {
+    "file": "SystemUIFingerprintRes_17_0_New_HY_Press.apk",
+    "package": "com.android.systemui.overlay.fingerprint.anim.huanying.press",
+    "title": "SystemUIFingerprintRes_17_0_New_HY_Press",
+    "size_mb": 1.15,
+    "category": "other",
+    "orig_rel_path": "my_product/overlay/SystemUIFingerprintRes_17_0_New_HY_Press.apk",
+    "device_path": "/sdcard/ColorOS-Globalizer/global_apks/SystemUIFingerprintRes_17_0_New_HY_Press.apk",
+    "cn_pkg": ""
+  },
+  {
+    "file": "SystemUIFingerprintRes_17_0_New_JD_Icon.apk",
+    "package": "com.android.systemui.overlay.fingerprint.anim.jslz.icon",
+    "title": "SystemUIFingerprintRes_17_0_New_JD_Icon",
+    "size_mb": 0.18,
+    "category": "other",
+    "orig_rel_path": "my_product/overlay/SystemUIFingerprintRes_17_0_New_JD_Icon.apk",
+    "device_path": "/sdcard/ColorOS-Globalizer/global_apks/SystemUIFingerprintRes_17_0_New_JD_Icon.apk",
+    "cn_pkg": ""
+  },
+  {
+    "file": "SystemUIFingerprintRes_17_0_New_JD_Press.apk",
+    "package": "com.android.systemui.overlay.fingerprint.anim.jslz.press",
+    "title": "SystemUIFingerprintRes_17_0_New_JD_Press",
+    "size_mb": 4.73,
+    "category": "other",
+    "orig_rel_path": "my_product/overlay/SystemUIFingerprintRes_17_0_New_JD_Press.apk",
+    "device_path": "/sdcard/ColorOS-Globalizer/global_apks/SystemUIFingerprintRes_17_0_New_JD_Press.apk",
+    "cn_pkg": ""
+  },
+  {
+    "file": "SystemUIFingerprintRes_17_0_New_JJ_Icon.apk",
+    "package": "com.android.systemui.overlay.fingerprint.anim.jijian.icon",
+    "title": "SystemUIFingerprintRes_17_0_New_JJ_Icon",
+    "size_mb": 0.15,
+    "category": "other",
+    "orig_rel_path": "my_product/overlay/SystemUIFingerprintRes_17_0_New_JJ_Icon.apk",
+    "device_path": "/sdcard/ColorOS-Globalizer/global_apks/SystemUIFingerprintRes_17_0_New_JJ_Icon.apk",
+    "cn_pkg": ""
+  },
+  {
+    "file": "SystemUIFingerprintRes_17_0_New_LY_Icon.apk",
+    "package": "com.android.systemui.overlay.fingerprint.anim.xklc.icon",
+    "title": "SystemUIFingerprintRes_17_0_New_LY_Icon",
+    "size_mb": 0.15,
+    "category": "other",
+    "orig_rel_path": "my_product/overlay/SystemUIFingerprintRes_17_0_New_LY_Icon.apk",
+    "device_path": "/sdcard/ColorOS-Globalizer/global_apks/SystemUIFingerprintRes_17_0_New_LY_Icon.apk",
+    "cn_pkg": ""
+  },
+  {
+    "file": "SystemUIFingerprintRes_17_0_New_LY_Press.apk",
+    "package": "com.android.systemui.overlay.fingerprint.anim.xklc.press",
+    "title": "SystemUIFingerprintRes_17_0_New_LY_Press",
+    "size_mb": 3.78,
+    "category": "other",
+    "orig_rel_path": "my_product/overlay/SystemUIFingerprintRes_17_0_New_LY_Press.apk",
+    "device_path": "/sdcard/ColorOS-Globalizer/global_apks/SystemUIFingerprintRes_17_0_New_LY_Press.apk",
+    "cn_pkg": ""
+  },
+  {
+    "file": "SystemUIFingerprintRes_17_0_New_MelodicStream_Icon.apk",
+    "package": "com.android.systemui.overlay.fingerprint.anim.melodicstream.icon",
+    "title": "SystemUIFingerprintRes_17_0_New_MelodicStream_Icon",
+    "size_mb": 0.18,
+    "category": "other",
+    "orig_rel_path": "my_product/overlay/SystemUIFingerprintRes_17_0_New_MelodicStream_Icon.apk",
+    "device_path": "/sdcard/ColorOS-Globalizer/global_apks/SystemUIFingerprintRes_17_0_New_MelodicStream_Icon.apk",
+    "cn_pkg": ""
+  },
+  {
+    "file": "SystemUIFingerprintRes_17_0_New_MelodicStream_Press.apk",
+    "package": "com.android.systemui.overlay.fingerprint.anim.melodicstream.press",
+    "title": "SystemUIFingerprintRes_17_0_New_MelodicStream_Press",
+    "size_mb": 2.27,
+    "category": "other",
+    "orig_rel_path": "my_product/overlay/SystemUIFingerprintRes_17_0_New_MelodicStream_Press.apk",
+    "device_path": "/sdcard/ColorOS-Globalizer/global_apks/SystemUIFingerprintRes_17_0_New_MelodicStream_Press.apk",
+    "cn_pkg": ""
+  },
+  {
+    "file": "SystemUIFingerprintRes_17_0_New_QY_Icon.apk",
+    "package": "com.android.systemui.overlay.fingerprint.anim.qy.icon",
+    "title": "SystemUIFingerprintRes_17_0_New_QY_Icon",
+    "size_mb": 0.2,
+    "category": "other",
+    "orig_rel_path": "my_product/overlay/SystemUIFingerprintRes_17_0_New_QY_Icon.apk",
+    "device_path": "/sdcard/ColorOS-Globalizer/global_apks/SystemUIFingerprintRes_17_0_New_QY_Icon.apk",
+    "cn_pkg": ""
+  },
+  {
+    "file": "SystemUIFingerprintRes_17_0_New_QY_Press.apk",
+    "package": "com.android.systemui.overlay.fingerprint.anim.qy.press",
+    "title": "SystemUIFingerprintRes_17_0_New_QY_Press",
+    "size_mb": 3.56,
+    "category": "other",
+    "orig_rel_path": "my_product/overlay/SystemUIFingerprintRes_17_0_New_QY_Press.apk",
+    "device_path": "/sdcard/ColorOS-Globalizer/global_apks/SystemUIFingerprintRes_17_0_New_QY_Press.apk",
+    "cn_pkg": ""
+  },
+  {
+    "file": "SystemUIFingerprintRes_17_0_New_SW_Icon.apk",
+    "package": "com.android.systemui.overlay.fingerprint.anim.sw.icon",
+    "title": "SystemUIFingerprintRes_17_0_New_SW_Icon",
+    "size_mb": 0.31,
+    "category": "other",
+    "orig_rel_path": "my_product/overlay/SystemUIFingerprintRes_17_0_New_SW_Icon.apk",
+    "device_path": "/sdcard/ColorOS-Globalizer/global_apks/SystemUIFingerprintRes_17_0_New_SW_Icon.apk",
+    "cn_pkg": ""
+  },
+  {
+    "file": "SystemUIFingerprintRes_17_0_New_SW_Press.apk",
+    "package": "com.android.systemui.overlay.fingerprint.anim.sw.press",
+    "title": "SystemUIFingerprintRes_17_0_New_SW_Press",
+    "size_mb": 3.08,
+    "category": "other",
+    "orig_rel_path": "my_product/overlay/SystemUIFingerprintRes_17_0_New_SW_Press.apk",
+    "device_path": "/sdcard/ColorOS-Globalizer/global_apks/SystemUIFingerprintRes_17_0_New_SW_Press.apk",
+    "cn_pkg": ""
+  },
+  {
+    "file": "SystemUIFingerprintRes_17_0_New_XW_Icon.apk",
+    "package": "com.android.systemui.overlay.fingerprint.anim.xw.icon",
+    "title": "SystemUIFingerprintRes_17_0_New_XW_Icon",
+    "size_mb": 0.18,
+    "category": "other",
+    "orig_rel_path": "my_product/overlay/SystemUIFingerprintRes_17_0_New_XW_Icon.apk",
+    "device_path": "/sdcard/ColorOS-Globalizer/global_apks/SystemUIFingerprintRes_17_0_New_XW_Icon.apk",
+    "cn_pkg": ""
+  },
+  {
+    "file": "SystemUIFingerprintRes_17_0_New_XW_Press.apk",
+    "package": "com.android.systemui.overlay.fingerprint.anim.xw.press",
+    "title": "SystemUIFingerprintRes_17_0_New_XW_Press",
+    "size_mb": 4.04,
+    "category": "other",
+    "orig_rel_path": "my_product/overlay/SystemUIFingerprintRes_17_0_New_XW_Press.apk",
+    "device_path": "/sdcard/ColorOS-Globalizer/global_apks/SystemUIFingerprintRes_17_0_New_XW_Press.apk",
+    "cn_pkg": ""
+  },
+  {
+    "file": "SystemUIFingerprintRes_17_0_New_ZF_Icon.apk",
+    "package": "com.android.systemui.overlay.fingerprint.anim.ccyh.icon",
+    "title": "SystemUIFingerprintRes_17_0_New_ZF_Icon",
+    "size_mb": 0.19,
+    "category": "other",
+    "orig_rel_path": "my_product/overlay/SystemUIFingerprintRes_17_0_New_ZF_Icon.apk",
+    "device_path": "/sdcard/ColorOS-Globalizer/global_apks/SystemUIFingerprintRes_17_0_New_ZF_Icon.apk",
+    "cn_pkg": ""
+  },
+  {
+    "file": "SystemUIFingerprintRes_17_0_New_ZF_Press.apk",
+    "package": "com.android.systemui.overlay.fingerprint.anim.ccyh.press",
+    "title": "SystemUIFingerprintRes_17_0_New_ZF_Press",
+    "size_mb": 2.98,
+    "category": "other",
+    "orig_rel_path": "my_product/overlay/SystemUIFingerprintRes_17_0_New_ZF_Press.apk",
+    "device_path": "/sdcard/ColorOS-Globalizer/global_apks/SystemUIFingerprintRes_17_0_New_ZF_Press.apk",
+    "cn_pkg": ""
+  },
+  {
+    "file": "Telecom.apk",
+    "package": "com.android.server.telecom",
+    "title": "Telecom",
+    "size_mb": 18.19,
+    "category": "other",
+    "orig_rel_path": "system_ext/priv-app/Telecom/Telecom.apk",
+    "device_path": "/sdcard/ColorOS-Globalizer/global_apks/Telecom.apk",
+    "cn_pkg": ""
+  },
+  {
+    "file": "TelephonyProvider.apk",
+    "package": "com.android.providers.telephony",
+    "title": "TelephonyProvider",
+    "size_mb": 1.73,
+    "category": "other",
+    "orig_rel_path": "system_ext/priv-app/TelephonyProvider/TelephonyProvider.apk",
+    "device_path": "/sdcard/ColorOS-Globalizer/global_apks/TelephonyProvider.apk",
+    "cn_pkg": ""
+  },
+  {
+    "file": "TeleService.apk",
+    "package": "com.android.phone",
+    "title": "TeleService",
+    "size_mb": 32.76,
+    "category": "other",
+    "orig_rel_path": "system_ext/priv-app/TeleService/TeleService.apk",
+    "device_path": "/sdcard/ColorOS-Globalizer/global_apks/TeleService.apk",
+    "cn_pkg": ""
+  },
+  {
+    "file": "UAFClient.apk",
+    "package": "com.fido.uafclient",
+    "title": "UAFClient",
+    "size_mb": 0.48,
+    "category": "other",
+    "orig_rel_path": "system_ext/app/UAFClient/UAFClient/UAFClient.apk",
+    "device_path": "/sdcard/ColorOS-Globalizer/global_apks/UAFClient.apk",
+    "cn_pkg": ""
+  },
+  {
+    "file": "VpnDialogs.apk",
+    "package": "com.android.vpndialogs",
+    "title": "VpnDialogs",
+    "size_mb": 0.2,
+    "category": "other",
+    "orig_rel_path": "system_ext/priv-app/VpnDialogs/VpnDialogs.apk",
+    "device_path": "/sdcard/ColorOS-Globalizer/global_apks/VpnDialogs.apk",
+    "cn_pkg": ""
+  },
+  {
+    "file": "WallpaperChooser.apk",
+    "package": "com.android.wallpaper.livepicker",
+    "title": "WallpaperChooser",
+    "size_mb": 33.45,
+    "category": "other",
+    "orig_rel_path": "my_stock/app/WallpaperChooser/WallpaperChooser.apk",
+    "device_path": "/sdcard/ColorOS-Globalizer/global_apks/WallpaperChooser.apk",
+    "cn_pkg": ""
+  },
+  {
+    "file": "WapiCertManager.apk",
+    "package": "com.wapi.wapicertmanager",
+    "title": "WapiCertManager",
+    "size_mb": 0.28,
+    "category": "other",
+    "orig_rel_path": "system_ext/priv-app/WapiCertManager/WapiCertManager.apk",
+    "device_path": "/sdcard/ColorOS-Globalizer/global_apks/WapiCertManager.apk",
+    "cn_pkg": ""
+  },
+  {
+    "file": "GlobalSearch.apk",
+    "package": "com.oppo.quicksearchbox",
+    "title": "Глобальный поиск ColorOS Global",
+    "size_mb": 75.36,
+    "category": "other",
+    "orig_rel_path": "my_stock/priv-app/GlobalSearch/GlobalSearch.apk",
+    "device_path": "/sdcard/ColorOS-Globalizer/global_apks/GlobalSearch.apk",
+    "cn_pkg": "com.heytap.quicksearchbox"
+  }
+]

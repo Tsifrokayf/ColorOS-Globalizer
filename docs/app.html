@@ -1,0 +1,1205 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ColorOS Globalizer — Веб-версия для ПК (WebUSB ADB + Local)</title>
+<style>
+:root{
+  --bg:#0d0f14;--bg2:#151821;--bg3:#1d2230;--card:#141822;
+  --border:rgba(255,255,255,.08);--text:#eef2f7;--muted:#93a0b8;
+  --accent:#e11d48;--accent2:#fb7185;--green:#22c55e;--amber:#f59e0b;--blue:#3b82f6;
+  --radius:14px;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{
+  font-family:-apple-system,BlinkMacSystemFont,"SF Pro Display","Segoe UI",Roboto,sans-serif;
+  background:radial-gradient(1200px 600px at 80% -10%, rgba(225,29,72,.14), transparent 60%),
+             radial-gradient(900px 500px at 10% 0%, rgba(59,130,246,.12), transparent 55%), var(--bg);
+  color:var(--text);min-height:100vh;line-height:1.45;
+}
+.app{max-width:1280px;margin:0 auto;padding:18px 20px 44px}
+header{
+  display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap;
+  background:rgba(21,24,33,.9);backdrop-filter:blur(16px);
+  border:1px solid var(--border);border-radius:18px;padding:14px 18px;margin-bottom:16px;
+}
+.brand{display:flex;align-items:center;gap:12px}
+.brand-logo{
+  width:42px;height:42px;border-radius:12px;display:grid;place-items:center;font-weight:800;font-size:18px;
+  background:linear-gradient(135deg,#e11d48,#f97316);color:#fff;box-shadow:0 8px 24px rgba(225,29,72,.35);
+}
+.brand h1{font-size:18px;font-weight:700;letter-spacing:-.2px}
+.brand p{font-size:12px;color:var(--muted)}
+.header-right{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.chip{
+  display:inline-flex;align-items:center;gap:6px;padding:6px 11px;border-radius:999px;
+  font-size:12px;font-weight:600;border:1px solid var(--border);background:var(--bg3);color:var(--text);
+}
+.chip.ok{background:rgba(34,197,94,.14);border-color:rgba(34,197,94,.38);color:#86efac}
+.chip.warn{background:rgba(245,158,11,.14);border-color:rgba(245,158,11,.38);color:#fcd34d}
+.btn{
+  border:1px solid var(--border);background:var(--bg3);color:var(--text);
+  padding:8px 14px;border-radius:10px;font-size:13px;font-weight:600;cursor:pointer;
+  transition:.15s ease;display:inline-flex;align-items:center;gap:6px;text-decoration:none;
+}
+.btn:hover{border-color:rgba(255,255,255,.24);transform:translateY(-1px)}
+.btn:disabled{opacity:.45;cursor:not-allowed;transform:none}
+.btn.primary{background:linear-gradient(135deg,#e11d48,#be123c);border-color:transparent;color:#fff}
+.btn.green{background:linear-gradient(135deg,#16a34a,#15803d);border-color:transparent;color:#fff}
+.btn.blue{background:linear-gradient(135deg,#2563eb,#1d4ed8);border-color:transparent;color:#fff}
+.btn.amber{background:rgba(245,158,11,.18);border-color:rgba(245,158,11,.45);color:#fcd34d}
+.btn.coffee{background:linear-gradient(135deg,#f59e0b,#ea580c);border:1px solid #fbbf24;color:#fff;font-weight:700;box-shadow:0 4px 16px rgba(245,158,11,.42)}
+.btn.sm{padding:6px 10px;font-size:12px;border-radius:8px}
+.conn-banner{
+  background:rgba(59,130,246,.09);border:1px solid rgba(59,130,246,.32);border-radius:14px;
+  padding:12px 16px;margin-bottom:14px;display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;
+  font-size:13px;color:#cbd5e1;
+}
+.conn-banner code{background:#0b0e14;padding:2px 6px;border-radius:6px;color:#93c5fd;font-size:12px}
+.tabs{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:16px}
+.tab{
+  padding:9px 14px;border-radius:11px;font-size:13px;font-weight:600;
+  color:var(--muted);background:var(--bg2);border:1px solid var(--border);cursor:pointer;
+}
+.tab.active{background:var(--accent);color:#fff;border-color:transparent;box-shadow:0 6px 18px rgba(225,29,72,.3)}
+.panel{display:none}
+.panel.active{display:block}
+.grid{display:grid;gap:14px}
+.grid-4{grid-template-columns:repeat(auto-fit,minmax(200px,1fr))}
+.grid-2{grid-template-columns:repeat(auto-fit,minmax(320px,1fr))}
+.card{background:var(--card);border:1px solid var(--border);border-radius:var(--radius);padding:16px}
+.card h2{font-size:16px;margin-bottom:6px}
+.card p{font-size:13px;color:var(--muted)}
+.stat-val{font-size:26px;font-weight:800;margin-top:4px}
+.toolbar{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:12px}
+.toolbar-group{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+input[type="text"],select{
+  background:var(--bg2);border:1px solid var(--border);color:var(--text);
+  padding:8px 11px;border-radius:9px;font-size:13px;outline:none;
+}
+input[type="text"]:focus{border-color:var(--accent2)}
+.list{display:flex;flex-direction:column;gap:8px;max-height:520px;overflow-y:auto;padding-right:4px}
+.row{
+  display:flex;align-items:center;justify-content:space-between;gap:12px;
+  background:rgba(255,255,255,.02);border:1px solid var(--border);border-radius:11px;padding:10px 12px;
+}
+.row-left{display:flex;align-items:flex-start;gap:10px;min-width:0;flex:1}
+.row-title{font-size:13.5px;font-weight:600}
+.row-sub{font-size:12px;color:var(--muted);word-break:break-word}
+.row-meta{display:flex;align-items:center;gap:6px;flex-shrink:0;flex-wrap:wrap}
+.badge{font-size:11px;font-weight:600;padding:3px 8px;border-radius:999px;background:var(--bg3);color:var(--muted);border:1px solid var(--border)}
+.badge.ok{background:rgba(34,197,94,.14);color:#86efac;border-color:rgba(34,197,94,.35)}
+.badge.off{background:rgba(245,158,11,.14);color:#fcd34d;border-color:rgba(245,158,11,.35)}
+.badge.imp{background:rgba(59,130,246,.16);color:#93c5fd;border-color:rgba(59,130,246,.35)}
+.logbox{
+  margin-top:16px;background:#090b10;border:1px solid var(--border);border-radius:14px;
+  padding:12px 14px;font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:12px;
+  color:#cbd5e1;max-height:210px;overflow-y:auto;white-space:pre-wrap;
+}
+.muted{color:var(--muted)}
+</style>
+</head>
+<body>
+<div class="app">
+  <header>
+    <div class="brand">
+      <div class="brand-logo">G</div>
+      <div>
+        <h1>ColorOS Globalizer · Web PC</h1>
+        <p>Работает прямо из браузера по USB (WebUSB ADB) или через локальный сервер · ColorOS 15/16/17</p>
+      </div>
+    </div>
+    <div class="header-right">
+      <a class="btn sm" href="./index.html">← О проекте</a>
+      <a class="btn coffee" href="https://pay.cloudtips.ru/p/d783fec6" target="_blank" rel="noopener">☕ Поддержать на кофе</a>
+      <span class="chip warn" id="devChip">Не подключено</span>
+      <button class="btn primary" id="btnWebUsb">🔌 Подключить USB (WebUSB)</button>
+      <button class="btn sm" id="btnLocalSrv" title="Подключиться к запущенному python3 server.py на 127.0.0.1:8767">🖥 Local 8767</button>
+      <button class="btn sm" id="btnRefresh" disabled>🔄 Проверить</button>
+    </div>
+  </header>
+
+  <div class="conn-banner" id="connHint">
+    <div>
+      <b>Как подключить прямо из браузера (Chrome / Edge / Brave):</b> включите <b>Отладку по USB</b> на смартфоне, подключите кабель и нажмите <b>«🔌 Подключить USB (WebUSB)»</b>.
+      Если на ПК уже запущен системный <code>adb</code>, выполните <code>adb kill-server</code> — либо запустите <code>python3 server.py</code> и нажмите <b>«🖥 Local 8767»</b>.
+    </div>
+    <a class="btn sm green" href="https://github.com/Tsifrokayf/ColorOS-Globalizer/releases/latest" target="_blank" rel="noopener">📱 Скачать Android APK</a>
+  </div>
+
+  <div class="tabs" id="tabs">
+    <button class="tab active" data-tab="overview">Обзор и Профили</button>
+    <button class="tab" data-tab="debloat">Деблоат (CN)</button>
+    <button class="tab" data-tab="tweaks">Твики глобализации</button>
+    <button class="tab" data-tab="apk">Global ColorOS 17 APK</button>
+    <button class="tab" data-tab="root">Root-патчи и Модули</button>
+    <button class="tab" data-tab="notify">Уведомления и Doze</button>
+    <button class="tab" data-tab="snapshots">Откат (Snapshots)</button>
+    <button class="tab" data-tab="unlock">Разблокировка (Deep Testing)</button>
+  </div>
+
+  <!-- 1. OVERVIEW -->
+  <section class="panel active" id="tab-overview">
+    <div class="grid grid-4" style="margin-bottom:14px">
+      <div class="card"><div class="muted">CN-пакеты активны</div><div class="stat-val" id="stCn">—</div></div>
+      <div class="card"><div class="muted">Твики применены</div><div class="stat-val" id="stTweaks">—</div></div>
+      <div class="card"><div class="muted">Ваши приложения</div><div class="stat-val" id="stUser">—</div></div>
+      <div class="card"><div class="muted">Снимки на телефоне</div><div class="stat-val" id="stSnaps">—</div></div>
+    </div>
+    <div class="grid grid-2">
+      <div class="card">
+        <h2>Сбалансированная глобализация</h2>
+        <p style="margin:8px 0 12px">Безопасно отключает рекомендованный CN-мусор, проверяльщик APK, Breeno, рекламу/телеметрию, включает GMS, поиск по точкам, фикс Global-часов и Doze для важных приложений.</p>
+        <button class="btn primary" onclick="runPreset('balanced')">Применить профиль</button>
+      </div>
+      <div class="card">
+        <h2>Максимум (без модификации разделов)</h2>
+        <p style="margin:8px 0 12px">Убирает CN-предустановки из профиля, отключает все CN-сервисы, применяет все твики (NFC Mir Pay, Link to Windows, Wear OS, Google-роли) и снимает ограничения Doze со всех приложений.</p>
+        <button class="btn amber" onclick="runPreset('max_noroot')">Применить максимум</button>
+      </div>
+      <div class="card">
+        <h2>Массово: Уведомления + Батарея (Doze)</h2>
+        <p style="margin:8px 0 12px">Выдаёт POST_NOTIFICATIONS, AppOps и добавляет все пользовательские приложения в белый список Doze одним нажатием.</p>
+        <button class="btn green" onclick="runPreset('notify_all')">Включить всем сразу</button>
+      </div>
+      <div class="card" style="border-color:rgba(59,130,246,.45)">
+        <h2>Разблокировка загрузчика (Deep Testing + Аккаунт)</h2>
+        <p style="margin:8px 0 12px">Восстанавливает все 12 CN-сервисов HeyTap/OPPO/OTA, снимает ограничения фона и ставит DeepTesting.apk (с телефона или GitHub Releases).</p>
+        <button class="btn blue" onclick="runPreset('unlock_prep')">Восстановить сервисы + Deep Testing</button>
+      </div>
+      <div class="card" style="border-color:rgba(34,197,94,.45);grid-column:1 / -1">
+        <h2>Полная замена CN → Global ColorOS 17 APK в 1 клик</h2>
+        <p style="margin:8px 0 12px">Ставит проверенный набор из 15 родных Global ColorOS 17 приложений (Календарь, Погода, Часы, Калькулятор, Заметки, Файлы, Диктофон, Компас, Боковая панель, Поиск, Shelf, Браузер, Переводчик, OCR). Автоматически подгружает APK с GitHub Releases, если их нет на телефоне, и обходит конфликт провайдера CN-версии.</p>
+        <button class="btn green" onclick="runPreset('global_apps_full')">Заменить CN-приложения на Global ColorOS 17</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- 2. DEBLOAT -->
+  <section class="panel" id="tab-debloat">
+    <div class="toolbar">
+      <div class="toolbar-group">
+        <input type="text" id="debloatSearch" placeholder="Поиск CN-пакетов..." oninput="renderDebloat()">
+        <select id="debloatFilter" onchange="renderDebloat()">
+          <option value="all">Все CN-пакеты</option>
+          <option value="preload">Заводские предустановки</option>
+          <option value="system">Системные CN-сервисы</option>
+        </select>
+        <button class="btn sm" onclick="selectRecDebloat()">Выбрать рекомендованные</button>
+        <button class="btn sm" onclick="STATE.selDebloat.clear();renderDebloat()">Снять выбор</button>
+      </div>
+      <div class="toolbar-group">
+        <button class="btn amber" onclick="applyDebloat('disable')">Отключить</button>
+        <button class="btn primary" onclick="applyDebloat('remove')">Убрать из профиля</button>
+        <button class="btn green" onclick="applyDebloat('restore')">Восстановить</button>
+      </div>
+    </div>
+    <div class="list" id="debloatList"></div>
+  </section>
+
+  <!-- 3. TWEAKS -->
+  <section class="panel" id="tab-tweaks">
+    <div class="toolbar">
+      <div class="toolbar-group">
+        <button class="btn sm" onclick="selectRecTweaks()">Выбрать не применённые реком.</button>
+        <button class="btn sm" onclick="STATE.selTweaks.clear();renderTweaks()">Снять выбор</button>
+        <button class="btn sm" onclick="refreshAll()">Перепроверить статус</button>
+      </div>
+      <div class="toolbar-group">
+        <span class="muted" id="tweaksCnt" style="font-size:12.5px"></span>
+        <button class="btn primary" onclick="applySelectedTweaks()">Применить выбранные</button>
+      </div>
+    </div>
+    <div class="list" id="tweaksList"></div>
+  </section>
+
+  <!-- 4. GLOBAL APK PACK -->
+  <section class="panel" id="tab-apk">
+    <div class="card">
+      <div class="toolbar">
+        <div>
+          <h2>Пак Global ColorOS 17 + Google APK (288 приложений)</h2>
+          <p id="gpSub">Загружается каталог из GitHub Pages; установка идёт с телефона или напрямую с GitHub Releases v17.0.1.203.</p>
+        </div>
+        <div class="toolbar-group">
+          <input type="text" id="gpSearch" placeholder="Поиск Global APK..." oninput="renderGlobalPack()">
+          <select id="gpCat" onchange="renderGlobalPack()">
+            <option value="all">Все категории</option>
+            <option value="coloros">ColorOS Global</option>
+            <option value="google">Google Сервисы</option>
+            <option value="other">Прочие</option>
+          </select>
+          <button class="btn sm" onclick="selectRecGlobalPack()">Рекомендованный набор</button>
+          <button class="btn sm" onclick="STATE.selGp.clear();renderGlobalPack()">Сброс</button>
+        </div>
+      </div>
+      <div class="toolbar">
+        <label style="font-size:12.5px;color:var(--muted);display:flex;align-items:center;gap:6px">
+          <input type="checkbox" id="gpDisableCn" checked> Отключать CN-аналог (автообход конфликта провайдера)
+        </label>
+        <div class="toolbar-group">
+          <button class="btn green" onclick="installSelectedGlobalPack()">Установить выбранные на смартфон</button>
+        </div>
+      </div>
+      <div class="list" id="gpList"></div>
+    </div>
+  </section>
+
+  <!-- 5. ROOT PATCHES & TOOLS -->
+  <section class="panel" id="tab-root">
+    <div class="grid grid-2">
+      <div class="card">
+        <h2>Живой статус Root-патчей (KernelSU-Next / Magisk / APatch)</h2>
+        <div id="rootLivePills" style="margin:10px 0 14px;display:flex;flex-wrap:wrap;gap:6px"></div>
+        <p style="margin-bottom:12px">Готовый универсальный модуль <b>ColorOS-Globalizer-RootPatch.zip</b> (Global GMS Unlock + фикс Global-часов Wear OS / Galaxy Watch + Google Discover REGION_NAME=IN + Global Doze Whitelist + 5G SA + Desktop Mode) уже собран в GitHub Release v1.0.0.</p>
+        <div style="display:flex;flex-wrap:wrap;gap:8px">
+          <button class="btn primary" onclick="installGitHubReleaseAsset('ColorOS-Globalizer-RootPatch.zip', true)">Установить RootPatch.zip на телефон</button>
+          <a class="btn" href="https://github.com/Tsifrokayf/ColorOS-Globalizer/releases/download/v1.0.0/ColorOS-Globalizer-RootPatch.zip">Скачать ZIP</a>
+        </div>
+      </div>
+      <div class="card">
+        <h2>Инструменты из GitHub Release v1.0.0</h2>
+        <p style="margin-bottom:10px">Установка на подключённый смартфон или прямое скачивание.</p>
+        <div class="list" id="toolsList" style="max-height:300px"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 6. NOTIFY & DOZE -->
+  <section class="panel" id="tab-notify">
+    <div class="toolbar">
+      <div class="toolbar-group">
+        <input type="text" id="notifySearch" placeholder="Фильтр приложений..." oninput="renderNotify()">
+        <button class="btn sm" onclick="selectNotify('all')">Все</button>
+        <button class="btn sm" onclick="selectNotify('important')">Важные</button>
+        <button class="btn sm" onclick="selectNotify('nodoze')">Без Doze</button>
+        <button class="btn sm" onclick="STATE.selNotify.clear();renderNotify()">Сброс</button>
+      </div>
+      <div class="toolbar-group">
+        <button class="btn green" onclick="applyNotify('both')">Уведомления + Doze</button>
+        <button class="btn" onclick="applyNotify('notify_on')">Вкл. уведомления</button>
+        <button class="btn" onclick="applyNotify('battery_unrestrict')">Только Doze</button>
+        <button class="btn sm" onclick="applyNotify('notify_off')">Заглушить</button>
+      </div>
+    </div>
+    <div class="list" id="notifyList"></div>
+  </section>
+
+  <!-- 7. SNAPSHOTS -->
+  <section class="panel" id="tab-snapshots">
+    <div class="card" style="margin-bottom:12px">
+      <div class="toolbar" style="margin-bottom:6px">
+        <div>
+          <h2>Общие снимки (Snapshots) на телефоне</h2>
+          <p>Веб-версия сохраняет и читает те же снимки в <code>/sdcard/ColorOS-Globalizer/snapshots/</code>, что и Android APK и ПК-сервер — все откаты полностью синхронизированы.</p>
+        </div>
+        <button class="btn sm" onclick="refreshAll()">Обновить</button>
+      </div>
+      <div class="list" id="snapList" style="max-height:280px"></div>
+    </div>
+    <div class="card">
+      <h2 style="margin-bottom:8px">Журнал изменённых параметров (Было → Стало)</h2>
+      <div class="list" id="changedList" style="max-height:240px"></div>
+    </div>
+  </section>
+
+  <!-- 8. UNLOCK -->
+  <section class="panel" id="tab-unlock">
+    <div class="card" style="margin-bottom:12px">
+      <h2>Подготовка к разблокировке загрузчика (Deep Testing + Сервисы аккаунта)</h2>
+      <p style="margin:6px 0 12px">Для китайских OnePlus (например, OnePlus 16 PYB110) заявка подаётся через Deep Testing и китайский HeyTap/OPPO аккаунт. Нажмите кнопку ниже, чтобы восстановить все 12 сервисов и установить DeepTesting.apk.</p>
+      <div style="display:flex;gap:8px;flex-wrap:wrap">
+        <button class="btn blue" onclick="runPreset('unlock_prep')">Восстановить все сервисы и поставить Deep Testing</button>
+        <a class="btn" href="https://github.com/Tsifrokayf/ColorOS-Globalizer/blob/main/GUIDE_UNLOCK_AND_GLOBAL.md" target="_blank" rel="noopener">Открыть полный гайд</a>
+      </div>
+    </div>
+    <div class="list" id="unlockList"></div>
+  </section>
+
+  <div class="logbox" id="logBox">[Готов] Выберите «🔌 Подключить USB (WebUSB)» или «🖥 Local 8767» для начала работы.</div>
+</div>
+
+<script type="module">
+const GH_V1 = 'https://github.com/Tsifrokayf/ColorOS-Globalizer/releases/download/v1.0.0';
+const GH_GLOBAL = 'https://github.com/Tsifrokayf/ColorOS-Globalizer/releases/download/v17.0.1.203';
+const LOCAL_BASE = 'http://127.0.0.1:8767';
+
+const CN_PRELOADS = [
+  ['com.qiyi.video','iQIYI · видео','Китайский видеосервис'],
+  ['com.baidu.searchbox','Baidu · поиск','Китайский поисковик'],
+  ['com.baidu.BaiduMap','Baidu Maps','Китайские карты'],
+  ['com.baidu.netdisk','Baidu Netdisk','Китайское облако'],
+  ['tv.danmaku.bili','Bilibili · видео','Китайский видеохостинг'],
+  ['com.sdu.didi.psnger','DiDi · такси','Китайский сервис такси'],
+  ['com.larus.nova','Doubao · ИИ','Китайский ИИ-помощник'],
+  ['com.ss.android.ugc.aweme','Douyin','Китайский TikTok'],
+  ['com.xs.fm','Fanqie Audio','Китайские аудиокниги'],
+  ['com.dragon.read','Fanqie Books','Китайские книги'],
+  ['com.phoenix.read','Hongguo','Китайские сериалы'],
+  ['com.jingdong.app.mall','JD.com','Китайский маркетплейс'],
+  ['com.ss.android.article.news','Toutiao','Китайские новости'],
+  ['com.smile.gifmaker','Kuaishou','Китайские короткие видео'],
+  ['com.quark.browser','Quark Browser','Китайский браузер'],
+  ['com.sankuai.meituan','Meituan','Китайская доставка'],
+  ['com.xunmeng.pinduoduo','Pinduoduo','Китайский маркетплейс'],
+  ['com.aliyun.tongyi','Qianwen · ИИ','Китайский ИИ-помощник'],
+  ['com.tencent.mtt','QQ Browser','Китайский браузер'],
+  ['com.taobao.taobao','Taobao','Китайский маркетплейс'],
+  ['com.tencent.qqlive','Tencent Video','Китайский видеосервис'],
+  ['com.tongcheng.android','Tongcheng','Китайские путешествия'],
+  ['com.taobao.idlefish','Xianyu','Китайская барахолка'],
+  ['com.xingin.xhs','Rednote (Xiaohongshu)','Китайская соцсеть'],
+  ['com.sina.weibo','Weibo','Китайская соцсеть'],
+  ['com.eg.android.AlipayGphone','Alipay','Китайские платежи'],
+  ['com.heytap.book','HeyTap Books','Китайский книжный магазин'],
+  ['com.nearme.gamecenter','Game Center CN','Китайский игровой магазин'],
+  ['com.oneplus.bbs','Сообщество OnePlus CN','Китайский форум OnePlus'],
+  ['com.oppo.store','OPPO Store CN','Китайский магазин OPPO'],
+  ['com.oplus.play','Быстрые игры ColorOS','Китайские мини-игры'],
+];
+
+const CN_SYSTEM_BLOAT = [
+  ['com.coloros.assistantscreen','Breeno Feed (левый экран)','Китайская лента при свайпе вправо',true],
+  ['com.heytap.speechassist','Breeno Voice (ассистент)','Китайский голосовой помощник Breeno',true],
+  ['com.oplus.ovoicemanager.wakeup','Голосовая активация Breeno','Пробуждение Breeno голосом',true],
+  ['com.coloros.karaoke','Караоке ColorOS','Китайские эффекты караоке',true],
+  ['com.oplus.ocar','Car Connect CN','Китайский автоинтерфейс',true],
+  ['com.heytap.opluscarlink','CarLink CN','Китайский CarLink для авто',true],
+  ['com.oplus.cardigitalkey','Цифровой автоключ CN','Китайские цифровые ключи авто',true],
+  ['com.heytap.browser','Браузер HeyTap CN','Китайский системный браузер',true],
+  ['com.heytap.yoli','Видео HeyTap CN','Китайский видеоплеер',true],
+  ['com.heytap.music','Музыка HeyTap CN','Китайский музыкальный сервис',true],
+  ['com.oplus.appdetail','Проверяльщик APK (AppDetail)','Навязчивая проверка установки APK',true],
+  ['com.oplus.stdsp','StdCore / Защита установки CN','Компонент проверки установки CN',false],
+  ['com.heytap.pictorial','Журнал обоев (Pictorial)','Смена обоев с китайскими карточками',false],
+  ['com.oplus.statistics.rom','Телеметрия ColorOS','Отправка статистики на серверы CN',true],
+  ['com.oplus.logkit','LogKit CN','Отправка системных логов в Китай',true],
+  ['com.oplus.crashbox','CrashBox CN','Отправка отчётов о сбоях в Китай',true],
+  ['com.oplus.commercial','Рекламная служба ColorOS','Системная реклама и рекомендации',true],
+  ['com.heytap.themestore','Магазин тем CN','Китайский магазин тем',false],
+  ['com.finshell.wallet','FinShell Wallet CN','Китайский кошелёк (мешает Mir Pay)',false],
+  ['com.unionpay.tsmservice','UnionPay TSM','Платёжный компонент UnionPay',false],
+  ['com.oplus.heysynergy','HeySynergy / PC Connect CN','Мешает Link to Windows',false],
+  ['com.coloros.smartdrive','Режим вождения CN','Китайский режим вождения',true],
+  ['com.redteamobile.roaming','ORoaming CN','Китайский виртуальный роуминг',true],
+  ['com.oplus.childrenspace','Детский режим CN','Китайский детский контроль',false],
+];
+
+const TWEAKS = [
+  {id:'disable_apk_verifier',title:'Отключить китайский проверяльщик установки APK',cat:'Безопасность',desc:'package_verifier_enable=0, oplus_app_install_check=0 и заморозка com.oplus.appdetail',root:false,rec:true},
+  {id:'global_search_dots',title:'Глобальный поиск по нажатию на точки рабочего стола',cat:'Рабочий стол',desc:'Включает supportIndicatorEntryMenu=1 и перезапускает лаунчер',root:false,rec:true},
+  {id:'disable_power_breeno',title:'Отключить Breeno на кнопке питания',cat:'Кнопки',desc:'speech_assist_power_wakeup=0, power_button_long_press=1',root:false,rec:true},
+  {id:'side_swipe_disable_cn_feed',title:'Боковой свайп: убрать китайский Breeno Feed',cat:'Боковой экран',desc:'Отключает com.coloros.assistantscreen',root:false,rec:true},
+  {id:'side_swipe_google_discover_root',title:'Боковой свайп: включить Google Discover (Root)',cat:'Боковой экран',desc:'Bind-mount REGION_NAME=IN в /my_region/etc/extension/com.oplus.app-features.xml',root:true,rec:false},
+  {id:'fix_gms_and_aa',title:'Активировать Google Сервисы (GMS) + Doze для Android Auto',cat:'Google',desc:'oplus_gms_enable=1 + Doze whitelist для GMS/GSF/Play/Android Auto',root:false,rec:true},
+  {id:'fix_link_to_windows',title:'Link to Windows: снять китайский перехват',cat:'Google',desc:'Отключает HeySynergy и снимает ограничения с Link to Windows',root:false,rec:false},
+  {id:'fix_nfc_mirpay',title:'NFC-оплата (Mir Pay / Sber / T-Pay)',cat:'Платежи',desc:'nfc_payment_foreground=1 + отключение FinShell и UnionPay TSM',root:false,rec:false},
+  {id:'disable_cn_telemetry_ads',title:'Отключить китайскую рекламу и телеметрию ColorOS',cat:'Приватность',desc:'oplus_customize_ad_switch=0 + отключение statistics.rom, logkit, crashbox, commercial',root:false,rec:true},
+  {id:'fix_contacts_google_role',title:'Назначить Google Телефон / Сообщения по умолчанию',cat:'Контакты',desc:'Роли DIALER и SMS на Google Phone / Messages',root:false,rec:false},
+  {id:'fix_global_wearos_watch',title:'Фикс подключения Global-часов (Wear OS / Galaxy / OnePlus / Pixel)',cat:'Часы / Wear OS',desc:'Отключает HeyTap Health CN, включает GMS WearableService, Doze whitelist для часов и отключает CN wearcheck',root:false,rec:true},
+];
+
+const UNLOCK_SERVICES = [
+  ['com.oplus.account','Аккаунт OPPO / OnePlus (основной сервис входа)'],
+  ['com.heytap.vip','HeyTap VIP / верификация аккаунта'],
+  ['com.heytap.cloud','Облако HeyTap (привязка устройства)'],
+  ['com.heytap.openid','HeyTap OpenID (токены Deep Testing)'],
+  ['com.heytap.htms','HeyTap Mobile Services'],
+  ['com.heytap.mcs','HeyTap Push / MCS'],
+  ['com.heytap.market','Магазин HeyTap'],
+  ['com.coloros.findmyphone','Поиск устройства (привязка IMEI)'],
+  ['com.oplus.ota','Служба обновлений OTA'],
+  ['com.oplus.sau','System App Update (SAU)'],
+  ['com.oplus.sauhelper','SAU Helper'],
+  ['com.coloros.deeptesting','Deep Testing (заявка на разблокировку)'],
+];
+
+const IMPORTANT_APPS = new Set([
+  'org.telegram.messenger','org.telegram.messenger.web','org.thunderdog.challegram','com.radolyn.ayugram',
+  'com.whatsapp','com.vkontakte.android','com.vk.im','com.google.android.gm','ru.mail.mailapp','ru.yandex.mail',
+  'ru.sberbankmobile','com.idamob.tinkoff.android','ru.alfabank.mobile.android','ru.vtb24.mobilebanking.android',
+  'ru.ozon.fintech.finance','ru.nspk.mirpay','ru.gosuslugi.goskey','com.microsoft.appmanager','com.discord',
+]);
+
+const REC_GLOBAL_PKGS = new Set([
+  'com.oplus.calendar','com.coloros.weather2','com.coloros.weather.service','com.coloros.alarmclock',
+  'com.coloros.calculator','com.coloros.note','com.coloros.filemanager','com.coloros.soundrecorder',
+  'com.coloros.compass2','com.coloros.smartsidebar','com.oppo.quicksearchbox','com.coloros.assistantscreen',
+  'com.heytap.browser','com.oplus.translator','com.oplus.ocrscanner',
+]);
+
+const BUNDLED_TOOLS = [
+  {name:'ColorOS-Globalizer-1.0.0.apk',desc:'Автономное Android-приложение ColorOS Globalizer',isZip:false},
+  {name:'ColorOS-Globalizer-RootPatch.zip',desc:'Полный Root-патч (GMS + Wear OS + Discover + Doze XML + 5G SA)',isZip:true},
+  {name:'DeepTesting.apk',desc:'Приложение заявки на разблокировку загрузчика (OnePlus 16)',isZip:false},
+  {name:'LSPosed-v2.0.2-7668-release.zip',desc:'LSPosed Zygisk-модуль',isZip:true},
+  {name:'Lsposed-manager.apk',desc:'Менеджер LSPosed',isZip:false},
+  {name:'LuckyTool_v1.3.4.20950.apk',desc:'LSPosed-модуль тонкой настройки ColorOS',isZip:false},
+  {name:'Oplus+Assistant+Hook.apk',desc:'Перехватчик ассистента для Google/Gemini',isZip:false},
+  {name:'AddOn-GoogleNews.zip',desc:'Модуль Google Discover для лаунчера ColorOS',isZip:true},
+];
+
+const STATE = {
+  mode: null, // 'webusb' | 'local'
+  adb: null,
+  deviceInfo: null,
+  hasRoot: false,
+  debloat: [],
+  tweaksLive: {},
+  rootLive: {},
+  globalPack: [],
+  installedSet: new Set(),
+  mountedTxt: '',
+  userApps: [],
+  unlockStatus: {},
+  snapshots: [],
+  changedParams: [],
+  selDebloat: new Set(),
+  selTweaks: new Set(),
+  selGp: new Set(),
+  selNotify: new Set(),
+};
+window.STATE = STATE;
+
+function log(msg) {
+  const el = document.getElementById('logBox');
+  const t = new Date().toTimeString().slice(0,8);
+  el.textContent += `\n[${t}] ${msg}`;
+  el.scrollTop = el.scrollHeight;
+}
+window.log = log;
+
+// Tabs
+document.querySelectorAll('.tab').forEach(btn => {
+  btn.addEventListener('click', () => {
+    document.querySelectorAll('.tab').forEach(b => b.classList.remove('active'));
+    document.querySelectorAll('.panel').forEach(p => p.classList.remove('active'));
+    btn.classList.add('active');
+    document.getElementById('tab-' + btn.dataset.tab).classList.add('active');
+  });
+});
+
+// Load 288 Global APKs index from GitHub Pages immediately
+(async () => {
+  try {
+    const r = await fetch('./global_apks_index.json');
+    if (r.ok) {
+      STATE.globalPack = await r.json();
+      renderGlobalPack();
+    }
+  } catch (e) {}
+  renderTools();
+  renderDebloat();
+  renderTweaks();
+  renderUnlock();
+})();
+
+// --- ADB SHELL HELPER (WebUSB) ---
+async function adbShell(cmd) {
+  if (!STATE.adb) throw new Error('Устройство не подключено по WebUSB');
+  const sp = STATE.adb.subprocess;
+  if (sp.shellProtocol) {
+    const res = await sp.shellProtocol.spawnWaitText(cmd);
+    return (res.stdout || '') + (res.stderr ? '\n' + res.stderr : '');
+  }
+  return await sp.noneProtocol.spawnWaitText(cmd);
+}
+
+async function adbSu(cmd) {
+  const esc = cmd.replace(/'/g, "'\\''");
+  return await adbShell(`su -c '${esc}'`);
+}
+
+// --- CONNECT WEBUSB ---
+document.getElementById('btnWebUsb').addEventListener('click', async () => {
+  if (!('usb' in navigator)) {
+    log('Ошибка: ваш браузер не поддерживает WebUSB. Используйте Chrome, Edge, Brave или локальный сервер (python3 server.py).');
+    return;
+  }
+  try {
+    log('Загружаю WebUSB ADB драйвер...');
+    const [adbMod, usbMod, credMod] = await Promise.all([
+      import('https://esm.sh/@yume-chan/adb@2.1.0'),
+      import('https://esm.sh/@yume-chan/adb-daemon-webusb@2.1.0'),
+      import('https://esm.sh/@yume-chan/adb-credential-web@2.1.0'),
+    ]);
+    const manager = usbMod.AdbDaemonWebUsbDeviceManager.BROWSER;
+    if (!manager) throw new Error('WebUSB недоступен в этом браузере');
+    log('Выберите ваш смартфон во всплывающем окне браузера...');
+    const device = await manager.requestDevice();
+    if (!device) { log('Выбор устройства отменён.'); return; }
+    log(`Подключаюсь к ${device.name || device.serial}... Подтвердите запрос RSA-ключа на экране телефона!`);
+    const connection = await device.connect();
+    const credentialStore = new credMod.default('ColorOS Globalizer Web');
+    const transport = await adbMod.AdbDaemonTransport.authenticate({
+      serial: device.serial,
+      connection,
+      credentialStore,
+    });
+    STATE.adb = new adbMod.Adb(transport);
+    STATE.mode = 'webusb';
+    document.getElementById('btnRefresh').disabled = false;
+    log('WebUSB ADB подключён! Сканирую живой статус устройства...');
+    await refreshAll();
+  } catch (e) {
+    const msg = e?.message || String(e);
+    log('Ошибка WebUSB: ' + msg);
+    if (/claim|busy|interface/i.test(msg)) {
+      log('Подсказка: порт USB занят локальным процессом adb. Закройте его командой `adb kill-server` или нажмите «🖥 Local 8767» при запущенном server.py.');
+    }
+  }
+});
+
+// --- CONNECT LOCAL SERVER ---
+document.getElementById('btnLocalSrv').addEventListener('click', async () => {
+  try {
+    log(`Проверяю локальный сервер ${LOCAL_BASE}...`);
+    const r = await fetch(`${LOCAL_BASE}/api/status`);
+    if (!r.ok) throw new Error('HTTP ' + r.status);
+    const d = await r.json();
+    if (!d.ok) throw new Error(d.error || 'Нет устройства');
+    STATE.mode = 'local';
+    document.getElementById('btnRefresh').disabled = false;
+    log('Подключено к локальному серверу ColorOS Globalizer (127.0.0.1:8767)!');
+    await refreshAll();
+  } catch (e) {
+    log(`Локальный сервер недоступен (${e.message}). Запустите python3 server.py или подключитесь напрямую через «🔌 Подключить USB (WebUSB)».`);
+  }
+});
+
+document.getElementById('btnRefresh').addEventListener('click', () => refreshAll());
+
+async function refreshAll() {
+  if (!STATE.mode) return;
+  try {
+    if (STATE.mode === 'local') {
+      const [st, pk] = await Promise.all([
+        fetch(`${LOCAL_BASE}/api/status`).then(r => r.json()),
+        fetch(`${LOCAL_BASE}/api/packages`).then(r => r.json()),
+      ]);
+      const info = st.device_info || {};
+      STATE.deviceInfo = info;
+      STATE.hasRoot = !!info.has_root;
+      STATE.tweaksLive = st.live_status?.tweaks || {};
+      STATE.rootLive = st.live_status?.root_patch || {};
+      STATE.installedSet = new Set(st.live_status?.installed_pkgs || []);
+      STATE.mountedTxt = st.live_status?.mounted_text || '';
+      STATE.unlockStatus = st.live_status?.unlock_status || {};
+      if (st.global_pack?.length) STATE.globalPack = st.global_pack;
+      STATE.snapshots = st.snapshots || [];
+      STATE.changedParams = st.changed_params || [];
+      STATE.debloat = [
+        ...(pk.preloads || []).map(x => ({pkg:x.pkg,title:x.title,desc:x.description,kind:'preload',rec:true,status:x.status})),
+        ...(pk.system_bloat || []).map(x => ({pkg:x.pkg,title:x.title,desc:x.description,kind:'system',rec:!!x.recommended,status:x.status})),
+      ];
+      STATE.userApps = pk.user_apps || [];
+      updateHeaderAndUI();
+      log('Статус обновлён через локальный сервер.');
+      return;
+    }
+
+    // WEBUSB LIVE PROBE
+    const probe = [
+      'echo "MODEL=$(getprop ro.product.model)"',
+      'echo "BRAND=$(getprop ro.product.brand)"',
+      'echo "ANDROID=$(getprop ro.build.version.release)"',
+      'echo "PV=$(settings get global package_verifier_enable 2>/dev/null)"',
+      'echo "OIC=$(settings get secure oplus_app_install_check 2>/dev/null)"',
+      'echo "DOTS=$(settings get global supportIndicatorEntryMenu 2>/dev/null)"',
+      'echo "BRN=$(settings get secure speech_assist_power_wakeup 2>/dev/null)"',
+      'echo "GMS=$(settings get secure oplus_gms_enable 2>/dev/null)"',
+      'echo "NFC=$(settings get secure nfc_payment_foreground 2>/dev/null)"',
+      'echo "AD1=$(settings get system oplus_customize_ad_switch 2>/dev/null)"',
+      'echo "DIALER=$(cmd role get-role-holders android.app.role.DIALER 2>/dev/null | tr "\\n" " ")"',
+      'echo "SMS=$(cmd role get-role-holders android.app.role.SMS 2>/dev/null | tr "\\n" " ")"',
+      'echo "P_GMS=$(getprop persist.sys.oplus.gservicesRestricted 2>/dev/null)"',
+      'echo "P_DESK=$(getprop persist.wm.debug.enforce_display_extended_mode 2>/dev/null)"',
+      'echo "P_VOLTE=$(getprop persist.dbg.ims_volte_enable 2>/dev/null)"',
+      'echo "P_WEAR=$(getprop persist.sys.bluetooth.wearcheck_support 2>/dev/null)"',
+      'echo "FEAT_CN=$(pm list features 2>/dev/null | grep -E "cn\\.google\\.services|services_updater" | tr "\\n" ",")"',
+      'echo "ROOT=$(su -c id 2>/dev/null || echo no)"',
+      'echo "---ENABLED---"; pm list packages -e --user 0 2>/dev/null',
+      'echo "---DISABLED---"; pm list packages -d --user 0 2>/dev/null',
+      'echo "---USER3---"; pm list packages -3 --user 0 2>/dev/null',
+      'echo "---DOZE---"; dumpsys deviceidle whitelist 2>/dev/null',
+    ].join('; ');
+    const out = await adbShell(probe);
+    const kv = {}, enabled = new Set(), disabled = new Set(), user3 = new Set(), doze = new Set();
+    let sec = 'kv';
+    for (const rawLine of out.split('\n')) {
+      const s = rawLine.trim();
+      if (s === '---ENABLED---') { sec = 'en'; continue; }
+      if (s === '---DISABLED---') { sec = 'dis'; continue; }
+      if (s === '---USER3---') { sec = 'u3'; continue; }
+      if (s === '---DOZE---') { sec = 'doze'; continue; }
+      if (sec === 'kv' && s.includes('=')) { const i = s.indexOf('='); kv[s.slice(0,i)] = s.slice(i+1).trim(); }
+      else if (sec === 'en' && s.startsWith('package:')) enabled.add(s.slice(8).trim());
+      else if (sec === 'dis' && s.startsWith('package:')) disabled.add(s.slice(8).trim());
+      else if (sec === 'u3' && s.startsWith('package:')) user3.add(s.slice(8).trim());
+      else if (sec === 'doze' && s.includes(',')) { const p = s.split(','); if (p[1]) doze.add(p[1].trim()); }
+    }
+    STATE.deviceInfo = { model: `${kv.BRAND || ''} ${kv.MODEL || 'Android'}`.trim(), android: kv.ANDROID || '?' };
+    STATE.hasRoot = (kv.ROOT || '').includes('uid=0');
+
+    let mountsTxt = '', regXml = '', modPatch = false, modOverlay = false;
+    if (STATE.hasRoot) {
+      const rOut = await adbSu(
+        'cat /proc/1/mounts 2>/dev/null | grep -E "oplus|my_region|my_stock|my_product|product|system_ext" || true; ' +
+        'echo "---REG---"; grep -E "REGION_NAME|enable_non_primary_sa_switch" /my_region/etc/extension/com.oplus.app-features.xml 2>/dev/null || true; ' +
+        'echo "---MODS---"; ' +
+        '([ -d /data/adb/modules/coloros_globalizer_patch ] || [ -d /data/adb/modules_update/coloros_globalizer_patch ]) && echo PATCH_OK; ' +
+        '([ -d /data/adb/modules/coloros_global_apks_overlay ] || [ -d /data/adb/modules_update/coloros_global_apks_overlay ]) && echo OVERLAY_OK'
+      );
+      if (rOut.includes('---REG---')) {
+        const [m, rest] = rOut.split('---REG---');
+        mountsTxt = m;
+        if (rest.includes('---MODS---')) {
+          const [rx, md] = rest.split('---MODS---');
+          regXml = rx; modPatch = md.includes('PATCH_OK'); modOverlay = md.includes('OVERLAY_OK');
+        }
+      }
+    }
+    const isOff = p => disabled.has(p) || !enabled.has(p);
+    const pkgSt = p => enabled.has(p) ? 'enabled' : (disabled.has(p) ? 'disabled' : 'removed');
+    const discOk = regXml.includes('String:IN') || mountsTxt.includes('com.oplus.app-features.xml');
+
+    STATE.installedSet = enabled;
+    STATE.mountedTxt = mountsTxt;
+    STATE.debloat = [
+      ...CN_PRELOADS.map(([pkg,title,desc]) => ({pkg,title,desc,kind:'preload',rec:true,status:pkgSt(pkg)})),
+      ...CN_SYSTEM_BLOAT.map(([pkg,title,desc,rec]) => ({pkg,title,desc,kind:'system',rec,status:pkgSt(pkg)})),
+    ];
+    STATE.tweaksLive = {
+      disable_apk_verifier: {applied: kv.PV==='0' && kv.OIC==='0' && isOff('com.oplus.appdetail'), detail:`verifier=${kv.PV||'?'}, check=${kv.OIC||'?'}, appdetail=${isOff('com.oplus.appdetail')?'выкл':'вкл'}`},
+      global_search_dots: {applied: kv.DOTS==='1', detail:`supportIndicatorEntryMenu=${kv.DOTS||'?'}`},
+      disable_power_breeno: {applied: kv.BRN==='0', detail:`speech_assist_power_wakeup=${kv.BRN||'?'}`},
+      side_swipe_disable_cn_feed: {applied: isOff('com.coloros.assistantscreen'), detail: isOff('com.coloros.assistantscreen')?'Breeno Feed выкл':'активен'},
+      side_swipe_google_discover_root: {applied: discOk, detail: discOk?'REGION_NAME=IN активен':'Не активно'},
+      fix_gms_and_aa: {applied: kv.GMS==='1' && doze.has('com.google.android.gms'), detail:`GMS=${kv.GMS||'?'}, Doze=${doze.has('com.google.android.gms')?'OK':'нет'}`},
+      fix_link_to_windows: {applied: isOff('com.oplus.heysynergy'), detail: isOff('com.oplus.heysynergy')?'HeySynergy выкл':'активен'},
+      fix_nfc_mirpay: {applied: kv.NFC==='1' && isOff('com.finshell.wallet'), detail:`nfc_fg=${kv.NFC||'?'}, FinShell=${isOff('com.finshell.wallet')?'выкл':'вкл'}`},
+      disable_cn_telemetry_ads: {applied: kv.AD1==='0' && isOff('com.oplus.statistics.rom'), detail:`ad_switch=${kv.AD1||'?'}, telemetry=${isOff('com.oplus.statistics.rom')?'выкл':'вкл'}`},
+      fix_contacts_google_role: {applied: (kv.DIALER||'').includes('google.android.dialer') || (kv.SMS||'').includes('google.android.apps.messaging'), detail:`DIALER=${kv.DIALER||'-'}, SMS=${kv.SMS||'-'}`},
+      fix_global_wearos_watch: {applied: isOff('com.heytap.health') && doze.has('com.google.android.gms'), detail:`HeyTapHealthCN=${isOff('com.heytap.health')?'выкл':'вкл'}, wearcheck=${kv.P_WEAR||'?'}, cn_feat=${kv.FEAT_CN||'нет'}`},
+    };
+    STATE.rootLive = {
+      module_installed: modPatch,
+      overlay_installed: modOverlay,
+      gms: kv.P_GMS==='0' || mountsTxt.includes('oplus_google_cn_gms_features.xml'),
+      wearos: !(kv.FEAT_CN||'').trim() && (kv.P_WEAR==='false' || mountsTxt.includes('oplus_google_cn_gms_features.xml')),
+      discover: discOk,
+      global_doze: mountsTxt.includes('sys_deviceidle_whitelist.xml'),
+      global_features: regXml.includes('enable_non_primary_sa_switch'),
+      desktop: kv.P_DESK==='true',
+      carrier: kv.P_VOLTE==='1',
+    };
+    STATE.userApps = Array.from(user3).map(pkg => ({pkg, important:IMPORTANT_APPS.has(pkg), doze_whitelisted:doze.has(pkg)}))
+      .sort((a,b) => (b.important - a.important) || a.pkg.localeCompare(b.pkg));
+    STATE.unlockStatus = Object.fromEntries(UNLOCK_SERVICES.map(([p]) => [p, pkgSt(p)]));
+
+    // Load snapshots from phone storage
+    await loadPhoneSnapshotsWebUsb();
+    updateHeaderAndUI();
+    log(`Готово: ${STATE.deviceInfo.model} (Android ${STATE.deviceInfo.android}, Root: ${STATE.hasRoot?'OK':'нет'}).`);
+  } catch (e) {
+    log('Ошибка обновления статуса: ' + (e?.message || e));
+  }
+}
+window.refreshAll = refreshAll;
+
+async function loadPhoneSnapshotsWebUsb() {
+  try {
+    const ls = await adbShell('ls -1t /sdcard/ColorOS-Globalizer/snapshots/snap_*.json 2>/dev/null | head -n 20');
+    const files = ls.split('\n').map(s => s.trim()).filter(s => s.endsWith('.json'));
+    const snaps = [];
+    const latestMap = new Map();
+    for (const f of files) {
+      const txt = await adbShell(`cat '${f}' 2>/dev/null`);
+      try {
+        const j = JSON.parse(txt);
+        snaps.push({id:j.id, created_at:j.created_at, source:j.source||'android', actions_count:(j.actions||[]).length, path:f});
+        for (const a of (j.actions||[])) {
+          const key = a.kind + '|' + a.target;
+          if (!latestMap.has(key)) latestMap.set(key, {...a, created_at:j.created_at, source:j.source||'android'});
+        }
+      } catch {}
+    }
+    STATE.snapshots = snaps;
+    STATE.changedParams = Array.from(latestMap.values());
+  } catch {}
+}
+
+async function savePhoneSnapshot(actions) {
+  if (!actions.length || STATE.mode !== 'webusb') return;
+  const now = new Date();
+  const pad = n => String(n).padStart(2,'0');
+  const id = `snap_${now.getFullYear()}${pad(now.getMonth()+1)}${pad(now.getDate())}_${pad(now.getHours())}${pad(now.getMinutes())}${pad(now.getSeconds())}`;
+  const obj = {
+    id,
+    created_at: `${now.getFullYear()}-${pad(now.getMonth()+1)}-${pad(now.getDate())} ${pad(now.getHours())}:${pad(now.getMinutes())}:${pad(now.getSeconds())}`,
+    source: 'webusb',
+    device: STATE.deviceInfo?.model || 'ColorOS',
+    actions,
+  };
+  const b64 = btoa(unescape(encodeURIComponent(JSON.stringify(obj, null, 2))));
+  await adbShell(`mkdir -p /sdcard/ColorOS-Globalizer/snapshots && echo '${b64}' | base64 -d > /sdcard/ColorOS-Globalizer/snapshots/${id}.json`);
+  log(`Сохранён снимок на телефоне: ${id} (${actions.length} действий)`);
+}
+
+function updateHeaderAndUI() {
+  const chip = document.getElementById('devChip');
+  if (STATE.deviceInfo) {
+    chip.className = 'chip ok';
+    chip.textContent = `${STATE.deviceInfo.model || 'ColorOS'} · ${STATE.mode === 'webusb' ? 'WebUSB' : 'Local'} · ${STATE.hasRoot ? 'Root OK' : 'ADB'}`;
+  }
+  const cnActive = STATE.debloat.filter(x => x.status === 'enabled').length;
+  const twActive = TWEAKS.filter(t => STATE.tweaksLive[t.id]?.applied).length;
+  document.getElementById('stCn').textContent = STATE.debloat.length ? `${cnActive} / ${STATE.debloat.length}` : '—';
+  document.getElementById('stTweaks').textContent = `${twActive} / ${TWEAKS.length}`;
+  document.getElementById('stUser').textContent = STATE.userApps.length || '—';
+  document.getElementById('stSnaps').textContent = STATE.snapshots.length;
+  renderDebloat();
+  renderTweaks();
+  renderGlobalPack();
+  renderRootLive();
+  renderNotify();
+  renderSnapshots();
+  renderUnlock();
+}
+
+// --- RENDERERS ---
+function renderDebloat() {
+  const q = (document.getElementById('debloatSearch')?.value || '').trim().toLowerCase();
+  const f = document.getElementById('debloatFilter')?.value || 'all';
+  const items = STATE.debloat.filter(x => (f==='all'||x.kind===f) && (!q || x.pkg.toLowerCase().includes(q) || x.title.toLowerCase().includes(q)));
+  const el = document.getElementById('debloatList');
+  if (!items.length) { el.innerHTML = '<div class="muted">Подключите устройство для сканирования CN-пакетов.</div>'; return; }
+  el.innerHTML = items.map(it => `
+    <label class="row" style="cursor:pointer">
+      <div class="row-left">
+        <input type="checkbox" ${STATE.selDebloat.has(it.pkg)?'checked':''} onchange="this.checked?STATE.selDebloat.add('${it.pkg}'):STATE.selDebloat.delete('${it.pkg}')">
+        <div>
+          <div class="row-title">${it.title} <span class="muted" style="font-weight:400">(${it.pkg})</span></div>
+          <div class="row-sub">${it.desc}</div>
+        </div>
+      </div>
+      <div class="row-meta">
+        ${it.rec?'<span class="badge imp">Реком.</span>':''}
+        <span class="badge ${it.status==='enabled'?'off':'ok'}">${it.status==='enabled'?'Включён':(it.status==='disabled'?'Отключён':'Удалён')}</span>
+      </div>
+    </label>`).join('');
+}
+window.renderDebloat = renderDebloat;
+window.selectRecDebloat = () => { STATE.selDebloat.clear(); STATE.debloat.forEach(x => { if (x.rec && x.status==='enabled') STATE.selDebloat.add(x.pkg); }); renderDebloat(); };
+
+function renderTweaks() {
+  const cnt = TWEAKS.filter(t => STATE.tweaksLive[t.id]?.applied).length;
+  document.getElementById('tweaksCnt').textContent = `Применено: ${cnt} / ${TWEAKS.length}`;
+  document.getElementById('tweaksList').innerHTML = TWEAKS.map(t => {
+    const st = STATE.tweaksLive[t.id];
+    const ok = !!st?.applied;
+    return `
+      <div class="row">
+        <label class="row-left" style="cursor:pointer">
+          <input type="checkbox" ${STATE.selTweaks.has(t.id)?'checked':''} onchange="this.checked?STATE.selTweaks.add('${t.id}'):STATE.selTweaks.delete('${t.id}')">
+          <div>
+            <div class="row-title">${t.title}</div>
+            <div class="row-sub">${t.desc}${st?.detail?`<br>Статус: ${st.detail}`:''}</div>
+          </div>
+        </label>
+        <div class="row-meta">
+          <span class="badge ${ok?'ok':''}">${ok?'Применён':'Не применён'}</span>
+          <span class="badge">${t.cat}</span>
+          <button class="btn sm" onclick="applyTweaks(['${t.id}'])">${ok?'Повторить':'Применить'}</button>
+        </div>
+      </div>`;
+  }).join('');
+}
+window.renderTweaks = renderTweaks;
+window.selectRecTweaks = () => { STATE.selTweaks.clear(); TWEAKS.forEach(t => { if (t.rec && !STATE.tweaksLive[t.id]?.applied) STATE.selTweaks.add(t.id); }); renderTweaks(); };
+
+function renderGlobalPack() {
+  const q = (document.getElementById('gpSearch')?.value || '').trim().toLowerCase();
+  const cat = document.getElementById('gpCat')?.value || 'all';
+  const items = STATE.globalPack.filter(it => (cat==='all'||it.category===cat) && (!q || it.file.toLowerCase().includes(q) || it.package.toLowerCase().includes(q) || (it.title||'').toLowerCase().includes(q)));
+  document.getElementById('gpSub').textContent = `Доступно ${STATE.globalPack.length} Global ColorOS 17 APK · подгрузка напрямую с GitHub Releases v17.0.1.203`;
+  document.getElementById('gpList').innerHTML = items.map(it => {
+    const isOv = STATE.mountedTxt.includes(it.file);
+    const isIn = STATE.installedSet.has(it.package);
+    return `
+      <label class="row" style="cursor:pointer">
+        <div class="row-left">
+          <input type="checkbox" ${STATE.selGp.has(it.file)?'checked':''} onchange="this.checked?STATE.selGp.add('${it.file}'):STATE.selGp.delete('${it.file}')">
+          <div>
+            <div class="row-title">${it.title||it.file} <span class="muted" style="font-weight:400">(${it.package})</span></div>
+            <div class="row-sub">${it.file} · ${it.size_mb} MB</div>
+          </div>
+        </div>
+        <div class="row-meta">
+          <span class="badge ${(isOv||isIn)?'ok':''}">${isOv?'Overlay':(isIn?'Установлен':'Нет')}</span>
+          <span class="badge ${it.category==='google'?'imp':''}">${it.category==='google'?'Google':(it.category==='coloros'?'ColorOS':'Прочее')}</span>
+          <a class="btn sm" href="${GH_GLOBAL}/${encodeURIComponent(it.file)}" target="_blank" rel="noopener">↓</a>
+        </div>
+      </label>`;
+  }).join('');
+}
+window.renderGlobalPack = renderGlobalPack;
+window.selectRecGlobalPack = () => { STATE.selGp.clear(); STATE.globalPack.forEach(it => { if (REC_GLOBAL_PKGS.has(it.package)) STATE.selGp.add(it.file); }); renderGlobalPack(); };
+
+function renderRootLive() {
+  const rp = STATE.rootLive || {};
+  const pill = (ok, lbl) => `<span class="badge ${ok?'ok':''}">${lbl}: ${ok?'Активен':'Нет'}</span>`;
+  document.getElementById('rootLivePills').innerHTML =
+    pill(rp.module_installed,'Модуль RootPatch') +
+    pill(rp.overlay_installed,'GlobalApps Overlay') +
+    pill(rp.gms,'Global GMS') +
+    pill(rp.wearos,'Global-часы (Wear OS)') +
+    pill(rp.discover,'Discover') +
+    pill(rp.global_doze,'Doze XML') +
+    pill(rp.global_features,'5G SA') +
+    pill(rp.desktop,'Desktop') +
+    pill(rp.carrier,'VoLTE');
+}
+
+function renderTools() {
+  document.getElementById('toolsList').innerHTML = BUNDLED_TOOLS.map(t => `
+    <div class="row">
+      <div class="row-left">
+        <div>
+          <div class="row-title">${t.name}</div>
+          <div class="row-sub">${t.desc}</div>
+        </div>
+      </div>
+      <div class="row-meta">
+        <a class="btn sm" href="${GH_V1}/${encodeURIComponent(t.name)}" target="_blank" rel="noopener">Скачать</a>
+        <button class="btn sm primary" onclick="installGitHubReleaseAsset('${t.name}', ${t.isZip})">На телефон</button>
+      </div>
+    </div>`).join('');
+}
+
+function renderNotify() {
+  const q = (document.getElementById('notifySearch')?.value || '').trim().toLowerCase();
+  const apps = STATE.userApps.filter(a => !q || a.pkg.toLowerCase().includes(q));
+  const el = document.getElementById('notifyList');
+  if (!apps.length) { el.innerHTML = '<div class="muted">Подключите устройство для загрузки списка приложений.</div>'; return; }
+  el.innerHTML = apps.map(a => `
+    <label class="row" style="cursor:pointer">
+      <div class="row-left">
+        <input type="checkbox" ${STATE.selNotify.has(a.pkg)?'checked':''} onchange="this.checked?STATE.selNotify.add('${a.pkg}'):STATE.selNotify.delete('${a.pkg}')">
+        <div class="row-title">${a.pkg}</div>
+      </div>
+      <div class="row-meta">
+        ${a.important?'<span class="badge imp">Важное</span>':''}
+        <span class="badge ${a.doze_whitelisted?'ok':''}">${a.doze_whitelisted?'Doze OK':'Стандарт'}</span>
+      </div>
+    </label>`).join('');
+}
+window.renderNotify = renderNotify;
+window.selectNotify = (m) => {
+  STATE.selNotify.clear();
+  STATE.userApps.forEach(a => {
+    if (m==='all' || (m==='important' && a.important) || (m==='nodoze' && !a.doze_whitelisted)) STATE.selNotify.add(a.pkg);
+  });
+  renderNotify();
+};
+
+function renderSnapshots() {
+  const sl = document.getElementById('snapList');
+  sl.innerHTML = STATE.snapshots.length ? STATE.snapshots.map(s => `
+    <div class="row">
+      <div class="row-left"><div>
+        <div class="row-title">${s.id} <span class="badge">${s.source||'pc'}</span></div>
+        <div class="row-sub">${s.created_at||''} · действий: ${s.actions_count||0}</div>
+      </div></div>
+      <div class="row-meta"><button class="btn sm amber" onclick="rollbackSnap('${s.id}','${s.path||''}')">Откатить</button></div>
+    </div>`).join('') : '<div class="muted">Снимков пока нет.</div>';
+
+  const cl = document.getElementById('changedList');
+  cl.innerHTML = STATE.changedParams.length ? STATE.changedParams.slice(0,80).map(c => `
+    <div class="row">
+      <div class="row-left"><div>
+        <div class="row-title">${c.target} <span class="muted" style="font-weight:400">— ${c.note||''}</span></div>
+        <div class="row-sub">Было: ${JSON.stringify(c.before||{})} → Стало: ${JSON.stringify(c.after||{})} · ${c.source||''}</div>
+      </div></div>
+      <div class="row-meta"><span class="badge ok">${c.kind}</span></div>
+    </div>`).join('') : '<div class="muted">Изменённых параметров пока нет.</div>';
+}
+
+function renderUnlock() {
+  document.getElementById('unlockList').innerHTML = UNLOCK_SERVICES.map(([pkg, title]) => {
+    const st = STATE.unlockStatus[pkg] || 'unknown';
+    return `
+      <div class="row">
+        <div class="row-left"><div>
+          <div class="row-title">${title}</div>
+          <div class="row-sub">${pkg}</div>
+        </div></div>
+        <div class="row-meta"><span class="badge ${st==='enabled'?'ok':''}">${st==='enabled'?'Активен':(st==='disabled'?'Отключён':(st==='removed'?'Удалён':'—'))}</span></div>
+      </div>`;
+  }).join('');
+}
+
+// --- ACTIONS ---
+function ensureConn() {
+  if (!STATE.mode) { log('Сначала подключите смартфон (WebUSB или Local 8767).'); return false; }
+  return true;
+}
+
+window.applyDebloat = async (mode) => {
+  if (!ensureConn()) return;
+  const pkgs = Array.from(STATE.selDebloat);
+  if (!pkgs.length) return log('Выберите хотя бы один CN-пакет.');
+  if (STATE.mode === 'local') {
+    const r = await fetch(`${LOCAL_BASE}/api/debloat`, {method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({packages:pkgs,mode})}).then(x=>x.json());
+    (r.logs||[]).forEach(log);
+    STATE.selDebloat.clear(); return refreshAll();
+  }
+  const acts = [];
+  for (const p of pkgs) {
+    if (mode === 'disable') {
+      await adbShell(`pm disable-user --user 0 '${p}'`);
+      acts.push({kind:'pkg_disable',target:p,before:{enabled:true},after:{enabled:false},note:`Отключён ${p}`});
+    } else if (mode === 'remove') {
+      await adbShell(`pm uninstall -k --user 0 '${p}'`);
+      acts.push({kind:'pkg_remove',target:p,before:{installed:true},after:{installed:false},note:`Удалён ${p}`});
+    } else {
+      await adbShell(`pm install-existing --user 0 '${p}'; pm enable '${p}'`);
+    }
+    log(`[${mode}] ${p}: OK`);
+  }
+  await savePhoneSnapshot(acts);
+  STATE.selDebloat.clear();
+  await refreshAll();
+};
+
+window.applySelectedTweaks = () => {
+  const ids = Array.from(STATE.selTweaks);
+  if (!ids.length) return log('Выберите хотя бы один твик.');
+  applyTweaks(ids);
+};
+
+async function applyTweaks(ids) {
+  if (!ensureConn()) return;
+  if (STATE.mode === 'local') {
+    const r = await fetch(`${LOCAL_BASE}/api/tweaks`, {method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({tweak_ids:ids})}).then(x=>x.json());
+    (r.logs||[]).forEach(log); return refreshAll();
+  }
+  const acts = [];
+  const setS = async (ns, k, v, note) => {
+    const prev = (await adbShell(`settings get ${ns} ${k}`)).trim();
+    await adbShell(`settings put ${ns} ${k} '${v}'`);
+    acts.push({kind:'setting',target:`${ns}:${k}`,before:{value:prev},after:{value:v},note});
+    log(`${note} (${ns}/${k} = ${v})`);
+  };
+  for (const id of ids) {
+    if (id === 'disable_apk_verifier') {
+      await setS('global','package_verifier_enable','0','Отключение проверки APK');
+      await setS('global','verifier_verify_adb_installs','0','Отключение проверки ADB APK');
+      await setS('secure','oplus_app_install_check','0','Отключение проверки ColorOS');
+      await adbShell('pm disable-user --user 0 com.oplus.appdetail');
+      acts.push({kind:'pkg_disable',target:'com.oplus.appdetail',before:{enabled:true},after:{enabled:false},note:'Отключён AppDetail'});
+    } else if (id === 'global_search_dots') {
+      await setS('global','supportIndicatorEntryMenu','1','Поиск по точкам');
+      await adbShell('am force-stop com.android.launcher');
+    } else if (id === 'disable_power_breeno') {
+      await setS('secure','speech_assist_power_wakeup','0','Отключение Breeno на кнопке питания');
+      await setS('global','power_button_long_press','1','Меню выключения на кнопке питания');
+    } else if (id === 'side_swipe_disable_cn_feed') {
+      await adbShell('pm disable-user --user 0 com.coloros.assistantscreen; am force-stop com.android.launcher');
+      acts.push({kind:'pkg_disable',target:'com.coloros.assistantscreen',before:{enabled:true},after:{enabled:false},note:'Отключён Breeno Feed'});
+      log('Breeno Feed отключён.');
+    } else if (id === 'side_swipe_google_discover_root') {
+      if (!STATE.hasRoot) { log('Для Google Discover нужен Root.'); continue; }
+      await adbSu('REG=/my_region/etc/extension/com.oplus.app-features.xml; TMP=/data/local/tmp/cg_disc.xml; [ -f "$REG" ] && (grep -q REGION_NAME "$REG" && sed -E "s/(com\\.android\\.launcher\\.REGION_NAME[^>]*args=\\"String:)[^\\"]*(\\")/\\1IN\\2/g" "$REG" > "$TMP" || sed "s|</extend_features>|\\t<app_feature name=\\"com.android.launcher.REGION_NAME\\" args=\\"String:IN\\"/>\\n</extend_features>|" "$REG" > "$TMP") && chmod 644 "$TMP" && mount --bind "$TMP" "$REG" && am force-stop com.android.launcher');
+      log('Google Discover (REGION_NAME=IN) применён.');
+    } else if (id === 'fix_gms_and_aa') {
+      await setS('secure','oplus_gms_enable','1','Включение GMS');
+      await adbShell('for p in com.google.android.gms com.google.android.gsf com.android.vending com.google.android.projection.gearhead; do dumpsys deviceidle whitelist +$p 2>/dev/null; appops set $p RUN_IN_BACKGROUND allow 2>/dev/null; done');
+      log('GMS и Android Auto добавлены в Doze whitelist.');
+    } else if (id === 'fix_link_to_windows') {
+      await adbShell('pm disable-user --user 0 com.oplus.heysynergy; dumpsys deviceidle whitelist +com.microsoft.appmanager 2>/dev/null');
+      acts.push({kind:'pkg_disable',target:'com.oplus.heysynergy',before:{enabled:true},after:{enabled:false},note:'Отключён HeySynergy'});
+      log('HeySynergy отключён.');
+    } else if (id === 'fix_nfc_mirpay') {
+      await setS('secure','nfc_payment_foreground','1','Приоритет активного NFC-кошелька');
+      await adbShell('pm disable-user --user 0 com.finshell.wallet; pm disable-user --user 0 com.unionpay.tsmservice');
+      acts.push({kind:'pkg_disable',target:'com.finshell.wallet',before:{enabled:true},after:{enabled:false},note:'Отключён FinShell'});
+    } else if (id === 'disable_cn_telemetry_ads') {
+      await setS('system','oplus_customize_ad_switch','0','Отключение рекламы ColorOS');
+      await setS('secure','ad_switch','0','Отключение рекомендаций');
+      await adbShell('for p in com.oplus.statistics.rom com.oplus.logkit com.oplus.crashbox com.oplus.commercial; do pm disable-user --user 0 $p 2>/dev/null; done');
+      log('Реклама и телеметрия отключены.');
+    } else if (id === 'fix_contacts_google_role') {
+      await adbShell('cmd role add-role-holder android.app.role.DIALER com.google.android.dialer 2>/dev/null; cmd role add-role-holder android.app.role.SMS com.google.android.apps.messaging 2>/dev/null');
+      log('Роли DIALER / SMS обновлены.');
+    } else if (id === 'fix_global_wearos_watch') {
+      await adbShell('pm disable-user --user 0 com.heytap.health 2>/dev/null; for p in com.google.android.gms com.google.android.wearable.app com.google.android.apps.wear.companion com.samsung.android.app.watchmanager com.samsung.android.geargplugin com.samsung.android.waterplugin com.heytap.health.international; do dumpsys deviceidle whitelist +$p 2>/dev/null; appops set $p RUN_IN_BACKGROUND allow 2>/dev/null; done; pm enable com.google.android.gms/com.google.android.gms.wearable.service.WearableService 2>/dev/null; pm enable com.google.android.gms/com.google.android.gms.wearable.service.WearableControlService 2>/dev/null');
+      if (STATE.hasRoot) await adbSu('setprop persist.sys.bluetooth.wearcheck_support false 2>/dev/null || true');
+      acts.push({kind:'pkg_disable',target:'com.heytap.health',before:{enabled:true},after:{enabled:false},note:'Фикс Global-часов (отключён HeyTap Health CN)'});
+      log('Фикс Global-часов применён! Для полного снятия CN-флагов установите RootPatch.zip во вкладке Root-патчи.');
+    }
+  }
+  await savePhoneSnapshot(acts);
+  await refreshAll();
+}
+window.applyTweaks = applyTweaks;
+
+async function installApkOnPhoneWebUsb(fname, url, pkg, cnPkg, disableCn, acts) {
+  const devPath = `/sdcard/ColorOS-Globalizer/global_apks/${fname}`;
+  const tmp = '/data/local/tmp/cg_web_inst.apk';
+  log(`Устанавливаю ${fname}...`);
+  const exists = (await adbShell(`[ -f '${devPath}' ] && echo YES || echo NO`)).trim();
+  if (exists === 'YES') {
+    await adbShell(`cp -f '${devPath}' '${tmp}'`);
+  } else {
+    log(`Файла нет на телефоне — скачиваю с GitHub Releases прямо на смартфон...`);
+    const dlOut = await adbShell(`mkdir -p /sdcard/ColorOS-Globalizer/global_apks && curl -fSL --connect-timeout 20 '${url}' -o '${devPath}' && cp -f '${devPath}' '${tmp}' && echo DL_OK`);
+    if (!dlOut.includes('DL_OK')) {
+      log(`Не удалось скачать ${fname} на телефон (${dlOut.slice(-120)}). Можно скачать кнопкой ↓ вручную.`);
+      return false;
+    }
+  }
+  let res = await adbShell(`pm install -r -g -d '${tmp}'`);
+  if (!res.toLowerCase().includes('success') && res.includes('INSTALL_FAILED_CONFLICTING_PROVIDER') && cnPkg && disableCn) {
+    log(`Конфликт провайдера с ${cnPkg} — удаляю CN-версию для user 0 и повторяю...`);
+    await adbShell(`pm uninstall -k --user 0 '${cnPkg}'`);
+    acts.push({kind:'pkg_remove',target:cnPkg,before:{installed:true},after:{installed:false},note:`Удаление CN ${cnPkg}`});
+    res = await adbShell(`pm install -r -g -d '${tmp}'`);
+  }
+  await adbShell(`rm -f '${tmp}'`);
+  if (res.toLowerCase().includes('success')) {
+    log(`✓ Установлен ${fname} (${pkg})`);
+    if (pkg) acts.push({kind:'pkg_install',target:pkg,before:{installed:false},after:{installed:true,apk:fname},note:`Установлен ${fname}`});
+    if (disableCn && cnPkg && cnPkg !== pkg) {
+      await adbShell(`pm disable-user --user 0 '${cnPkg}' 2>/dev/null`);
+    }
+    return true;
+  }
+  log(`Ошибка установки ${fname}: ${res.trim()}`);
+  return false;
+}
+
+window.installSelectedGlobalPack = async () => {
+  if (!ensureConn()) return;
+  const files = Array.from(STATE.selGp);
+  if (!files.length) return log('Выберите хотя бы один Global APK.');
+  const disableCn = document.getElementById('gpDisableCn').checked;
+  if (STATE.mode === 'local') {
+    const r = await fetch(`${LOCAL_BASE}/api/install_global_pack`, {method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({files,mode:'adb',disable_cn:disableCn})}).then(x=>x.json());
+    (r.logs||[]).forEach(log); return refreshAll();
+  }
+  const map = Object.fromEntries(STATE.globalPack.map(x => [x.file, x]));
+  const acts = [];
+  for (const f of files) {
+    const it = map[f] || {file:f, package:'', cn_pkg:''};
+    await installApkOnPhoneWebUsb(f, `${GH_GLOBAL}/${encodeURIComponent(f)}`, it.package, it.cn_pkg, disableCn, acts);
+  }
+  await savePhoneSnapshot(acts);
+  await refreshAll();
+};
+
+window.installGitHubReleaseAsset = async (name, isZip) => {
+  if (!ensureConn()) return;
+  if (STATE.mode === 'local') {
+    const r = await fetch(`${LOCAL_BASE}/api/install_bundled`, {method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({filename:name})}).then(x=>x.json());
+    (r.logs||[]).forEach(log); return refreshAll();
+  }
+  const url = `${GH_V1}/${encodeURIComponent(name)}`;
+  if (isZip) {
+    const dst = `/sdcard/Download/${name}`;
+    log(`Скачиваю модуль ${name} в ${dst}...`);
+    const dl = await adbShell(`curl -fSL '${url}' -o '${dst}' && echo OK`);
+    if (!dl.includes('OK')) return log('Ошибка скачивания модуля: ' + dl.slice(-150));
+    if (!STATE.hasRoot) return log(`Модуль сохранён в ${dst} — прошейте его в KernelSU-Next / Magisk.`);
+    const out = await adbSu(`([ -x /data/adb/ksud ] && /data/adb/ksud module install '${dst}') || ([ -x /data/adb/ksu/bin/ksud ] && /data/adb/ksu/bin/ksud module install '${dst}') || (command -v magisk >/dev/null && magisk --install-module '${dst}')`);
+    log(out || 'Модуль установлен! Перезагрузите смартфон.');
+    await refreshAll();
+  } else {
+    const acts = [];
+    await installApkOnPhoneWebUsb(name, url, '', '', false, acts);
+    await savePhoneSnapshot(acts);
+    await refreshAll();
+  }
+};
+
+window.applyNotify = async (action) => {
+  if (!ensureConn()) return;
+  const pkgs = Array.from(STATE.selNotify);
+  if (!pkgs.length) return log('Выберите приложения.');
+  if (STATE.mode === 'local') {
+    const r = await fetch(`${LOCAL_BASE}/api/notify_battery`, {method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({packages:pkgs,action})}).then(x=>x.json());
+    (r.logs||[]).forEach(log); return refreshAll();
+  }
+  log(`Применяю ${action} к ${pkgs.length} приложениям...`);
+  const chunk = pkgs.map(p => `'${p}'`).join(' ');
+  if (action === 'notify_on' || action === 'both') await adbShell(`for p in ${chunk}; do pm grant "$p" android.permission.POST_NOTIFICATIONS 2>/dev/null; appops set "$p" POST_NOTIFICATION allow 2>/dev/null; done`);
+  if (action === 'notify_off') await adbShell(`for p in ${chunk}; do appops set "$p" POST_NOTIFICATION ignore 2>/dev/null; pm revoke "$p" android.permission.POST_NOTIFICATIONS 2>/dev/null; done`);
+  if (action === 'battery_unrestrict' || action === 'both') await adbShell(`for p in ${chunk}; do dumpsys deviceidle whitelist +"$p" 2>/dev/null; appops set "$p" RUN_IN_BACKGROUND allow 2>/dev/null; appops set "$p" RUN_ANY_IN_BACKGROUND allow 2>/dev/null; am set-standby-bucket "$p" active 2>/dev/null; done`);
+  log('Готово!');
+  await refreshAll();
+};
+
+window.runPreset = async (preset) => {
+  if (!ensureConn()) return;
+  if (STATE.mode === 'local') {
+    const r = await fetch(`${LOCAL_BASE}/api/preset`, {method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({preset})}).then(x=>x.json());
+    (r.logs||[]).forEach(log); return refreshAll();
+  }
+  log(`Запускаю профиль ${preset}...`);
+  if (preset === 'balanced') {
+    const rec = STATE.debloat.filter(x => x.rec && x.status==='enabled').map(x => x.pkg);
+    if (rec.length) { STATE.selDebloat = new Set(rec); await window.applyDebloat('disable'); }
+    await applyTweaks(['disable_apk_verifier','global_search_dots','disable_power_breeno','side_swipe_disable_cn_feed','fix_gms_and_aa','disable_cn_telemetry_ads','fix_global_wearos_watch']);
+    const imp = STATE.userApps.filter(a => a.important).map(a => a.pkg);
+    if (imp.length) { STATE.selNotify = new Set(imp); await window.applyNotify('both'); }
+  } else if (preset === 'max_noroot') {
+    const pre = STATE.debloat.filter(x => x.kind==='preload' && x.status==='enabled').map(x => x.pkg);
+    const sys = STATE.debloat.filter(x => x.kind==='system' && x.status==='enabled').map(x => x.pkg);
+    if (pre.length) { STATE.selDebloat = new Set(pre); await window.applyDebloat('remove'); }
+    if (sys.length) { STATE.selDebloat = new Set(sys); await window.applyDebloat('disable'); }
+    await applyTweaks(['disable_apk_verifier','global_search_dots','disable_power_breeno','side_swipe_disable_cn_feed','fix_gms_and_aa','disable_cn_telemetry_ads','fix_link_to_windows','fix_nfc_mirpay','fix_contacts_google_role','fix_global_wearos_watch']);
+    STATE.selNotify = new Set(STATE.userApps.map(a => a.pkg));
+    await window.applyNotify('both');
+  } else if (preset === 'notify_all') {
+    STATE.selNotify = new Set(STATE.userApps.map(a => a.pkg));
+    await window.applyNotify('both');
+  } else if (preset === 'unlock_prep') {
+    for (const [pkg] of UNLOCK_SERVICES) {
+      if (pkg === 'com.coloros.deeptesting') continue;
+      await adbShell(`pm install-existing --user 0 '${pkg}' 2>/dev/null; pm enable '${pkg}' 2>/dev/null`);
+    }
+    log('Все сервисы аккаунта HeyTap/OPPO/OTA восстановлены.');
+    await window.installGitHubReleaseAsset('DeepTesting.apk', false);
+  } else if (preset === 'global_apps_full') {
+    await adbShell('pm uninstall com.xiaomi.calendar 2>/dev/null || true');
+    window.selectRecGlobalPack();
+    await window.installSelectedGlobalPack();
+  }
+  log(`Профиль ${preset} завершён.`);
+};
+
+window.rollbackSnap = async (id, path) => {
+  if (!ensureConn()) return;
+  if (STATE.mode === 'local') {
+    const r = await fetch(`${LOCAL_BASE}/api/rollback`, {method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({snapshot_id:id})}).then(x=>x.json());
+    (r.logs||[]).forEach(log); return refreshAll();
+  }
+  const txt = await adbShell(`cat '${path}' 2>/dev/null`);
+  const j = JSON.parse(txt);
+  for (const a of [...(j.actions||[])].reverse()) {
+    if (a.kind==='pkg_disable' || a.kind==='pkg_remove') await adbShell(`pm install-existing --user 0 '${a.target}' 2>/dev/null; pm enable '${a.target}' 2>/dev/null`);
+    else if (a.kind==='pkg_install') await adbShell(`pm uninstall --user 0 '${a.target}' 2>/dev/null`);
+    else if (a.kind==='setting') {
+      const [ns,k] = a.target.split(':');
+      const v = a.before?.value;
+      await adbShell(!v||v==='null' ? `settings delete ${ns} ${k}` : `settings put ${ns} ${k} '${v}'`);
+    }
+    log(`[Откат] ${a.kind} ${a.target}`);
+  }
+  log(`Откат снимка ${id} завершён.`);
+  await refreshAll();
+};
+</script>
+</body>
+</html>
