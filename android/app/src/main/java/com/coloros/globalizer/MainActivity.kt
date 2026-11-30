@@ -130,15 +130,16 @@ fun GlobalizerApp() {
                         Text(GlobalizerEngine.deviceLabel(), fontSize = 11.5.sp, color = Color(0xFF94A3B8))
                     }
                     Row(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalAlignment = Alignment.CenterVertically) {
-                        OutlinedButton(
+                        Button(
                             onClick = {
                                 runCatching {
                                     context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse("https://pay.cloudtips.ru/p/d783fec6")))
                                 }
                             },
-                            contentPadding = PaddingValues(horizontal = 8.dp, vertical = 2.dp),
+                            colors = ButtonDefaults.buttonColors(containerColor = Color(0xFFF59E0B), contentColor = Color(0xFF111827)),
+                            contentPadding = PaddingValues(horizontal = 10.dp, vertical = 2.dp),
                             modifier = Modifier.height(30.dp),
-                        ) { Text("☕", fontSize = 12.sp) }
+                        ) { Text("☕ Кофе", fontSize = 11.5.sp, fontWeight = FontWeight.Bold) }
                         OutlinedButton(
                             onClick = { reload(showLog = true) },
                             contentPadding = PaddingValues(horizontal = 10.dp, vertical = 2.dp),
@@ -222,6 +223,34 @@ fun GlobalizerApp() {
                                 btnColor = Color(0xFF0284C7),
                                 onClick = { runAsync("Массовые уведомления и Doze") { GlobalizerEngine.runPreset("notify_all", githubMirror, live, it) } }
                             )
+                        }
+                        item {
+                            Surface(
+                                color = Color(0xFF2B1F0B),
+                                shape = RoundedCornerShape(14.dp),
+                                border = androidx.compose.foundation.BorderStroke(1.dp, Color(0xFFF59E0B)),
+                                modifier = Modifier.fillMaxWidth()
+                            ) {
+                                Row(
+                                    modifier = Modifier.padding(14.dp),
+                                    verticalAlignment = Alignment.CenterVertically,
+                                    horizontalArrangement = Arrangement.SpaceBetween
+                                ) {
+                                    Column(modifier = Modifier.weight(1f).padding(end = 10.dp)) {
+                                        Text("☕ Поддержать проект", fontWeight = FontWeight.Bold, fontSize = 14.5.sp, color = Color(0xFFFCD34D))
+                                        Text("Если ColorOS Globalizer помог — угостите автора кофе", fontSize = 11.5.sp, color = Color(0xFFFDE68A))
+                                    }
+                                    Button(
+                                        onClick = {
+                                            runCatching {
+                                                context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse("https://pay.cloudtips.ru/p/d783fec6")))
+                                            }
+                                        },
+                                        colors = ButtonDefaults.buttonColors(containerColor = Color(0xFFF59E0B), contentColor = Color(0xFF111827)),
+                                        contentPadding = PaddingValues(horizontal = 12.dp, vertical = 6.dp),
+                                    ) { Text("На кофе", fontWeight = FontWeight.Bold, fontSize = 12.5.sp) }
+                                }
+                            }
                         }
                         item {
                             PresetCard(

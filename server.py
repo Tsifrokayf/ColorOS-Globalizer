@@ -321,6 +321,11 @@ class GlobalizerHandler(BaseHTTPRequestHandler):
                     for it in chosen:
                         fname = it["file"]
                         p = root_module.GLOBAL_APKS_DIR / Path(fname).name
+                        if not p.is_file() and not it.get("device_path"):
+                            logs.append(f"[GitHub] Скачиваю {fname} с GitHub Releases...")
+                            dl = root_module.ensure_global_apk(fname)
+                            if dl:
+                                p = dl
                         if p.is_file():
                             r = client.replace_china_apk(p, cn_pkg=it.get("cn_pkg", ""), disable_cn=True, snap=snap)
                         elif it.get("device_path"):
@@ -332,6 +337,7 @@ class GlobalizerHandler(BaseHTTPRequestHandler):
                                 snap=snap,
                             )
                         else:
+                            logs.append(f"[Пропуск] {fname} не найден локально и на GitHub Releases")
                             continue
                         logs.extend(r.get("logs", []))
                         if not r.get("ok"):
@@ -418,6 +424,11 @@ class GlobalizerHandler(BaseHTTPRequestHandler):
                 for fname in files:
                     meta = pack_map.get(fname, {})
                     p = root_module.GLOBAL_APKS_DIR / Path(fname).name
+                    if not p.is_file() and not meta.get("device_path"):
+                        logs.append(f"[GitHub] Скачиваю {fname} с GitHub Releases...")
+                        dl = root_module.ensure_global_apk(fname)
+                        if dl:
+                            p = dl
                     if p.is_file():
                         r = client.replace_china_apk(p, cn_pkg=meta.get("cn_pkg", ""), disable_cn=bool(body.get("disable_cn", False)), snap=snap)
                     elif meta.get("device_path"):
@@ -429,7 +440,7 @@ class GlobalizerHandler(BaseHTTPRequestHandler):
                             snap=snap,
                         )
                     else:
-                        logs.append(f"Не найден файл {fname}")
+                        logs.append(f"Не найден файл {fname} (ни локально, ни на GitHub Releases)")
                         continue
                     if r.get("ok"):
                         ok_cnt += 1

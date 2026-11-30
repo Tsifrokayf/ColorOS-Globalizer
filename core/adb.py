@@ -751,9 +751,10 @@ class AdbClient:
         return {"ok": True, "installed_directly": False, "logs": logs}
 
     def install_bundled_file(self, filename: str, snap: dict | None) -> dict[str, Any]:
-        path = BASE_DIR / "bundled_apks" / Path(filename).name
-        if not path.is_file():
-            return {"ok": False, "logs": [f"Файл {filename} не найден в bundled_apks/"]}
+        from . import root_module
+        path = root_module.ensure_bundled_file(filename)
+        if not path or not path.is_file():
+            return {"ok": False, "logs": [f"Файл {filename} не найден локально и не удалось скачать с GitHub Releases"]}
         if path.suffix.lower() == ".zip":
             return self.install_root_module(path)
         return self.replace_china_apk(path, cn_pkg="", disable_cn=False, snap=snap)

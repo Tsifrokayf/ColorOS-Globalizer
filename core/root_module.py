@@ -310,6 +310,55 @@ def scan_global_apk_folder(folder_path: str) -> list[dict[str, Any]]:
     return found
 
 
+GITHUB_GLOBAL_APKS_MIRROR = "https://github.com/Tsifrokayf/ColorOS-Globalizer/releases/download/v17.0.1.203"
+GITHUB_BUNDLED_MIRROR = "https://github.com/Tsifrokayf/ColorOS-Globalizer/releases/download/v1.0.0"
+
+
+def _download_from_github(url: str, dest: Path) -> Path | None:
+    import urllib.request
+    dest.parent.mkdir(parents=True, exist_ok=True)
+    tmp = dest.with_suffix(dest.suffix + ".part")
+    try:
+        req = urllib.request.Request(url, headers={"User-Agent": "ColorOS-Globalizer/1.0"})
+        with urllib.request.urlopen(req, timeout=90) as resp:
+            if resp.status != 200:
+                return None
+            with open(tmp, "wb") as fh:
+                while True:
+                    chunk = resp.read(65536)
+                    if not chunk:
+                        break
+                    fh.write(chunk)
+        if tmp.stat().st_size > 1024:
+            tmp.replace(dest)
+            return dest
+    except Exception:
+        pass
+    try:
+        tmp.unlink(missing_ok=True)
+    except Exception:
+        pass
+    return None
+
+
+def ensure_global_apk(filename: str) -> Path | None:
+    """Возвращает локальный Global APK или автоматически скачивает его с GitHub Releases."""
+    safe = Path(filename).name
+    local = GLOBAL_APKS_DIR / safe
+    if local.is_file() and local.stat().st_size > 1024:
+        return local
+    return _download_from_github(f"{GITHUB_GLOBAL_APKS_MIRROR}/{safe}", local)
+
+
+def ensure_bundled_file(filename: str) -> Path | None:
+    """Возвращает локальный файл из bundled_apks/ или скачивает его с GitHub Releases."""
+    safe = Path(filename).name
+    local = BUNDLED_DIR / safe
+    if local.is_file() and local.stat().st_size > 1024:
+        return local
+    return _download_from_github(f"{GITHUB_BUNDLED_MIRROR}/{safe}", local)
+
+
 def list_global_pack() -> list[dict[str, Any]]:
     """Возвращает каталог всех извлечённых Global ColorOS 17 APK из global_apks/index.json."""
     import json
