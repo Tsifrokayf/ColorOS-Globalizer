@@ -1,0 +1,8 @@
+[versions]
+kotlin = "2.4.10"
+
+[libraries]
+androidx-compose-bom = { module = "androidx.compose:compose-bom", version = "2026.08.00" }
+
+[plugins]
+kotlin-compose = { id = "org.jetbrains.kotlin.plugin.compose", version.ref = "kotlin" }

@@ -1,0 +1,12 @@
+__pycache__/
+*.pyc
+.DS_Store
+apk_cache/
+snapshots/
+generated_modules/
+global_apks/*.apk
+!global_apks/index.json
+android/.gradle/
+android/build/
+android/app/build/
+android/local.properties

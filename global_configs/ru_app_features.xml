@@ -1,0 +1,132 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<extend_features>
+	<app_feature name="com.oplus.tzupdate.timezone_url" args="String:https://weather-api-sg.allawnos.com"/>
+	<app_feature name="com.oplusos.deepthinker.apptype.host" args="String:classify-app-ru.allawnos.com"/>
+	<app_feature name="com.android.launcher.REGION_NAME" args="String:RU"/>
+	<app_feature name="com.oplus.eap.anr_crash.minilogfile.switch" args="boolean:false"/>
+	<app_feature name="com.oplus.eap.anr_crash.logfile.switch" args="boolean:false"/>
+	<app_feature name="com.oplus.eap.anr_crash.statistics.switch" args="boolean:true"/>
+	<app_feature name="com.oplus.cosa.server_url_spec" args="String:https://icosa-service-sg.allawnos.com"/>
+	<app_feature name="com.oplus.cosa.server_url_test_spec" args="String:https://icosa-service-sg.allawnos.com"/>
+	<app_feature name="com.oplus.wallpapers.online_wallpaper.host" args="String:https://module-dist-sg.allawnos.com"/>
+	<app_feature name="com.oplus.aod.support_app_host" args="String:https://aodscene-service-sg.allawnos.com"/>
+	<app_feature name="com.oplus.uxdesign.icons.host" args="String:https://gui-server-sg.allawnos.com"/>
+	<app_feature name="com.oplus.uxdesign.language.host" args="String:https://lang-server-sg.allawnos.com"/>
+	<app_feature name="com.oplus.uxdesign.uxcolor.host" args="String:https://globalcolor-service-sg.allawnos.com"/>
+	<app_feature name="com.oplus.dcs.eap.url" args="String:https://eap-log-sg.allawnos.com"/>
+	<app_feature name="com.oplus.dcs.storage.url" args="String:https://ostorage-ocloud-sg.allawnos.com"/>
+	<app_feature name="com.oplus.dcs.tech.url" args="String:https://obus-dctech-sg.heytapmobile.com"/>
+	<app_feature name="com.oplus.dcs.data.url" args="String:https://dc-dragate-sg.heytapmobile.com"/>
+	<app_feature name="com.oplus.ota.component_update_url" args="String:https://component-ota-sg.allawnos.com"/>
+	<app_feature name="com.oplus.ota.recruit_promote_url" args="String:https://ota-recruit-sg.allawnos.com"/>
+	<app_feature name="com.oplus.ota.new_appointment_url" args="String:https://ota-recruit-sg.allawnos.com/recruit/url"/>
+	<app_feature name="com.oplus.ota.contributors_url" args="String:https://icontributor-service-sg.allawnos.com/contributor/home"/>
+	<app_feature name="com.oplus.ota.pubkey_ver" args="String:1615895993238"/>
+	<app_feature name="com.oplus.ota.pubkey" args="String:MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEAkA980wxi+eTGcFDiw2I6RrUeO4jL/Aj3Yw4dNuW7tYt+O1sRTHgrzxPD9SrOqzz7G0KgoSfdFHe3JVLPN+U1waK+T0HfLusVJshDaMrMiQFDUiKajb+QKr+bXQhVofH74fjat+oRJ8vjXARSpFk4/41x5j1Bt/2bHoqtdGPcUizZ4whMwzap+hzVlZgs7BNfepo24PWPRujsN3uopl+8u4HFpQDlQl7GdqDYDj2zNOHdFQI2UpSf0aIeKCKOpSKF72KDEESpJVQsqO4nxMwEi2jMujQeCHyTCjBZ+W35RzwT9+0pyZv8FB3c7FYY9FdF/+lvfax5mvFEBd9jO+dpMQIDAQAB"/>
+	<app_feature name="com.android.incallui.support_hold_vilte_call"/>
+	<app_feature name="com.android.phone.mms_user_agent_new" args="String:%1$s_%2$s/1.0"/>
+	<app_feature name="com.oplus.camera.face_beauty_default_off"/>
+	<app_feature name="com.oplus.camera.sticker_base_url" args="String:https://sticker-apps-sg.heytapmobile.com"/>
+	<app_feature name="com.oplus.camera.soloop_route_url" args="String:https://videoeditor-sg.soloop.heytapmobile.com"/>
+	<app_feature name="com.android.settings.auth_base_url" args="String:https://spk-service-sg.allawnos.com/"/>
+	<app_feature name="com.oplus.calculator.rate_address" args="String:https://calculator-api-sg.allawnos.com/"/>
+	<app_feature name="com.oplus.wirelesssettings.vcomm_more" args="String:https://support.oppo.com/en/vcomm-help/"/>
+	<app_feature name="com.oplus.smartanalysis.rule_server_host" args="String:https://iwisdom-apps-sg.allawnos.com"/>
+	<app_feature name="com.oplus.weather.service.weather_host" args="String:https://weather-server-ru.allawnos.com"/>
+	<app_feature name="com.android.phone.exp_uaprofile_url" args="String:https://ua-prof-sg.allawnofs.com/resource/ua-PROF/"/>
+	<app_feature name="com.oplus.heysynergy.agreement_url_12.0" args="String:https://connect.oppo.com/en-GB/agreement"/>
+	<app_feature name="com.oplus.heysynergy.func_brief_url_12.0" args="String:connect.oppo.com"/>
+	<app_feature name="com.oplus.padconnect.QR_url" args="String:https://pc-assistant-sg.allawnofs.com/h5/index.html?param="/>
+	<app_feature name="com.oplus.romupdate.url" args="String:https://rus-service-sg.allawnos.com/post/"/>
+	<app_feature name="com.oplus.romupdate.pubkey" args="String:MIIBIDANBgkqhkiG9w0BAQEFAAOCAQ0AMIIBCAKCAQEAm76eLU1P0q8s/xB+OuEfxxfK4KxXWLI086U/8GG3TqAQJayMDs8AJmhhS6ZgMtUtzlSw/kQGPFjFT8EOnH3ffs6YjttdGzPqroQGIdCmWC6pfffyRf1sDT6DUPWDatyAFxc724R7KAmLne8cOUzrBBeJT20gjOW/AsHW4fNjHmv2L3Ta5tbSvyTwitVFmFguPrkC2asTmrA5fqDctSH97AFBHMM7kaAF9LiZQcHFnVAuWyfW28HOXcOVd3o4z3xkZ+orheHw0IEdQChV189dxpQeMDAlvVGBg/cWEmcE2qz2B7x95No2vGQ4EAnDyVZH/2ssot5Dd//fqk8BvowMKwIBAw=="/>
+	<app_feature name="com.oplus.romupdate.pubkey_ver" args="String:1608798752505"/>
+	<app_feature name="com.oplusos.sau.url" args="String:https://sau-server-sg.allawnos.com/post/"/>
+	<app_feature name="com.oplus.sau.pubkey" args="String:MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEAvK7Gwto8ZITjm1tEtlanG07Ire6UOBL4kgxjVU9vwnNDyGla5K1wP79bhJJHk0ADSpzSK6O0Cv/cAYlvd7oL4n/98M0O5AtpXOD/mOWTY++5FNNXtmzDMvzKVShLGKQ+IGS5b1pctqPyLamjPBN51s7mRbgUL5D0GPChTf2YMjht4D0suzCEQNLPAAGNmasndcj9dbE3CmvZXi/Nnhgt5SokNqUNTiPCNC7iGoiskShCbJSkfW5RuLSE/eAum3wQ+CjYSrvHd5sAHgDjsqs28Yi4E3QYj1RFjmOioq+5C+Itp8xkOiNA/fKa6+txQZn0RZq5ytSV+p15lHhnU0SSzQIDAQAB"/>
+	<app_feature name="com.oplus.sau.pubkey_ver" args="String:1621324219339"/>
+	<app_feature name="com.oplusos.sau.opex.url" args="String:https://opex-service-sg.allawnos.com/"/>
+	<app_feature name="com.oplusos.sau.opex.pubkey" args="String:MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEAmsGhAIeXjkAqPW08T18ynlLOBOfDEzNz4MEvDmecfmrGnlxGpucThpLPC+Zwr7H+ZjIPSBReN5a3g+urA8X9WXZTeb9nC5aAjd3jAV/2iWSaN9D4t20jMg58E01xgEQGPwEMnAkQ/2AR74GQocQVYcz4ouOVfNxeb266hGMKydwubxaV2JtnIzacvUCIpm6tdSqUktbqKlzHCVdPCkJYSfcgsmO6f5kgsLAnOJpTEvCkh8m8x7X113hhHdu4FamSAM7NrOQFtYsndhDu7ISD13TEZcKJokxjUWwNix02NrZhDVlspnTr6yQ0+lAyVtjoTXJlpVoUtcSYbEvNjxIj5QIDAQAB"/>
+	<app_feature name="com.oplusos.sau.opex.pubkey_ver" args="String:1631001988895"/>
+	<app_feature name="com.oplus.lockassistant.lockcard_server_url" args="String:https://ilockcardf.apps.coloros.com/post/"/>
+	<app_feature name="com.oplus.lockassistant.lockcard_server_url_realme" args="String:https://ilockcardf.realme.com/post/"/>
+	<app_feature name="com.oplus.lockassistant.lockcard_region" args="String:RU"/>
+	<app_feature name="com.oplus.childrenspace.check_app_base_url" args="String:https://minorspace-api-gl.allawnos.com/minor-space/v1/check-pkg"/>
+	<app_feature name="com.android.relax.region_url_dynamic" args="String:relax-service-sg.allawnos.com"/>
+	<app_feature name="com.oplus.smartsidebar.scene_rules_url" args="String:https://sidebar-apps-sg.allawnos.com"/>
+	<app_feature name="com.oplus.compass.altitude_address" args="String:https://weather-server-ru.allawnos.com"/>
+	<app_feature name="com.oplus.lockassistant.region_assistant_server_url" args="String:https://regionlock-dist-sg.allawnos.com/"/>
+	<app_feature name="com.oplus.camera.camera_log_unlock_login_url" args="String:https://login-decrypt-sg.allawnos.com/secrecy/login_authorization_oaep"/>
+	<app_feature name="com.oplus.camera.camera_log_unlock_login_url.public.key" args="String:MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEAsNYxEj4aGKpdp+Zy1MX4mGsR3hrpFScRjTKR5KyNrivHJJZyWPXgcbhIm3C/3bNqM1VF5T3fxyWo/aCRT/mFSB08YrMdS/bYab3Kio5ihmAeau8hc8zokSsPuFE81ZLVIvRzTe+qj6Qso+KvVDW/B5iBQx363MOnvZoEPjFU1JaVXOcx8usrGLs87cb6nbgTf0LFqxEv+NYC3IFZ+3xJ6zakZr1Q8pl53Z2RiJasJ0C8uRPSlWxEWQwLP13OdfbQ4/nrfI9v0nwjjVEajjSt7886Rvda9XjD1vmiFUXY/KVmRI87gp0/D6OJHsPXVY/7e/cn3C+Y2SEjBYLIsL6puwIDAQAB"/>
+	<app_feature name="com.oplus.battery.one_key_power_save" args="boolean:true"/>
+	<app_feature name="com.oplus.battery.disable_app_update_info" args="boolean:false"/>
+	<app_feature name="com.oplus.cosa.pdt_server_url" args="String:icosa-service-sg-01.allawnos.com"/>
+	<app_feature name="com.oplus.cosa.rm_server_url" args="String:icosa-service-sg-03.allawnos.com"/>
+	<app_feature name="com.oplus.cosa.lmt_server_url" args="String:icosa-service-sg-02.allawnos.com"/>
+	<app_feature name="com.oplus.deepthinker.domain_name_release" args="String:classify-app-ru.allawnos.com"/>
+	<app_feature name="com.oplusos.deepthinker.apptype.public_key" args="String:MFkwEwYHKoZIzj0CAQYIKoZIzj0DAQcDQgAEcDtMQ+LUlD9dH5xP5cJhXMCkmVWC9VqIysUz4Y3PPSEH+u7rvgxh/jBG7Qj2ralC7rj/7itmzP9qSG6nrZfqAg=="/>
+	<app_feature name="com.oplusos.deepthinker.apptype.cert_version" args="long:1766651423639"/>
+	<app_feature name="com.oplus.cota.cota_biz_name" args="String:cota-crypto-sg.allawnos.com"/>
+	<app_feature name="com.android.contacts.support_cnip_name"/>
+	<app_feature name="com.oplus.ai.support_smart_voice" args="boolean:true"/>
+	<app_feature name="com.oplus.ota.recruit_type_url" args="String:https://ota-recruit-f.coloros.com"/>
+	<app_feature name="com.oplus.aiunit.tools.transmit">
+		<StringList args="CHANNEL_CONFIG_TYPE_KEY:1"/>
+		<StringList args="STORAGE_CLOUD_VENDOR_TYPE:3"/>
+		<StringList args="KMS_PUBLIC_KEY:MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEAphqCk5ewL0dlT4Op2YHYQ12t1IN3fge5pMRDiJ9PhXpbgTmP1WwIv+JDq6GsfVokRfZhnmex6YtE4kSovpH0o0WOnUZaZWpNjkNES9a6liklFLwCEJkR/To+AwZNrCBemwJ+t1JN5HhrnFCoIIeu2jaIi9LhOhNC2AWgWBp75kCYSDSMbW8nBGz5YnsTMrXtLDGgCTnfWYT9LyK5mXQhtBcHaEu6ld//yiteCwuaHO6LOMF67iXJAgAerTh3sIS+UC53ePuCrxLfQR5DmubFlL48pbBW9KN0wxZ/8nxq8y4RIdz2PTGRPOLpm0lAaEvRbPCE/zfOcjxcxLMGXYBw5wIDAQAB"/>
+		<StringList args="END_POINT:https://s3-accelerate.ap-southeast-1.amazonaws.com"/>
+		<StringList args="REGION:ap-southeast-1"/>
+		<StringList args="ACCELERATE_MODE_ENABLE:true"/>
+	</app_feature>
+	<app_feature name="com.oplus.aimemory.odin_allawntech_url" args="String:https://personal-inference-sg.allawntech.com/"/>
+	<app_feature name="com.oplus.aimemory.export_bucket" args="String:ai-resource-sg-memory"/>
+	<app_feature name="com.oplus.aimemory.kms_key" args="String:08LmRd6Z91XMyHowP2wkB3hbumeyFvs1Fz9sLwh16W+HfE0LEiRXkknIhSvJ48TEk1kQsRELi7fdFbx+1oQelq3qJ7mwuy8QeTed1wq0MsCDdFfo5CdBcixSeJ0yJgKR5qb+AMmVpT2QwmRuUz/lJrKwkZv0mLn1AZ7x+JzkR77C0CUPzETgVnWD3MWbej+sfCKSpKhRSbzXU3uRAS4BY3NuiSJ2oL6uQs4E6B/2iQLi9hQq0zX/3K3Z8HmOfIEZqS1Ot0/GCn0uYDlQOM0SlRLQNkj3IMHMonp9tJOlmlu3UmaW7K+MQaqB5IZiqazWi5wajIIYGFgr4x3shVVCdVqm9zMGd1I6gRVQV4vjOcZGVSJoi6C2VQRg9m8eNq/Fxl75JL+JtSW0A4OW1qzVuDpLqrABlIsGmLnjS8j1WlhQKla9Bgz2WC/BmIGPNr6hsA2kjAHVXCJQxn07G8b9B5LJJjGXJm9ESKVEo3S304u3sMwTKwpgsJV2q6Re8a6qgZNOKSD34aKVBqMY0Co3mzoaA2kv1FEgUSV0o21diQbNrLnNOD2qi7dz1gJkJzUcPDcXoUXb13hRojo5EYENcqjGJrESijseC1uKUSo9SmoArKAce87rVLtclbBhEjrl+jc5MXZL9kmMt6ELHBJhXDDLw2QkaqT79QXcaod+5rVeAMLU4QEOu8TqQUH+iS0c+1NkC7XL0Vk4y03MuzMvIc7D5HfCxyqg2cNWMWYIgidD9xOUFDeoLH+u7GhjGLzGFkSegFWfAJoVQSrUpM/Z1QOftY0eAq/W9KD1MChjCBQOS3g2rILf4W7JAEKE8BTeFDcgmXBvLDPnurU4cHVjoKG8NT9xxkZG5C0PJzeQy4R1RJWJxc/2kcRrVV/OUi95QTgLB6Dx+UEqlgn2smTioX2plwTQgMptkpIZylXDobeoTHNNwBXG1BfHYTGgwyLZe26Ld4q4eMdohw+U8r+Bm2DMEnWAOjRYEsbQPHVG2wcuBnWfql+a545rGJ+nRLEYB7dMeLYpd3BW5LX0aoENVYX6Bj3GBYWz4h70xCPaOYg02oFSRxsRGgb9Fgcx2gX3KFkoQwKbgrd2dZTRuH9B97udo4AdtrR3c1KEumFnZpqcDFqwCc7Y1y8gKyZJmhq2NxtutpMkVpJMgq8zVAPQhCRSEnb38XRolRACyFNCUBeRvInB5yEdHIqXFI/DkXVQKHNKYsZYq19Lejkk/D+dUM1ThYulKgT1Uc4BJzzVfGYoU3e4QgUNeluSBESVqQ8fwkoeJgiU5BLPOSDmMFbCgn4GwiUfc7CiI6l5WmksohxskZhGF2VC7I2mZVhrSG3Nemu/xKKkZouXUgjsmnKS9sd2cqdwycgUmVVbg74ouT1weHGd7G4Sgaoz+382yoLe2DO4gcyJxC56xhKH4I9jQ2wrmw4PKSabmlOzqsLoGoBY54Ty66NOuUYc0Kf8JyfxFadfUcDhYwYYB07/0kGSu1lQMTFEYykR4EnKJqjmy10zaB6Zcj77+kwnqLxSA0Gw0Jr5uB/MiJpZY5lKBofGPIX7/DrlIx0WspSyJ0u+/Hl3zH44pkpJkxlwjIfsRvbEO0ovInuoHiQha4brEhensQ=="/>
+	<app_feature name="com.oplus.aiunit.plugin.cloud_entity_extraction_oversea">
+		<StringList args="HOST_NAME:https://personal-inference-sg.allawntech.com"/>
+		<StringList args="KMS_PUBLIC_KEY: Tz88iHXTVDSEKCpHTIub7SzYzYyLztglPPTaUX2rbwPtzAiOYK7eaMsFWX6CNYMamLASg1l8dzR9FkIo2MCpY48/ZMLRyGRLo3FDWAl4cIeomnzpN8E+OpItocvDfGBXirDCprVUcRpdtM1ywDhJ6bApBbnWbIcdiSfTq44kGwJcxsaNicS7YmyO+QsLyYxxqU3vMrBrZEmTeLb+agVcqiN7YiS202+zKa/BhMVrpzz84ItxlMZUNVKFWBJcarSt5SJT4p1PJByhyLYpPFRrVIAX+8Ip+3apaYZZeE6JSoukCiChC3dj+kQ6yqq0ZamdWQgseHjKsH5YCIM760DUGRELo6d8PJXg1nAVmQ0N86F4E2lqZ4e2tHAmdByHpEIYUL5kjE2V/I97h5E0RWuOc2c2W35Q55hn83SVZaTZ9J5YYylW1b5kTK832Kug0EudnHAd+EzkBXcKqXLn+isDF3AmBUFSuXf4Qn8grAIBCLyCoQCBG8Nv2mTg2nqkY7D9UAU+JZRsJghkbDmysIDzsWgN0B12yn1RF05cmml0Q2cWIHVxWbhkXJBlFyFu3JzFa3WGhYr/1w5d1n11IlnCwQglezW6+xaSfCV4igySuFIx+zxLxITA3H2ptlhKchb/GjziWC47ma+JCb/xdRwVeIBeeV5HiHEceXwUBBC8xrbW9UxU/GssMEguo3FLWoEqB1+5M5xfCyD15WqdaS7vlU/6pjUJgWv9sIkt9aXPcgQUYSOEUbn7oQlHWmX1NMyHFEEGBZELZqkqqrrLQ1N6x6H5W8IMViLSQnXUZliNmAEVdnQctGbK+6IlWYtHmGURUso3Fzqlspu1ScXahocUKjFfIEm6lrCnqBzQsL36MUx0hUUGp3Cs8ZKuNouc+JikurgCKTE3O60adLEdM4KokbQV5Bk/WpOU2xAb64Fhc8ex63VuooHISkQuUUFaXC3WUMBAJx6dF4lkmD9vy2ajRnfc9ZUj8UwtiZFOKkXXuWd/VIXQNY5Nl4X/vIGWykqMUoysWRgFvEORxqD0Mg0Q1sYM5hXZJxDRhXMThqkzR6RsAQXLdkMWpoCAQrjdQ4ffRMvDlm3rITM4cQFiUgss+LB2PAe5sSermsqrMQZTQq/aYinLuTlBmsNOobUOigQzYVoXmk1SQ5FyNop6NLMGhbh0xJ2NgcHz1wvY12CV1QrwV0NXagj715e8MV1qIgTJoZlgPBopgbq68HCjyAd0ewep0CqxWnAnmm0rsIdTk76XKqkLxngrs5Jw6nCz+zoMlc/3JRjAO7Lv67gg/GtguW0DhYgpNEluqBPvvANAMkgjAQvu12mld2OnYmUuEzGAsLCGM4wt9rBUJ0xhQVsYcqxhEwUUisWyNpnLNGMAMIrCUDsaE8PFqUTP9XADNhAokcokIAtyDD0Nwmv+4FLuMzDZbHPwK3951lo88GdeZHe/AqsGk5+FJSVQeV0XkbpQwLirlcn8q4jfyGAOI7DJ2TksJXgNmkIwe1fwepqZi7T15rMiBGuBkV9RkhyBiZ4miYJM5iWroyWq4q7jtHmX4xMwizeOjFRHHM+28h3rNY7NLs5woKWzkaO5zZnHzF8X9K19s8YF1bTXHse7Ll30EA=="/>
+	</app_feature>
+	<app_feature name="com.oplus.uxdesign.uxicon.host" args="String:https://module-dist-sg.allawnos.com"/>
+	<app_feature name="com.oplus.pantanal.ums.nebula_base_url" args="String:https://oversea-nebula-sg.heytapmobi.com"/>
+	<app_feature name="com.oplus.note.ai_privacy_policy_url_domain" args="String:https://aitool-oversea-sg.heytapmobile.com/aiwriter-protocol/privacy"/>
+	<app_feature name="com.customer.feedback.sdk_data_region" args="int:4"/>
+	<app_feature name="com.oplus.aiwriter.main_host_address" args="String:aitool-oversea-sg.heytapmobile.com"/>
+	<app_feature name="com.oplus.aimemory.asr_url" args="String:wss://bot-asr-sg.heytapmobile.com:443/"/>
+	<app_feature name="com.oplus.aimemory.asr_app_id" args="String:appidac8cb5a8db5"/>
+	<app_feature name="com.oplus.aimemory.asr_sec_id" args="String:39f9a9a488a945c492bef4e479c9f725"/>
+	<app_feature name="com.oplus.aimemory.asr_sec_key" args="String:aa8f383a919bb2c4855238485b1b9357"/>
+	<app_feature name="com.oplus.aimemory.asr_package_name" args="String:com.oppo.appidac8cb5a8db5"/>
+	<app_feature name="andes.oplus.documentsreader.ai_privacy_policy_url_domain" args="String:https://aitool-oversea-sg.heytapmobile.com"/>
+	<app_feature name="com.oplus.gleanerservice.flashnotes_asr_config_oversea">
+		<StringList args="ASR_URL:wss://bot-asr-sg.heytapmobile.com:443/api/gw/asr/v1/business/"/>
+		<StringList args="APP_ID:appidac0ed6f8d52"/>
+		<StringList args="PACKAGE_NAME:com.oppo.appidac0ed6f8d52"/>
+		<StringList args="SECRET_ID:caa7fdae86d947d2801a1e8af0f0bcda"/>
+		<StringList args="SECRET_KEY:05892f80de4ae46e49a9a17a426d10cb"/>
+	</app_feature>
+	<app_feature name="com.heytap.ocsp.client.captcha_url" args="String:https://captcha-sgp-sec.heytapmobile.com"/>
+	<app_feature name="com.heytap.ocsp.client.host_url" args="String:https://crowd-service-sg.allawnos.com/"/>
+	<app_feature name="com.oplus.aimemory.transmit_acceleration" args="boolean:true"/>
+	<app_feature name="com.oplus.aimemory.transmit_public_key" args="String:MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEAphqCk5ewL0dlT4Op2YHYQ12t1IN3fge5pMRDiJ9PhXpbgTmP1WwIv+JDq6GsfVokRfZhnmex6YtE4kSovpH0o0WOnUZaZWpNjkNES9a6liklFLwCEJkR/To+AwZNrCBemwJ+t1JN5HhrnFCoIIeu2jaIi9LhOhNC2AWgWBp75kCYSDSMbW8nBGz5YnsTMrXtLDGgCTnfWYT9LyK5mXQhtBcHaEu6ld//yiteCwuaHO6LOMF67iXJAgAerTh3sIS+UC53ePuCrxLfQR5DmubFlL48pbBW9KN0wxZ/8nxq8y4RIdz2PTGRPOLpm0lAaEvRbPCE/zfOcjxcxLMGXYBw5wIDAQAB"/>
+	<app_feature name="com.oplus.aimemory.transmit_host_name" args="String:https://odin-inference-sg.allawntech.com"/>
+	<app_feature name="com.oplus.aipaint.area" args="String:SG"/>
+	<app_feature name="com.oplus.bootreg.default_language" args="String:ru_RU"/>
+	<app_feature name="dft.logkit.ostorage_url" args="String:https://ostorage-ocloud-sg.allawnos.com"/>
+	<app_feature name="dft.logkit.feedback_server_url" args="String:https://ilogkit-service-sg.allawnos.com"/>
+	<app_feature name="com.coloros.activation.server_url" args="String:https://esa-reg-ru.myoas.com"/>
+	<app_feature name="com.coloros.activation.pub_key" args="String:MFkwEwYHKoZIzj0CAQYIKoZIzj0DAQcDQgAENjQkAaYQl9q4SR24562DXI+y/BCszYbJipAIKK+GIYH2SInzT+NecIzR2I1H3IPiHwrdcOFyzs6qeVv6xWOsRA=="/>
+	<app_feature name="com.coloros.activation.pub_key_version" args="String:1634625404737"/>
+	<app_feature name="com.oplus.aiassistant.asr_config_oversea">
+		<StringList args="ASR_URL:wss://bot-asr-sg.heytapmobile.com:443/api/gw/asr/v1/business/"/>
+		<StringList args="APP_ID:appid00436941fbc"/>
+		<StringList args="PACKAGE_NAME:com.oppo.appid00436941fbc"/>
+		<StringList args="SECRET_ID:77dd5f7e406f4181bb93fb8a900d861c"/>
+		<StringList args="SECRET_KEY:7064adbfb644b6adb819dcfb51ee3e79"/>
+	</app_feature>
+	<app_feature name="com.oplus.cota.query_pac" args="boolean:true"/>
+	<app_feature name="com.android.launcher.export_bottom_search_box_disable" args="boolean:true"/>
+	<app_feature name="com.oplus.lockassistant.kms_public_key" args="String:MFkwEwYHKoZIzj0CAQYIKoZIzj0DAQcDQgAEsfpVMLFtWbFmVi7CiG4JXeOjjCPq8OM2pDPTryxVeqDx5aE7nDpSE35Gh5YEz9gmxZ0hta75TGHjZYei/In4hw=="/>
+	<app_feature name="com.oplus.wallpapers.image_to_text.host" args="String:https://odin-inference-sg.allawntech.com"/>
+	<app_feature name="com.android.phone.should_register_ap_state" args="boolean:true"/>
+	<app_feature name="com.oplus.gleanerservice.default_strengthen_switch_status" args="int:1"/>
+	<app_feature name="com.android.launcher.export_bottom_search_box_for_ru" args="boolean:true"/>
+	<app_feature name="com.upgradeguide.download_url" args="String:https://featureinfo-service-sg.allawnos.com"/>
+</extend_features>
+<!-- Timestamp 2026-09-07T21:40:31 #1800913 -->

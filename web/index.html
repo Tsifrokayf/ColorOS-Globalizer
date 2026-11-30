@@ -1,0 +1,1060 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ColorOS Globalizer — Глобализация китайской ColorOS</title>
+<style>
+:root{
+  --bg:#0b0e14;
+  --bg2:#111622;
+  --card:#151c2c;
+  --card-hover:#1a2235;
+  --border:#232e44;
+  --text:#edf2f7;
+  --muted:#8b99b5;
+  --accent:#e52521;
+  --accent-soft:rgba(229,37,33,.15);
+  --green:#10b981;
+  --green-soft:rgba(16,185,129,.15);
+  --amber:#f59e0b;
+  --amber-soft:rgba(245,158,11,.15);
+  --blue:#3b82f6;
+  --blue-soft:rgba(59,130,246,.15);
+  --radius:14px;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{
+  font-family:-apple-system,BlinkMacSystemFont,"SF Pro Text","Segoe UI",Roboto,Inter,sans-serif;
+  background:var(--bg);
+  color:var(--text);
+  line-height:1.45;
+  min-height:100vh;
+}
+.app{
+  max-width:1280px;
+  margin:0 auto;
+  padding:20px 22px 48px;
+}
+header{
+  display:flex;
+  flex-wrap:wrap;
+  align-items:center;
+  justify-content:space-between;
+  gap:16px;
+  padding:16px 20px;
+  background:var(--bg2);
+  border:1px solid var(--border);
+  border-radius:18px;
+  margin-bottom:18px;
+}
+.brand{display:flex;align-items:center;gap:12px}
+.brand-logo{
+  width:40px;height:40px;border-radius:12px;
+  background:linear-gradient(135deg,#e52521,#ff6b4a);
+  display:grid;place-items:center;font-weight:800;font-size:18px;color:#fff;
+  box-shadow:0 6px 20px rgba(229,37,33,.32);
+}
+.brand h1{font-size:18px;font-weight:700;letter-spacing:-.02em}
+.brand p{font-size:12px;color:var(--muted)}
+.device-bar{display:flex;flex-wrap:wrap;align-items:center;gap:10px}
+.chip{
+  display:inline-flex;align-items:center;gap:6px;
+  padding:6px 11px;border-radius:10px;font-size:12px;font-weight:600;
+  background:var(--card);border:1px solid var(--border);color:var(--text);
+}
+.chip.ok{background:var(--green-soft);border-color:rgba(16,185,129,.35);color:#6ee7b7}
+.chip.warn{background:var(--amber-soft);border-color:rgba(245,158,11,.35);color:#fcd34d}
+.chip.err{background:var(--accent-soft);border-color:rgba(229,37,33,.4);color:#fca5a5}
+.chip.blue{background:var(--blue-soft);border-color:rgba(59,130,246,.35);color:#93c5fd}
+
+.tabs{
+  display:flex;flex-wrap:wrap;gap:8px;margin-bottom:18px;
+}
+.tab{
+  padding:9px 15px;border-radius:11px;border:1px solid var(--border);
+  background:var(--bg2);color:var(--muted);font-size:13px;font-weight:600;
+  cursor:pointer;transition:.15s ease;
+}
+.tab:hover{color:var(--text);border-color:#344463}
+.tab.active{
+  background:var(--accent);border-color:var(--accent);color:#fff;
+  box-shadow:0 6px 18px rgba(229,37,33,.28);
+}
+
+.panel{display:none}
+.panel.active{display:block}
+
+.grid{display:grid;gap:14px}
+.grid-3{grid-template-columns:repeat(auto-fit,minmax(280px,1fr))}
+.grid-4{grid-template-columns:repeat(auto-fit,minmax(190px,1fr))}
+.grid-2{grid-template-columns:repeat(auto-fit,minmax(360px,1fr))}
+
+.card{
+  background:var(--card);border:1px solid var(--border);
+  border-radius:var(--radius);padding:16px 18px;
+}
+.card h2{font-size:15px;font-weight:700;margin-bottom:6px}
+.card h3{font-size:14px;font-weight:700;margin-bottom:4px}
+.card p,.muted{font-size:13px;color:var(--muted)}
+
+.stat-val{font-size:26px;font-weight:800;letter-spacing:-.02em;margin-top:4px}
+
+.toolbar{
+  display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;
+  gap:10px;margin-bottom:14px;
+}
+.toolbar-group{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
+
+input[type="text"],select{
+  background:var(--bg2);border:1px solid var(--border);color:var(--text);
+  padding:8px 12px;border-radius:10px;font-size:13px;outline:none;
+}
+input[type="text"]:focus,select:focus{border-color:var(--blue)}
+
+button.btn{
+  padding:8px 14px;border-radius:10px;border:1px solid var(--border);
+  background:var(--bg2);color:var(--text);font-size:13px;font-weight:600;
+  cursor:pointer;transition:.15s ease;
+}
+button.btn:hover{background:var(--card-hover);border-color:#3a4c6e}
+button.btn:disabled{opacity:.45;cursor:not-allowed}
+button.btn.primary{background:var(--accent);border-color:var(--accent);color:#fff}
+button.btn.primary:hover{filter:brightness(1.08)}
+button.btn.green{background:var(--green);border-color:var(--green);color:#04241a}
+button.btn.green:hover{filter:brightness(1.08)}
+button.btn.amber{background:var(--amber);border-color:var(--amber);color:#261702}
+button.btn.sm{padding:6px 10px;font-size:12px}
+
+.list{
+  display:flex;flex-direction:column;gap:8px;
+  max-height:520px;overflow-y:auto;padding-right:4px;
+}
+.row{
+  display:flex;align-items:center;justify-content:space-between;gap:12px;
+  padding:11px 14px;background:var(--bg2);border:1px solid var(--border);
+  border-radius:11px;
+}
+.row:hover{border-color:#334361}
+.row-left{display:flex;align-items:flex-start;gap:11px;min-width:0}
+.row-left input[type="checkbox"]{margin-top:3px;width:16px;height:16px;accent-color:var(--accent);cursor:pointer}
+.row-title{font-size:13.5px;font-weight:600;word-break:break-word}
+.row-sub{font-size:12px;color:var(--muted);word-break:break-word}
+.row-meta{display:flex;align-items:center;gap:6px;flex-shrink:0}
+
+.badge{
+  font-size:11px;font-weight:700;padding:3px 8px;border-radius:7px;
+  background:#1f293d;color:var(--muted);
+}
+.badge.enabled{background:var(--green-soft);color:#6ee7b7}
+.badge.disabled{background:var(--amber-soft);color:#fcd34d}
+.badge.removed{background:var(--accent-soft);color:#fca5a5}
+.badge.root{background:rgba(168,85,247,.18);color:#d8b4fe}
+.badge.imp{background:var(--blue-soft);color:#93c5fd}
+
+.console{
+  margin-top:18px;background:#07090e;border:1px solid var(--border);
+  border-radius:14px;padding:14px 16px;
+}
+.console-head{
+  display:flex;align-items:center;justify-content:space-between;margin-bottom:8px;
+}
+.console pre{
+  font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
+  font-size:12px;color:#b6c6e3;white-space:pre-wrap;word-break:break-word;
+  max-height:220px;overflow-y:auto;
+}
+
+.guide-section{margin-bottom:16px}
+.guide-section h3{font-size:15px;margin-bottom:6px;color:#fff}
+.guide-section ul{padding-left:18px;color:var(--muted);font-size:13.5px}
+.guide-section li{margin-bottom:6px}
+.guide-section code{background:#0b0e14;padding:2px 6px;border-radius:6px;color:#93c5fd;font-size:12px}
+
+.spinner{
+  display:inline-block;width:14px;height:14px;border:2px solid rgba(255,255,255,.25);
+  border-top-color:#fff;border-radius:50%;animation:spin .7s linear infinite;vertical-align:middle;
+}
+@keyframes spin{to{transform:rotate(360deg)}}
+</style>
+</head>
+<body>
+<div class="app">
+  <header>
+    <div class="brand">
+      <div class="brand-logo">G</div>
+      <div>
+        <h1>ColorOS Globalizer</h1>
+        <p>Максимальная глобализация китайской ColorOS · ADB + Root-опции + полный откат</p>
+      </div>
+    </div>
+    <div class="device-bar" id="deviceBar">
+      <span class="chip warn">Поиск устройства...</span>
+    </div>
+  </header>
+
+  <div class="tabs" id="tabs">
+    <button class="tab active" data-tab="overview">Обзор и Профили</button>
+    <button class="tab" data-tab="debloat">Деблоат (CN)</button>
+    <button class="tab" data-tab="tweaks">Твики глобализации</button>
+    <button class="tab" data-tab="apk">Замена China → Global APK</button>
+    <button class="tab" data-tab="root">Root-патчи и Модули</button>
+    <button class="tab" data-tab="notify">Уведомления и Батарея</button>
+    <button class="tab" data-tab="snapshots">Откат (Snapshots)</button>
+    <button class="tab" data-tab="guide">Гайд + Разблокировка</button>
+  </div>
+
+  <!-- TAB 1: OVERVIEW -->
+  <section class="panel active" id="tab-overview">
+    <div class="grid grid-4" style="margin-bottom:16px" id="statsGrid">
+      <div class="card"><div class="muted">Китайские предустановки</div><div class="stat-val" id="stPreloads">—</div></div>
+      <div class="card"><div class="muted">Системный CN-мусор</div><div class="stat-val" id="stBloat">—</div></div>
+      <div class="card"><div class="muted">Ваши приложения</div><div class="stat-val" id="stUser">—</div></div>
+      <div class="card"><div class="muted">Снимки для отката</div><div class="stat-val" id="stSnaps">—</div></div>
+    </div>
+
+    <div class="grid grid-2">
+      <div class="card">
+        <h2>Сбалансированная глобализация</h2>
+        <p style="margin:8px 0 14px">Безопасно отключает китайские предустановки, Breeno, рекламу/телеметрию и проверку APK, включает поиск по точкам и GMS, а также настраивает уведомления и батарею для важных приложений (мессенджеры, банки, почта).</p>
+        <button class="btn primary" onclick="runPreset('balanced')">Применить профиль</button>
+      </div>
+      <div class="card">
+        <h2>Максимум без Root</h2>
+        <p style="margin:8px 0 14px">Убирает CN-предустановки из профиля, отключает все CN-сервисы (включая FinShell/HeySynergy), применяет фиксы NFC Mir Pay, Link to Windows, Google-роли и массово включает уведомления + Doze whitelist для всех приложений.</p>
+        <button class="btn amber" onclick="runPreset('max_noroot')">Применить максимум</button>
+      </div>
+      <div class="card">
+        <h2>Массово: Уведомления + Батарея</h2>
+        <p style="margin:8px 0 14px">Не хотите тыкать вручную 250 приложений? В один клик выдаёт POST_NOTIFICATIONS, разрешает AppOps, добавляет все пользовательские приложения в белый список Doze и снимает ограничения фона.</p>
+        <button class="btn green" onclick="runPreset('notify_all')">Включить всем сразу</button>
+      </div>
+      <div class="card" style="border-color:rgba(59,130,246,.45)">
+        <h2>Разблокировка загрузчика (Deep Testing + Аккаунт)</h2>
+        <p style="margin:8px 0 14px">Восстанавливает все сервисы аккаунта HeyTap/OPPO/OTA, нужные для регистрации и подачи заявки, доустанавливает встроенный <b>DeepTesting.apk</b> (вытянут с OnePlus 16) и снимает ограничения фона для Deep Testing.</p>
+        <button class="btn" style="background:var(--blue);border-color:var(--blue);color:#fff" onclick="runPreset('unlock_prep')">Восстановить сервисы и поставить Deep Testing</button>
+      </div>
+      <div class="card" style="border-color:rgba(34,197,94,.45);grid-column:1 / -1">
+        <h2>Полная замена CN → Global APK в 1 клик</h2>
+        <p style="margin:8px 0 14px">Ставит проверенный набор родных глобальных приложений из Global ColorOS 17 (Календарь, Погода, Часы, Калькулятор, Заметки, Файлы, Диктофон, Компас, Боковая панель, Поиск, Shelf, Переводчик, OCR, Браузер). Автоматически отключает CN-дубли, а для системных APK с конфликтом подписи сам собирает и устанавливает KernelSU/Magisk Root Overlay ZIP.</p>
+        <button class="btn green" onclick="runPreset('global_apps_full')">Заменить все CN-приложения на Global ColorOS 17</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- TAB 2: DEBLOAT -->
+  <section class="panel" id="tab-debloat">
+    <div class="toolbar">
+      <div class="toolbar-group">
+        <input type="text" id="debloatSearch" placeholder="Поиск пакета или названия..." oninput="renderDebloat()">
+        <select id="debloatFilter" onchange="renderDebloat()">
+          <option value="all">Все CN-пакеты</option>
+          <option value="preloads">Заводские предустановки</option>
+          <option value="system">Системные CN-сервисы</option>
+        </select>
+        <button class="btn sm" onclick="selectRecommendedDebloat()">Выбрать рекомендованные</button>
+        <button class="btn sm" onclick="toggleAllDebloat(false)">Снять выбор</button>
+      </div>
+      <div class="toolbar-group">
+        <button class="btn amber" onclick="applyDebloat('disable')">Отключить (безопасно)</button>
+        <button class="btn primary" onclick="applyDebloat('remove')">Убрать из профиля</button>
+        <button class="btn green" onclick="applyDebloat('restore')">Восстановить</button>
+      </div>
+    </div>
+    <div class="list" id="debloatList"></div>
+  </section>
+
+  <!-- TAB 3: TWEAKS -->
+  <section class="panel" id="tab-tweaks">
+    <div class="toolbar">
+      <div class="toolbar-group">
+        <button class="btn sm" onclick="selectRecommendedTweaks()">Выбрать рекомендованные</button>
+        <button class="btn sm" onclick="toggleAllTweaks(false)">Снять выбор</button>
+      </div>
+      <div class="toolbar-group">
+        <button class="btn primary" onclick="applySelectedTweaks()">Применить выбранные твики</button>
+      </div>
+    </div>
+    <div class="list" id="tweaksList"></div>
+  </section>
+
+  <!-- TAB 4: CHINA -> GLOBAL APK -->
+  <section class="panel" id="tab-apk">
+    <div class="card" style="margin-bottom:14px">
+      <h2>Замена китайских приложений на глобальные APK (ColorOS / OxygenOS 17)</h2>
+      <p style="margin-bottom:12px">Можно выбрать отдельные .apk ниже, либо указать путь к распакованной глобальной прошивке ColorOS 17 / OxygenOS 17 (папке или ZIP с APK) — программа сама найдёт и подставит все глобальные сервисы.</p>
+      <div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center">
+        <input type="text" id="globalFolderInput" placeholder="Путь к папке или .zip с Global ColorOS/OxygenOS APK..." style="flex:1;min-width:260px">
+        <button class="btn primary" onclick="scanGlobalFolder()">Импортировать из прошивки/папки</button>
+        <button class="btn" onclick="pullGlobalFromPhone()">Вытянуть Global APK с этого телефона</button>
+      </div>
+    </div>
+    <div class="card" style="margin-bottom:14px">
+      <div class="toolbar" style="margin-bottom:10px">
+        <div>
+          <h2>Встроенный пак Global ColorOS 17 (RU / CPH2911_17.0.1.203)</h2>
+          <p id="globalPackSub">Все извлечённые глобальные APK (родной календарь, погода, галерея, заметки, часы, Google-сервисы и др.)</p>
+        </div>
+        <div class="toolbar-group">
+          <input type="text" id="globalPackSearch" placeholder="Поиск Global APK..." oninput="renderGlobalPack()">
+          <select id="globalPackCat" onchange="renderGlobalPack()">
+            <option value="all">Все категории</option>
+            <option value="coloros">Системные ColorOS Global</option>
+            <option value="google">Google Сервисы</option>
+            <option value="other">Прочие</option>
+          </select>
+          <button class="btn sm" onclick="selectRecommendedGlobalPack()">Рекомендованный набор</button>
+          <button class="btn sm" onclick="selectAllGlobalPack(true)">Выбрать все</button>
+          <button class="btn sm" onclick="selectAllGlobalPack(false)">Снять выбор</button>
+        </div>
+      </div>
+      <div class="toolbar" style="margin-bottom:10px">
+        <label style="font-size:12.5px;color:var(--muted);display:flex;align-items:center;gap:6px">
+          <input type="checkbox" id="gpDisableCn"> Отключать CN-аналог при ADB-установке
+        </label>
+        <div class="toolbar-group">
+          <button class="btn green" onclick="installGlobalPack('adb')">Установить выбранные (ADB)</button>
+          <button class="btn primary" onclick="installGlobalPack('root_overlay')">Системная замена (Root Overlay ZIP)</button>
+        </div>
+      </div>
+      <div class="list" id="globalPackList" style="max-height:360px"></div>
+    </div>
+    <div class="grid grid-2" id="apkPairsGrid"></div>
+  </section>
+
+  <!-- TAB 4.5: ROOT PATCHES & MODULES -->
+  <section class="panel" id="tab-root">
+    <div class="grid grid-2" style="margin-bottom:14px">
+      <div class="card">
+        <h2>Конструктор Root-модуля глобализации (Magisk / KernelSU-Next / APatch)</h2>
+        <p style="margin:6px 0 12px">Собирает готовый ZIP-модуль <code>ColorOS-Globalizer-RootPatch.zip</code> и при активном Root сразу устанавливает его через <code>ksud</code> / <code>magisk</code> и применяет на лету.</p>
+        <div style="display:flex;flex-direction:column;gap:9px;margin-bottom:14px">
+          <label style="display:flex;gap:8px;align-items:flex-start;font-size:13px;cursor:pointer">
+            <input type="checkbox" id="rpGms" checked style="margin-top:3px">
+            <span><b>Полный Global GMS Unlock</b> — убирает <code>cn.google.services</code>, включает Google Assistant/Gemini, Android Auto, Quick Share, Timeline и Wellbeing (<code>persist.sys.oplus.gservicesRestricted=0</code>).</span>
+          </label>
+          <label style="display:flex;gap:8px;align-items:flex-start;font-size:13px;cursor:pointer">
+            <input type="checkbox" id="rpDiscover" checked style="margin-top:3px">
+            <span><b>Google Discover на левом экране</b> — bind-mount <code>com.android.launcher.REGION_NAME=IN</code> в <code>/my_region/etc/extension/com.oplus.app-features.xml</code>.</span>
+          </label>
+          <label style="display:flex;gap:8px;align-items:flex-start;font-size:13px;cursor:pointer">
+            <input type="checkbox" id="rpDesktop" checked style="margin-top:3px">
+            <span><b>Расширенный Desktop Mode</b> — включает <code>oplus.software.display_extended_mode</code> для внешнего экрана.</span>
+          </label>
+          <label style="display:flex;gap:8px;align-items:flex-start;font-size:13px;cursor:pointer">
+            <input type="checkbox" id="rpGlobalDoze" checked style="margin-top:3px">
+            <span><b>Global ColorOS 17 Doze Whitelist</b> — подменяет <code>/my_region/etc/battery/sys_deviceidle_whitelist.xml</code> официальным глобальным списком + Telegram, Gmail, Link to Windows, Discord.</span>
+          </label>
+          <label style="display:flex;gap:8px;align-items:flex-start;font-size:13px;cursor:pointer">
+            <input type="checkbox" id="rpGlobalFeatures" checked style="margin-top:3px">
+            <span><b>Global ColorOS 17 App Features</b> — добавляет официальные флаги из <code>global_app_features.xml</code> (поддержка <code>ru-RU</code> для AI Memory ASR + переключатель 5G SA).</span>
+          </label>
+          <label style="display:flex;gap:8px;align-items:flex-start;font-size:13px;cursor:pointer">
+            <input type="checkbox" id="rpCarrier" style="margin-top:3px">
+            <span><b>VoLTE / VoWiFi / 5G Carrier Props</b> — выставляет <code>persist.dbg.ims_volte_enable=1</code> и <code>wfc_avail_ovr=1</code>.</span>
+          </label>
+        </div>
+        <div style="display:flex;flex-wrap:wrap;gap:8px">
+          <button class="btn primary" onclick="buildRootPatch(true)">Собрать и установить на телефон</button>
+          <button class="btn" onclick="buildRootPatch(false)">Только собрать ZIP на ПК</button>
+        </div>
+      </div>
+      <div class="card">
+        <h2>Встроенный набор (DeepTesting, LSPosed, LuckyTool, AddOn-GoogleNews)</h2>
+        <p style="margin:6px 0 12px">Готовые APK и Root-модули из <code>bundled_apks/</code> — установка в один клик.</p>
+        <div class="list" id="bundledList" style="max-height:280px"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- TAB 5: MASS NOTIFICATIONS & BATTERY -->
+  <section class="panel" id="tab-notify">
+    <div class="toolbar">
+      <div class="toolbar-group">
+        <input type="text" id="notifySearch" placeholder="Фильтр приложений..." oninput="renderNotify()">
+        <button class="btn sm" onclick="selectNotify('all')">Выбрать все</button>
+        <button class="btn sm" onclick="selectNotify('important')">Только важные</button>
+        <button class="btn sm" onclick="selectNotify('none')">Снять выбор</button>
+      </div>
+      <div class="toolbar-group">
+        <button class="btn green" onclick="applyNotify('both')">Уведомления + Батарея (всё сразу)</button>
+        <button class="btn" onclick="applyNotify('notify_on')">Включить уведомления</button>
+        <button class="btn" onclick="applyNotify('battery_unrestrict')">Снять ограничения батареи</button>
+        <button class="btn sm" onclick="applyNotify('notify_off')">Заглушить</button>
+      </div>
+    </div>
+    <div class="list" id="notifyList"></div>
+  </section>
+
+  <!-- TAB 6: SNAPSHOTS / ROLLBACK -->
+  <section class="panel" id="tab-snapshots">
+    <div class="card" style="margin-bottom:14px">
+      <div class="toolbar" style="margin-bottom:8px">
+        <div>
+          <h2>Синхронизация ПК ↔ Телефон (бэкапы и изменённые параметры)</h2>
+          <p id="syncStatusText">Двусторонний обмен снимками с <code>/sdcard/ColorOS-Globalizer/snapshots/</code> для работы с Android-версией.</p>
+        </div>
+        <div class="toolbar-group">
+          <button class="btn primary" onclick="syncWithPhone()">Синхронизировать сейчас</button>
+          <button class="btn sm" onclick="refreshAll()">Обновить</button>
+        </div>
+      </div>
+      <div class="list" id="changedParamsList" style="max-height:240px"></div>
+    </div>
+    <div class="toolbar">
+      <div class="muted">Каждое изменение автоматически сохраняет снимок (Snapshot). Откат выполняет обратные операции в строго обратном порядке.</div>
+    </div>
+    <div class="list" id="snapshotsList"></div>
+  </section>
+
+  <!-- TAB 7: GUIDE -->
+  <section class="panel" id="tab-guide">
+    <div class="card">
+      <div class="guide-section">
+        <h3>1. Подготовка смартфона (1 раз)</h3>
+        <ul>
+          <li>Откройте <b>Настройки → Об устройстве → Версия</b> и нажмите 7 раз на «Номер сборки».</li>
+          <li>Перейдите в <b>Система и обновления → Для разработчиков</b> и включите <b>Отладка по USB</b> (и <b>Отключить мониторинг разрешений</b> в самом низу — это важно для ColorOS!).</li>
+          <li>Подключите телефон к ПК кабелем и подтвердите запрос RSA-ключа на экране смартфона.</li>
+        </ul>
+      </div>
+      <div class="guide-section">
+        <h3>2. Что даёт глобализация БЕЗ Root</h3>
+        <ul>
+          <li>Полная очистка от китайских предустановок, Breeno Feed, Breeno Voice, рекламы и телеметрии (<code>statistics.rom</code>, <code>logkit</code>, <code>commercial</code>).</li>
+          <li>Отключение навязчивого китайского проверяльщика APK (<code>com.oplus.appdetail</code> + флаги верификации).</li>
+          <li>Глобальный поиск по нажатию на точки страниц рабочего стола и отключение Breeno на кнопке питания.</li>
+          <li>Массовое включение уведомлений и снятие ограничений батареи/Doze на все 250+ приложений за пару секунд.</li>
+          <li>Фикс NFC-оплаты (Mir Pay / Sber Pay / T-Pay) через отключение конфликтующего <code>FinShell Wallet</code> и <code>UnionPay TSM</code>.</li>
+          <li>Фикс Microsoft Link to Windows через отключение китайского <code>HeySynergy</code>.</li>
+          <li>Замена звонилки/контактов/SMS на Google Phone / Google Contacts / Google Messages (решает проблему случайной сортировки избранного в CN-контактах).</li>
+        </ul>
+      </div>
+      <div class="guide-section">
+        <h3>3. Разблокировка загрузчика (Deep Testing + Fastboot)</h3>
+        <ul>
+          <li>Во вкладке <b>Обзор</b> нажмите пресет <b>«Разблокировка загрузчика (Deep Testing + Аккаунт)»</b> — он восстановит все сервисы HeyTap/OPPO/OTA и поставит встроенный <code>DeepTesting.apk</code>.</li>
+          <li>Войдите в аккаунт HeyTap/OnePlus в настройках телефона и включите <b>Заводскую разблокировку (OEM Unlocking)</b> в меню разработчика.</li>
+          <li>Откройте <b>Deep Testing</b> и подайте заявку (либо используйте ПК-утилиту <b>DeepTest 2.0</b>: <code>github.com/koaaN/DeepTest2.0</code>).</li>
+          <li>После одобрения нажмите «Start in-depth test» (телефон уйдёт в Fastboot) и выполните на ПК <code>fastboot flashing unlock</code> (⚠️ сотрёт все данные!).</li>
+          <li><b>Альтернатива без разблокировки (OnePlus 16 PYB110)</b>: временный LKM Root через <b>Stellar + OneKeyJB + KernelSU-Next</b> (гайд лежит в <code>GUIDES/01-rooting.md</code> и <code>GUIDE_UNLOCK_AND_GLOBAL.md</code>).</li>
+        </ul>
+      </div>
+      <div class="guide-section">
+        <h3>4. Root-патчи глобализации (KernelSU-Next / Magisk / LSPosed)</h3>
+        <ul>
+          <li>Во вкладке <b>Root-патчи и Модули</b> соберите и установите <code>ColorOS-Globalizer-RootPatch.zip</code> — он снимает <code>cn.google.services</code> (оживляет Gemini, Android Auto, Quick Share, Timeline), включает <b>Google Discover</b> на левом экране (<code>REGION_NAME=IN</code>) и <b>Extended Desktop Mode</b>.</li>
+          <li>Там же в один клик ставятся встроенные <code>AddOn-GoogleNews.zip</code>, <code>LSPosed</code>, <code>LuckyTool</code> и <code>Oplus Assistant Hook</code>.</li>
+        </ul>
+      </div>
+      <div class="guide-section">
+        <h3>5. Где брать Global ColorOS 17 / OxygenOS 17 и оригинальные Global APK</h3>
+        <ul>
+          <li><b>Full OTA прошивки OxygenOS / ColorOS Global</b>: приложение <b>Oxygen Updater</b> (<code>oxygenupdater.com</code>), ветки OnePlus/OPPO на <b>4PDA</b> и <b>XDA Forums</b>.</li>
+          <li><b>Извлечение APK из OTA ZIP</b>: распакуйте <code>payload.bin</code> через <code>payload-dumper-go</code> (<code>github.com/ssut/payload-dumper-go</code>) и укажите папку во вкладке <b>Замена APK → Импортировать из прошивки/папки</b>.</li>
+          <li><b>Отдельные Global APK</b>: <b>APKMirror</b> (Google Phone, Contacts, Messages, Assistant/Gemini, Android Auto, OnePlus Shelf Global, Link to Windows, Gboard).</li>
+          <li><b>Root / LSPosed инструменты</b>: KernelSU-Next (<code>github.com/KernelSU-Next/KernelSU-Next</code>), Zygisk Next (<code>github.com/Dr-TSNG/ZygiskNext</code>), LSPosed (<code>github.com/JingMatrix/LSPosed</code>), LuckyTool (<code>github.com/Xposed-Modules-Repo/com.luckyzyx.luckytool</code>).</li>
+        </ul>
+      </div>
+      <div class="guide-section">
+        <h3>4. Безопасность и откат</h3>
+        <ul>
+          <li>Критические пакеты (лаунчер, аккаунт OPPO, будильник, файловый менеджер, китайские контакты) защищены от случайного удаления.</li>
+          <li>Любую операцию можно откатить во вкладке <b>Откат (Snapshots)</b> — программа вернёт прежние значения <code>settings</code>, восстановит отключённые/убранные пакеты и снимет временные bind-mount.</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <div class="console">
+    <div class="console-head">
+      <span style="font-size:12px;font-weight:700;color:var(--muted)">ЖУРНАЛ ОПЕРАЦИЙ</span>
+      <button class="btn sm" onclick="clearLog()">Очистить</button>
+    </div>
+    <pre id="logBox">Готов к работе. Подключите смартфон по USB...</pre>
+  </div>
+</div>
+
+<script>
+let STATE = {
+  status: null,
+  packages: null,
+  selectedDebloat: new Set(),
+  selectedTweaks: new Set(),
+  selectedNotify: new Set(),
+  selectedGlobalPack: new Set(),
+  uploadedApks: {}, // pairId -> {name, package, size_mb}
+};
+
+function log(msg) {
+  const box = document.getElementById('logBox');
+  const ts = new Date().toLocaleTimeString('ru-RU');
+  box.textContent += `\n[${ts}] ${msg}`;
+  box.scrollTop = box.scrollHeight;
+}
+function clearLog() {
+  document.getElementById('logBox').textContent = 'Журнал очищен.';
+}
+
+async function api(url, opts = {}) {
+  const res = await fetch(url, opts);
+  return await res.json();
+}
+
+// Переключение вкладок
+document.getElementById('tabs').addEventListener('click', (e) => {
+  const btn = e.target.closest('.tab');
+  if (!btn) return;
+  document.querySelectorAll('.tab').forEach(b => b.classList.remove('active'));
+  document.querySelectorAll('.panel').forEach(p => p.classList.remove('active'));
+  btn.classList.add('active');
+  document.getElementById('tab-' + btn.dataset.tab).classList.add('active');
+});
+
+async function refreshAll() {
+  const bar = document.getElementById('deviceBar');
+  bar.innerHTML = '<span class="chip"><span class="spinner"></span> Обновление...</span>';
+  const st = await api('/api/status');
+  STATE.status = st;
+  renderDeviceBar();
+  renderTweaks();
+  renderGlobalPack();
+  renderApkPairs();
+  renderBundled();
+  renderSyncAndChanged();
+  renderSnapshots();
+  document.getElementById('stSnaps').textContent = (st.snapshots || []).length;
+
+  if (st.ok && st.selected_serial) {
+    const pkgs = await api('/api/packages');
+    if (pkgs.ok) {
+      STATE.packages = pkgs;
+      document.getElementById('stPreloads').textContent = `${pkgs.counts.preloads_active} / ${pkgs.preloads.length}`;
+      document.getElementById('stBloat').textContent = `${pkgs.counts.bloat_active} / ${pkgs.system_bloat.length}`;
+      document.getElementById('stUser').textContent = pkgs.user_apps.length;
+      renderDebloat();
+      renderNotify();
+    } else {
+      log('Ошибка чтения пакетов: ' + pkgs.error);
+    }
+  } else {
+    STATE.packages = null;
+    ['stPreloads','stBloat','stUser'].forEach(id => document.getElementById(id).textContent = '—');
+    document.getElementById('debloatList').innerHTML = '<div class="card muted">Подключите смартфон по USB (ADB) и нажмите «Обновить».</div>';
+    document.getElementById('notifyList').innerHTML = '<div class="card muted">Подключите смартфон по USB (ADB) и нажмите «Обновить».</div>';
+  }
+}
+
+function renderDeviceBar() {
+  const st = STATE.status;
+  const bar = document.getElementById('deviceBar');
+  if (!st || !st.ok) {
+    bar.innerHTML = `<span class="chip err">${st?.error || 'Ошибка ADB'}</span><button class="btn sm" onclick="refreshAll()">Обновить</button>`;
+    return;
+  }
+  const devs = st.devices || [];
+  if (!devs.length) {
+    bar.innerHTML = `<span class="chip warn">Устройство не подключено</span><button class="btn sm" onclick="refreshAll()">Обновить</button>`;
+    return;
+  }
+  const info = st.device_info;
+  let html = '';
+  if (devs.length > 1) {
+    html += `<select onchange="selectDevice(this.value)">` + devs.map(d =>
+      `<option value="${d.serial}" ${d.serial===st.selected_serial?'selected':''}>${d.model||d.serial} (${d.state})</option>`
+    ).join('') + `</select>`;
+  }
+  if (info) {
+    html += `<span class="chip ok">● ${info.market_name || info.model}</span>`;
+    html += `<span class="chip">ColorOS ${info.coloros_ver} · Android ${info.android_ver}</span>`;
+    html += `<span class="chip blue">Регион: ${info.region}</span>`;
+    html += info.has_root
+      ? `<span class="chip ok">Root: Да</span>`
+      : `<span class="chip">Без Root</span>`;
+  } else {
+    html += `<span class="chip warn">Разрешите отладку по USB на экране телефона</span>`;
+  }
+  html += `<button class="btn sm" onclick="refreshAll()">Обновить</button>`;
+  bar.innerHTML = html;
+}
+
+async function selectDevice(serial) {
+  await api('/api/select_device', {method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({serial})});
+  refreshAll();
+}
+
+// --- DEBLOAT ---
+function getDebloatItems() {
+  if (!STATE.packages) return [];
+  const filter = document.getElementById('debloatFilter').value;
+  const q = document.getElementById('debloatSearch').value.trim().toLowerCase();
+  let items = [];
+  if (filter === 'all' || filter === 'preloads') {
+    items = items.concat(STATE.packages.preloads.map(x => ({...x, group: 'Предустановка'})));
+  }
+  if (filter === 'all' || filter === 'system') {
+    items = items.concat(STATE.packages.system_bloat.map(x => ({...x, group: 'CN-сервис'})));
+  }
+  if (q) {
+    items = items.filter(x => x.pkg.toLowerCase().includes(q) || x.title.toLowerCase().includes(q) || x.description.toLowerCase().includes(q));
+  }
+  return items;
+}
+
+function renderDebloat() {
+  const list = document.getElementById('debloatList');
+  const items = getDebloatItems();
+  if (!items.length) {
+    list.innerHTML = '<div class="card muted">Ничего не найдено (или всё уже очищено).</div>';
+    return;
+  }
+  list.innerHTML = items.map(it => `
+    <label class="row">
+      <div class="row-left">
+        <input type="checkbox" ${STATE.selectedDebloat.has(it.pkg)?'checked':''} onchange="toggleSet('selectedDebloat','${it.pkg}',this.checked)">
+        <div>
+          <div class="row-title">${it.title} <span class="muted" style="font-weight:400">(${it.pkg})</span></div>
+          <div class="row-sub">${it.description}</div>
+        </div>
+      </div>
+      <div class="row-meta">
+        <span class="badge">${it.group}</span>
+        ${it.recommended ? '<span class="badge imp">Реком.</span>' : ''}
+        <span class="badge ${it.status}">${it.status==='enabled'?'Активен':it.status==='disabled'?'Отключён':'Убран'}</span>
+      </div>
+    </label>
+  `).join('');
+}
+
+function selectRecommendedDebloat() {
+  STATE.selectedDebloat.clear();
+  getDebloatItems().forEach(it => {
+    if (it.recommended && it.status === 'enabled') STATE.selectedDebloat.add(it.pkg);
+  });
+  renderDebloat();
+}
+function toggleAllDebloat(val) {
+  STATE.selectedDebloat.clear();
+  if (val) getDebloatItems().forEach(it => STATE.selectedDebloat.add(it.pkg));
+  renderDebloat();
+}
+async function applyDebloat(mode) {
+  const pkgs = Array.from(STATE.selectedDebloat);
+  if (!pkgs.length) return log('Выберите хотя бы один пакет во вкладке «Деблоат».');
+  log(`Выполняю ${mode} для ${pkgs.length} пакетов...`);
+  const res = await api('/api/debloat', {
+    method:'POST', headers:{'Content-Type':'application/json'},
+    body: JSON.stringify({packages: pkgs, mode}),
+  });
+  if (!res.ok) return log('Ошибка: ' + res.error);
+  (res.logs || []).forEach(log);
+  if (res.snapshot_id) log(`Создан снимок для отката: ${res.snapshot_id}`);
+  STATE.selectedDebloat.clear();
+  refreshAll();
+}
+
+// --- TWEAKS ---
+function renderTweaks() {
+  const list = document.getElementById('tweaksList');
+  const tweaks = STATE.status?.tweaks || [];
+  const hasRoot = !!STATE.status?.device_info?.has_root;
+  list.innerHTML = tweaks.map(t => `
+    <div class="row">
+      <label class="row-left" style="cursor:pointer;flex:1">
+        <input type="checkbox" ${STATE.selectedTweaks.has(t.id)?'checked':''} onchange="toggleSet('selectedTweaks','${t.id}',this.checked)">
+        <div>
+          <div class="row-title">${t.title}</div>
+          <div class="row-sub">${t.description}</div>
+        </div>
+      </label>
+      <div class="row-meta">
+        <span class="badge">${t.category}</span>
+        ${t.requires_root ? `<span class="badge root">${hasRoot?'Root OK':'Нужен Root'}</span>` : ''}
+        ${t.recommended ? '<span class="badge imp">Реком.</span>' : ''}
+        <button class="btn sm" onclick="applyTweaks(['${t.id}'])">Применить</button>
+      </div>
+    </div>
+  `).join('');
+}
+function selectRecommendedTweaks() {
+  STATE.selectedTweaks.clear();
+  (STATE.status?.tweaks || []).forEach(t => { if (t.recommended) STATE.selectedTweaks.add(t.id); });
+  renderTweaks();
+}
+function toggleAllTweaks(val) {
+  STATE.selectedTweaks.clear();
+  if (val) (STATE.status?.tweaks || []).forEach(t => STATE.selectedTweaks.add(t.id));
+  renderTweaks();
+}
+function applySelectedTweaks() {
+  const ids = Array.from(STATE.selectedTweaks);
+  if (!ids.length) return log('Выберите хотя бы один твик.');
+  applyTweaks(ids);
+}
+async function applyTweaks(ids) {
+  log(`Применяю твики: ${ids.join(', ')}...`);
+  const res = await api('/api/tweaks', {
+    method:'POST', headers:{'Content-Type':'application/json'},
+    body: JSON.stringify({tweak_ids: ids}),
+  });
+  if (!res.ok) return log('Ошибка: ' + res.error);
+  (res.logs || []).forEach(log);
+  if (res.snapshot_id) log(`Создан снимок для отката: ${res.snapshot_id}`);
+  refreshAll();
+}
+
+// --- APK REPLACEMENT ---
+function renderApkPairs() {
+  const grid = document.getElementById('apkPairsGrid');
+  const pairs = STATE.status?.pairs || [];
+  grid.innerHTML = pairs.map(p => {
+    const up = STATE.uploadedApks[p.id];
+    return `
+      <div class="card">
+        <h3>${p.title}</h3>
+        <p style="margin-bottom:10px">${p.hint}</p>
+        <div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:10px">
+          <input type="file" accept=".apk" id="file-${p.id}" onchange="uploadApk('${p.id}', this.files[0])" style="font-size:12px;max-width:240px">
+          ${up ? `<span class="badge enabled">${up.package} (${up.size_mb} MB)</span>` : '<span class="badge">APK не выбран</span>'}
+        </div>
+        <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap">
+          ${p.cn_pkg ? `
+            <label style="font-size:12px;color:var(--muted);display:flex;align-items:center;gap:6px">
+              <input type="checkbox" id="dis-${p.id}" ${p.safe_keep_cn?'':'checked'}>
+              Отключить CN (${p.cn_pkg})
+            </label>
+          ` : `<input type="text" id="cnpkg-${p.id}" placeholder="Опционально: CN пакет для отключения" style="font-size:12px;flex:1">`}
+          <button class="btn primary sm" ${up?'':'disabled'} onclick="replaceApk('${p.id}','${p.cn_pkg||''}')">Установить и заменить</button>
+        </div>
+      </div>
+    `;
+  }).join('');
+}
+
+async function uploadApk(pairId, file) {
+  if (!file) return;
+  log(`Загружаю и анализирую ${file.name}...`);
+  const buf = await file.arrayBuffer();
+  const res = await fetch('/api/upload_apk', {
+    method: 'POST',
+    headers: {'X-Filename': encodeURIComponent(file.name)},
+    body: buf,
+  }).then(r => r.json());
+  if (!res.ok) return log('Ошибка чтения APK: ' + res.error);
+  STATE.uploadedApks[pairId] = res.apk;
+  log(`APK готов: ${res.apk.name} → пакет ${res.apk.package} (${res.apk.size_mb} MB)`);
+  renderApkPairs();
+}
+
+async function replaceApk(pairId, defaultCn) {
+  const up = STATE.uploadedApks[pairId];
+  if (!up) return;
+  const disEl = document.getElementById('dis-' + pairId);
+  const customCnEl = document.getElementById('cnpkg-' + pairId);
+  const cnPkg = defaultCn || (customCnEl ? customCnEl.value.trim() : '');
+  const disableCn = disEl ? disEl.checked : !!cnPkg;
+  log(`Устанавливаю ${up.name} (${up.package})...`);
+  const res = await api('/api/replace_apk', {
+    method:'POST', headers:{'Content-Type':'application/json'},
+    body: JSON.stringify({apk_name: up.name, cn_pkg: cnPkg, disable_cn: disableCn}),
+  });
+  (res.logs || []).forEach(log);
+  if (!res.ok && res.error) log('Ошибка: ' + res.error);
+  if (res.snapshot_id) log(`Создан снимок для отката: ${res.snapshot_id}`);
+  refreshAll();
+}
+
+// --- MASS NOTIFICATIONS & BATTERY ---
+function getNotifyApps() {
+  if (!STATE.packages) return [];
+  const q = document.getElementById('notifySearch').value.trim().toLowerCase();
+  return STATE.packages.user_apps.filter(a => !q || a.pkg.toLowerCase().includes(q));
+}
+function renderNotify() {
+  const list = document.getElementById('notifyList');
+  const apps = getNotifyApps();
+  if (!apps.length) {
+    list.innerHTML = '<div class="card muted">Пользовательских приложений не найдено.</div>';
+    return;
+  }
+  list.innerHTML = apps.map(a => `
+    <label class="row">
+      <div class="row-left">
+        <input type="checkbox" ${STATE.selectedNotify.has(a.pkg)?'checked':''} onchange="toggleSet('selectedNotify','${a.pkg}',this.checked)">
+        <div>
+          <div class="row-title">${a.pkg}</div>
+        </div>
+      </div>
+      <div class="row-meta">
+        ${a.important ? '<span class="badge imp">Важное</span>' : ''}
+        ${a.doze_whitelisted ? '<span class="badge enabled">Doze: Без ограничений</span>' : '<span class="badge">Doze: Стандарт</span>'}
+      </div>
+    </label>
+  `).join('');
+}
+function selectNotify(mode) {
+  STATE.selectedNotify.clear();
+  if (mode === 'all') getNotifyApps().forEach(a => STATE.selectedNotify.add(a.pkg));
+  if (mode === 'important') getNotifyApps().forEach(a => { if (a.important) STATE.selectedNotify.add(a.pkg); });
+  renderNotify();
+}
+async function applyNotify(action) {
+  const pkgs = Array.from(STATE.selectedNotify);
+  if (!pkgs.length) return log('Выберите приложения во вкладке «Уведомления и Батарея».');
+  log(`Применяю ${action} для ${pkgs.length} приложений...`);
+  const res = await api('/api/notify_battery', {
+    method:'POST', headers:{'Content-Type':'application/json'},
+    body: JSON.stringify({packages: pkgs, action}),
+  });
+  if (!res.ok) return log('Ошибка: ' + res.error);
+  (res.logs || []).forEach(log);
+  if (res.snapshot_id) log(`Создан снимок для отката: ${res.snapshot_id}`);
+  refreshAll();
+}
+
+// --- PRESETS ---
+async function runPreset(preset) {
+  log(`Запуск профиля глобализации: ${preset}...`);
+  const res = await api('/api/preset', {
+    method:'POST', headers:{'Content-Type':'application/json'},
+    body: JSON.stringify({preset}),
+  });
+  if (!res.ok) return log('Ошибка: ' + res.error);
+  (res.logs || []).forEach(log);
+  if (res.snapshot_id) log(`Профиль завершён. Снимок для отката: ${res.snapshot_id}`);
+  refreshAll();
+}
+
+// --- SNAPSHOTS ---
+function renderSnapshots() {
+  const list = document.getElementById('snapshotsList');
+  const snaps = STATE.status?.snapshots || [];
+  if (!snaps.length) {
+    list.innerHTML = '<div class="card muted">Снимков пока нет — они создаются автоматически при любом изменении.</div>';
+    return;
+  }
+  list.innerHTML = snaps.map(s => `
+    <div class="row">
+      <div>
+        <div class="row-title">${s.id}</div>
+        <div class="row-sub">${s.created_at} · ${s.model} · Операций: ${s.count}</div>
+      </div>
+      <div class="row-meta">
+        <button class="btn sm" onclick="inspectSnapshot('${s.id}')">Детали</button>
+        <button class="btn primary sm" onclick="rollbackSnapshot('${s.id}')">Откатить снимок</button>
+      </div>
+    </div>
+  `).join('');
+}
+
+async function inspectSnapshot(id) {
+  const res = await api('/api/snapshot/' + encodeURIComponent(id));
+  if (!res.ok) return log('Ошибка: ' + res.error);
+  log(`=== Снимок ${id} (${res.snapshot.actions.length} операций) ===`);
+  res.snapshot.actions.forEach(a => log(`  • [${a.kind}] ${a.target} — ${a.note}`));
+}
+
+async function rollbackSnapshot(id) {
+  log(`Откатываю снимок ${id}...`);
+  const res = await api('/api/rollback', {
+    method:'POST', headers:{'Content-Type':'application/json'},
+    body: JSON.stringify({snap_id: id}),
+  });
+  if (!res.ok) return log('Ошибка отката: ' + res.error);
+  (res.logs || []).forEach(log);
+  log(`Откат завершён (возвращено операций: ${res.reverted}).`);
+  refreshAll();
+}
+
+// --- GLOBAL COLOROS 17 APK PACK ---
+function getFilteredGlobalPack() {
+  const list = STATE.status?.global_pack || [];
+  const q = (document.getElementById('globalPackSearch')?.value || '').trim().toLowerCase();
+  const cat = document.getElementById('globalPackCat')?.value || 'all';
+  return list.filter(it => {
+    if (cat !== 'all' && it.category !== cat) return false;
+    if (q && !it.file.toLowerCase().includes(q) && !it.package.toLowerCase().includes(q) && !(it.title || '').toLowerCase().includes(q)) return false;
+    return true;
+  });
+}
+function renderGlobalPack() {
+  const box = document.getElementById('globalPackList');
+  const sub = document.getElementById('globalPackSub');
+  const all = STATE.status?.global_pack || [];
+  if (!all.length) {
+    sub.textContent = 'Идёт извлечение пака Global ColorOS 17 (или папка global_apks/ пуста). Нажмите «Обновить» после завершения.';
+    box.innerHTML = '<div class="muted">Пока нет извлечённых APK в global_apks/.</div>';
+    return;
+  }
+  sub.textContent = `Доступно ${all.length} Global ColorOS 17 APK (для родных приложений с одинаковым package используйте «Системная замена (Root Overlay ZIP)»).`;
+  const items = getFilteredGlobalPack();
+  box.innerHTML = items.map(it => `
+    <label class="row">
+      <div class="row-left">
+        <input type="checkbox" ${STATE.selectedGlobalPack.has(it.file)?'checked':''} onchange="toggleSet('selectedGlobalPack','${it.file}',this.checked)">
+        <div>
+          <div class="row-title">${it.title || it.file} <span class="muted" style="font-weight:400">(${it.package})</span></div>
+          <div class="row-sub">${it.file} · ${it.size_mb} MB · путь: /${it.orig_rel_path || ''}</div>
+        </div>
+      </div>
+      <div class="row-meta">
+        <span class="badge ${it.category==='google'?'imp':it.category==='coloros'?'enabled':''}">${it.category==='google'?'Google':it.category==='coloros'?'ColorOS Global':'Прочее'}</span>
+      </div>
+    </label>
+  `).join('');
+}
+function selectAllGlobalPack(val) {
+  STATE.selectedGlobalPack.clear();
+  if (val) getFilteredGlobalPack().forEach(it => STATE.selectedGlobalPack.add(it.file));
+  renderGlobalPack();
+}
+function selectRecommendedGlobalPack() {
+  const rec = new Set(['com.oplus.calendar','com.coloros.weather2','com.coloros.weather.service','com.coloros.alarmclock','com.coloros.calculator','com.coloros.note','com.coloros.filemanager','com.coloros.soundrecorder','com.coloros.compass2','com.coloros.smartsidebar','com.oppo.quicksearchbox','com.coloros.assistantscreen','com.heytap.browser','com.oplus.translator','com.oplus.ocrscanner']);
+  STATE.selectedGlobalPack.clear();
+  (STATE.status?.global_pack || []).forEach(it => { if (rec.has(it.package)) STATE.selectedGlobalPack.add(it.file); });
+  renderGlobalPack();
+}
+async function installGlobalPack(mode) {
+  const files = Array.from(STATE.selectedGlobalPack);
+  if (!files.length) return log('Выберите хотя бы один Global APK из списка.');
+  log(`Запускаю ${mode==='root_overlay'?'системную замену (Root Overlay ZIP)':'ADB-установку'} для ${files.length} Global APK...`);
+  const res = await api('/api/install_global_pack', {
+    method:'POST', headers:{'Content-Type':'application/json'},
+    body: JSON.stringify({files, mode, disable_cn: document.getElementById('gpDisableCn')?.checked || false}),
+  });
+  (res.logs || []).forEach(log);
+  if (!res.ok && res.error) log('Ошибка: ' + res.error);
+  if (res.snapshot_id) log(`Создан снимок для отката: ${res.snapshot_id}`);
+  refreshAll();
+}
+
+// --- SYNC & CHANGED PARAMETERS ---
+function renderSyncAndChanged() {
+  const st = STATE.status?.sync_state || {};
+  const changed = STATE.status?.changed_params || [];
+  const sub = document.getElementById('syncStatusText');
+  if (sub) {
+    const last = st.last_sync ? `Последняя синхронизация: ${st.last_sync}` : 'Ещё не синхронизировано с телефоном';
+    sub.textContent = `${last} · Снимков: ${st.total_snapshots || (STATE.status?.snapshots?.length || 0)} · Изменённых параметров: ${changed.length}`;
+  }
+  const box = document.getElementById('changedParamsList');
+  if (!box) return;
+  if (!changed.length) {
+    box.innerHTML = '<div class="muted">Изменённые параметры пока не зафиксированы (или нажмите «Синхронизировать сейчас», чтобы подтянуть историю с телефона).</div>';
+    return;
+  }
+  const KIND_LABEL = {
+    setting: 'Настройка',
+    pkg_disable: 'Отключён пакет',
+    pkg_remove: 'Удалён пакет',
+    pkg_install: 'Установлен APK',
+    notify: 'Уведомления',
+    battery: 'Батарея/Doze',
+    role: 'Роль по умолчанию',
+    root_mount: 'Root mount',
+  };
+  box.innerHTML = changed.slice(0, 120).map(ch => `
+    <div class="row">
+      <div class="row-left">
+        <div>
+          <div class="row-title">${ch.target} <span class="muted" style="font-weight:400">— ${ch.note || ''}</span></div>
+          <div class="row-sub">Было: ${JSON.stringify(ch.before || {})} → Стало: ${JSON.stringify(ch.after || {})} · ${ch.created_at || ''} (${ch.source || 'pc'})</div>
+        </div>
+      </div>
+      <div class="row-meta">
+        <span class="badge enabled">${KIND_LABEL[ch.kind] || ch.kind}</span>
+      </div>
+    </div>
+  `).join('');
+}
+async function syncWithPhone() {
+  log('Синхронизирую снимки и изменённые параметры ПК ↔ Телефон...');
+  const res = await api('/api/sync', {method:'POST', headers:{'Content-Type':'application/json'}, body:'{}'});
+  (res.logs || []).forEach(log);
+  if (!res.ok && res.error) log('Ошибка: ' + res.error);
+  refreshAll();
+}
+
+// --- ROOT PATCHES & BUNDLED TOOLS ---
+function renderBundled() {
+  const box = document.getElementById('bundledList');
+  const items = STATE.status?.bundled_files || [];
+  if (!items.length) {
+    box.innerHTML = '<div class="muted">В папке bundled_apks/ пока пусто.</div>';
+    return;
+  }
+  box.innerHTML = items.map(f => `
+    <div class="row">
+      <div>
+        <div class="row-title">${f.name}</div>
+        <div class="row-sub">${f.kind.toUpperCase()} · ${f.size_mb} MB</div>
+      </div>
+      <button class="btn sm ${f.kind==='zip'?'amber':'green'}" onclick="installBundled('${f.name}')">${f.kind==='zip'?'Установить модуль':'Установить APK'}</button>
+    </div>
+  `).join('');
+}
+
+async function installBundled(filename) {
+  log(`Устанавливаю ${filename}...`);
+  const res = await api('/api/install_bundled', {
+    method:'POST', headers:{'Content-Type':'application/json'},
+    body: JSON.stringify({filename}),
+  });
+  (res.logs || []).forEach(log);
+  if (!res.ok && res.error) log('Ошибка: ' + res.error);
+  if (res.snapshot_id) log(`Создан снимок для отката: ${res.snapshot_id}`);
+  refreshAll();
+}
+
+async function buildRootPatch(installNow) {
+  log('Собираю ColorOS-Globalizer-RootPatch.zip...');
+  const res = await api('/api/root_patch_build', {
+    method:'POST', headers:{'Content-Type':'application/json'},
+    body: JSON.stringify({
+      include_gms: document.getElementById('rpGms').checked,
+      include_discover: document.getElementById('rpDiscover').checked,
+      include_global_doze: document.getElementById('rpGlobalDoze').checked,
+      include_global_features: document.getElementById('rpGlobalFeatures').checked,
+      include_desktop: document.getElementById('rpDesktop').checked,
+      include_carrier: document.getElementById('rpCarrier').checked,
+      install_now: installNow,
+    }),
+  });
+  (res.logs || []).forEach(log);
+  if (!res.ok && res.error) log('Ошибка: ' + res.error);
+  refreshAll();
+}
+
+async function scanGlobalFolder() {
+  const path = document.getElementById('globalFolderInput').value.trim();
+  if (!path) return log('Укажите путь к папке или ZIP с Global ColorOS/OxygenOS APK.');
+  log(`Сканирую ${path}...`);
+  const res = await api('/api/scan_global_folder', {
+    method:'POST', headers:{'Content-Type':'application/json'},
+    body: JSON.stringify({path}),
+  });
+  if (!res.ok) return log('Ошибка: ' + res.error);
+  (res.logs || []).forEach(log);
+  (res.found || []).forEach(item => {
+    STATE.uploadedApks[item.pair_id] = item;
+    log(`  • ${item.package} → ${item.name} (${item.size_mb} MB)`);
+  });
+  renderApkPairs();
+}
+
+async function pullGlobalFromPhone() {
+  log('Вытягиваю установленные Global APK с подключённого устройства...');
+  const res = await api('/api/pull_global_apks', {method:'POST', headers:{'Content-Type':'application/json'}, body:'{}'});
+  if (!res.ok) return log('Ошибка: ' + res.error);
+  (res.logs || []).forEach(log);
+  refreshAll();
+}
+
+function toggleSet(key, val, checked) {
+  if (checked) STATE[key].add(val); else STATE[key].delete(val);
+}
+
+refreshAll();
+</script>
+</body>
+</html>

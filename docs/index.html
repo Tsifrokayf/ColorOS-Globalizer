@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>ColorOS Globalizer — Глобализация ColorOS 17 (ПК + Android)</title>
+  <style>
+    :root {
+      --bg: #0b0d12;
+      --card: #131722;
+      --border: rgba(255,255,255,.08);
+      --text: #f1f5f9;
+      --muted: #94a3b8;
+      --accent: #e11d48;
+      --green: #22c55e;
+      --blue: #3b82f6;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Inter", sans-serif;
+      background: radial-gradient(circle at 20% 0%, rgba(225,29,72,.14), transparent 45%),
+                  radial-gradient(circle at 80% 10%, rgba(59,130,246,.12), transparent 40%), var(--bg);
+      color: var(--text);
+      line-height: 1.55;
+      min-height: 100vh;
+    }
+    .wrap { max-width: 1040px; margin: 0 auto; padding: 48px 20px 80px; }
+    .hero { text-align: center; padding: 32px 0 48px; }
+    .tag {
+      display: inline-block;
+      font-size: 12px;
+      letter-spacing: .06em;
+      text-transform: uppercase;
+      color: #fda4af;
+      background: rgba(225,29,72,.14);
+      border: 1px solid rgba(225,29,72,.35);
+      padding: 5px 12px;
+      border-radius: 999px;
+      margin-bottom: 16px;
+    }
+    h1 { font-size: clamp(32px, 5vw, 52px); font-weight: 800; letter-spacing: -.03em; margin-bottom: 14px; }
+    .lead { max-width: 700px; margin: 0 auto 28px; font-size: 17px; color: var(--muted); }
+    .cta { display: flex; flex-wrap: wrap; gap: 12px; justify-content: center; }
+    .btn {
+      display: inline-flex; align-items: center; gap: 8px;
+      padding: 13px 22px; border-radius: 12px; font-weight: 600; font-size: 15px;
+      text-decoration: none; color: #fff; border: 1px solid var(--border);
+      background: var(--card); transition: transform .15s, border-color .15s;
+    }
+    .btn:hover { transform: translateY(-2px); border-color: rgba(255,255,255,.25); }
+    .btn.primary { background: var(--accent); border-color: var(--accent); }
+    .btn.green { background: #16a34a; border-color: #16a34a; }
+    .stats {
+      display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+      gap: 14px; margin: 36px 0 44px;
+    }
+    .stat {
+      background: var(--card); border: 1px solid var(--border);
+      border-radius: 16px; padding: 20px; text-align: center;
+    }
+    .stat-num { font-size: 30px; font-weight: 800; color: #fff; }
+    .stat-lbl { font-size: 13px; color: var(--muted); margin-top: 4px; }
+    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(290px, 1fr)); gap: 16px; }
+    .card {
+      background: var(--card); border: 1px solid var(--border);
+      border-radius: 16px; padding: 22px;
+    }
+    .card h3 { font-size: 17px; margin-bottom: 8px; }
+    .card p { font-size: 14px; color: var(--muted); }
+    .section-title { font-size: 24px; font-weight: 700; margin: 48px 0 18px; }
+    pre {
+      background: #090b10; border: 1px solid var(--border); border-radius: 12px;
+      padding: 16px; overflow-x: auto; font-size: 13.5px; color: #cbd5e1;
+    }
+    footer { text-align: center; margin-top: 64px; font-size: 13px; color: var(--muted); }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header class="hero">
+      <span class="tag">ColorOS 17 · OnePlus / OPPO / Realme</span>
+      <h1>ColorOS Globalizer</h1>
+      <p class="lead">Безопасная, системлес и полностью обратимая глобализация китайской ColorOS 17. Работает как локальный веб-инструмент на ПК (ADB) и как автономное Android-приложение с синхронизацией бэкапов и подгрузкой Global APK с GitHub.</p>
+      <div class="cta">
+        <a class="btn primary" href="../releases/latest">Скачать Android APK (v1.0.0)</a>
+        <a class="btn green" href="../releases/tag/v17.0.1.203">Пак Global ColorOS 17 APK</a>
+        <a class="btn" href="../blob/main/GUIDE_UNLOCK_AND_GLOBAL.md">Гайд по разблокировке</a>
+      </div>
+    </header>
+
+    <section class="stats">
+      <div class="stat"><div class="stat-num">288</div><div class="stat-lbl">Global ColorOS 17 + Google APK</div></div>
+      <div class="stat"><div class="stat-num">1 клик</div><div class="stat-lbl">Замена CN → Global + Overlay ZIP</div></div>
+      <div class="stat"><div class="stat-num">100%</div><div class="stat-lbl">Системлес и обратимый откат</div></div>
+      <div class="stat"><div class="stat-num">ПК ↔ Телефон</div><div class="stat-lbl">Синхронизация бэкапов и настроек</div></div>
+    </section>
+
+    <h2 class="section-title">Ключевые возможности</h2>
+    <section class="grid">
+      <div class="card">
+        <h3>Полный пак Global ColorOS 17</h3>
+        <p>Родной глобальный Календарь, Погода, Часы, Калькулятор, Заметки, Файлы, Диктофон, Компас, Боковая панель, Глобальный поиск, Shelf, Браузер, Переводчик, OCR и 48 Google-сервисов. Подгрузка по требованию с GitHub Releases.</p>
+      </div>
+      <div class="card">
+        <h3>Конструктор Root-модулей</h3>
+        <p>Собирает KernelSU-Next / Magisk / APatch модули: Global GMS Unlock, Google Discover (REGION_NAME=IN), официальный Global Doze Whitelist (+ Telegram/Gmail), Global App Features (ru-RU AI + 5G SA), Desktop Mode и VoLTE/VoWiFi.</p>
+      </div>
+      <div class="card">
+        <h3>Подготовка к Deep Testing</h3>
+        <p>Пресет в один клик восстанавливает все CN-сервисы аккаунта HeyTap/OPPO/OTA, необходимые для подачи заявки на разблокировку загрузчика, и ставит проверенный DeepTesting.apk.</p>
+      </div>
+      <div class="card">
+        <h3>Уведомления и Doze для всех</h3>
+        <p>Массово выдаёт POST_NOTIFICATIONS, AppOps и добавляет все пользовательские приложения в белый список Doze — больше никаких пропущенных пушей в мессенджерах и банках.</p>
+      </div>
+      <div class="card">
+        <h3>Синхронизация ПК ↔ Android</h3>
+        <p>Все снимки (Snapshots) и сводка изменённых параметров («Было → Стало») двусторонне синхронизируются между ПК-утилитой и Android-приложением. Откат любой операции в 1 клик.</p>
+      </div>
+      <div class="card">
+        <h3>Умный обход конфликтов</h3>
+        <p>Автоматически обрабатывает INSTALL_FAILED_CONFLICTING_PROVIDER, а для системных APK с другой подписью собирает системлес Root Overlay ZIP без модификации разделов.</p>
+      </div>
+    </section>
+
+    <h2 class="section-title">Быстрый запуск ПК-версии</h2>
+    <pre>git clone https://github.com/OWNER/ColorOS-Globalizer.git
+cd ColorOS-Globalizer
+python3 server.py
+# Откройте http://127.0.0.1:8767</pre>
+
+    <footer>ColorOS Globalizer · Systemless &amp; Reversible Global Suite for ColorOS 17</footer>
+  </div>
+</body>
+</html>
