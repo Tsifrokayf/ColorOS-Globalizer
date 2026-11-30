@@ -769,6 +769,21 @@ class AdbClient:
         "ColorOS-Globalizer-1.0.0.apk": ("apk", "com.kostubet.globalizer"),
     }
 
+    def reboot_device(self, mode: str = "soft") -> dict[str, Any]:
+        if mode == "soft":
+            if not self.has_root():
+                return {"ok": False, "logs": ["Для мягкой перезагрузки (Soft Reboot) требуется Root (su)."]}
+            self.su_shell("setprop ctl.restart zygote", timeout=10)
+            return {"ok": True, "logs": ["⚡ Выполняется мягкая перезагрузка (Soft Reboot / ctl.restart zygote)..."]}
+        if mode == "userspace":
+            if self.has_root():
+                self.su_shell("svc power reboot userspace || setprop ctl.restart zygote", timeout=10)
+            else:
+                self.shell_rc("svc", "power", "reboot", "userspace", timeout=10)
+            return {"ok": True, "logs": ["Выполняется перезагрузка Userspace..."]}
+        self._cmd("reboot", timeout=15)
+        return {"ok": True, "logs": ["🔁 Выполняется полная перезагрузка смартфона..."]}
+
     def uninstall_root_module(self, module_id: str) -> dict[str, Any]:
         logs: list[str] = []
         if not self.has_root():

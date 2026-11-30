@@ -801,6 +801,23 @@ object GlobalizerEngine {
         }
     }
 
+    fun rebootDevice(mode: String, onLog: (String) -> Unit) {
+        when (mode) {
+            "soft" -> {
+                onLog("⚡ Мягкая перезагрузка (Soft Reboot / ctl.restart zygote)...")
+                su("setprop ctl.restart zygote")
+            }
+            "userspace" -> {
+                onLog("⚡ Userspace Reboot...")
+                su("svc power reboot userspace || setprop ctl.restart zygote")
+            }
+            else -> {
+                onLog("🔁 Полная перезагрузка смартфона...")
+                su("svc power reboot || reboot")
+            }
+        }
+    }
+
     fun uninstallRootModule(moduleId: String, onLog: (String) -> Unit) {
         val safe = moduleId.replace(Regex("[^A-Za-z0-9._-]"), "")
         if (safe.isBlank()) return

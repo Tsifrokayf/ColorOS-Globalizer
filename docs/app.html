@@ -118,6 +118,8 @@ input[type="text"]:focus{border-color:var(--accent2)}
       <span class="chip warn" id="devChip">Не подключено</span>
       <button class="btn primary" id="btnWebUsb">🔌 Подключить USB (WebUSB)</button>
       <button class="btn sm" id="btnLocalSrv" title="Подключиться к запущенному python3 server.py на 127.0.0.1:8767">🖥 Local 8767</button>
+      <button class="btn sm amber" onclick="rebootPhone('soft')" title="Мягкая перезагрузка Android (как в KernelSU-Next: ctl.restart zygote)">⚡ Мягкий ребут</button>
+      <button class="btn sm" onclick="rebootPhone('full')" title="Полная перезагрузка смартфона">🔁 Ребут</button>
       <button class="btn sm" id="btnRefresh" disabled>🔄 Проверить</button>
     </div>
   </header>
@@ -928,6 +930,24 @@ window.uninstallBundledTool = async (name, isZip, target) => {
   const out = await adbShell(`pm uninstall '${target}' 2>/dev/null || pm uninstall --user 0 '${target}'`);
   log(out.trim() || 'Удалено.');
   await refreshAll();
+};
+
+window.rebootPhone = async (mode) => {
+  if (!ensureConn()) return;
+  const label = mode === 'soft' ? 'Мягкая перезагрузка (Soft Reboot, как в KernelSU)' : 'Полная перезагрузка смартфона';
+  if (!confirm(`${label}?`)) return;
+  if (STATE.mode === 'local') {
+    const r = await fetch(`${LOCAL_BASE}/api/reboot`, {method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({mode})}).then(x=>x.json());
+    (r.logs||[]).forEach(log); return;
+  }
+  if (mode === 'soft') {
+    if (!STATE.hasRoot) return log('Для мягкой перезагрузки (Soft Reboot) требуется Root (su).');
+    log('⚡ Выполняю мягкую перезагрузку (setprop ctl.restart zygote)...');
+    await adbSu('setprop ctl.restart zygote');
+  } else {
+    log('🔁 Выполняю полную перезагрузку смартфона...');
+    await adbShell('svc power reboot || reboot');
+  }
 };
 
 function renderNotify() {

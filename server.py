@@ -495,6 +495,12 @@ class GlobalizerHandler(BaseHTTPRequestHandler):
                 self._send_json(res)
                 return
 
+            if path == "/api/reboot":
+                mode = body.get("mode", "soft")
+                res = client.reboot_device(mode)
+                self._send_json(res)
+                return
+
             if path == "/api/uninstall_root_module":
                 module_id = body.get("module_id", "coloros_globalizer_patch")
                 res = client.uninstall_root_module(module_id)

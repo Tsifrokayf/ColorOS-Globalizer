@@ -76,6 +76,7 @@ fun GlobalizerApp() {
     var notifySearch by remember { mutableStateOf("") }
 
     val context = LocalContext.current
+    var showRebootDialog by remember { mutableStateOf(false) }
     var rpGms by remember { mutableStateOf(true) }
     var rpWearos by remember { mutableStateOf(true) }
     var rpDiscover by remember { mutableStateOf(true) }
@@ -169,6 +170,11 @@ fun GlobalizerApp() {
                             contentPadding = PaddingValues(horizontal = 10.dp, vertical = 2.dp),
                             modifier = Modifier.height(30.dp),
                         ) { Text("☕ Кофе", fontSize = 11.5.sp, fontWeight = FontWeight.Bold) }
+                        OutlinedButton(
+                            onClick = { showRebootDialog = true },
+                            contentPadding = PaddingValues(horizontal = 8.dp, vertical = 2.dp),
+                            modifier = Modifier.height(30.dp),
+                        ) { Text("⚡", fontSize = 12.sp) }
                         OutlinedButton(
                             onClick = { reload(showLog = true) },
                             contentPadding = PaddingValues(horizontal = 10.dp, vertical = 2.dp),
@@ -662,6 +668,41 @@ fun GlobalizerApp() {
                 }
             }
         }
+        }
+        if (showRebootDialog) {
+            AlertDialog(
+                onDismissRequest = { showRebootDialog = false },
+                containerColor = Color(0xFF151821),
+                title = { Text("Перезагрузка устройства", color = Color.White, fontWeight = FontWeight.Bold) },
+                text = {
+                    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                        Text(
+                            "Мягкая перезагрузка (как в KernelSU-Next) перезапускает Android (Zygote + SystemUI + PackageManager) за ~5 сек без полного ребута ядра — применяет bind-mount патчи, Wear OS, 5G SA и Overlay.",
+                            fontSize = 12.5.sp,
+                            color = Color(0xFF94A3B8)
+                        )
+                        Button(
+                            onClick = {
+                                showRebootDialog = false
+                                runAsync("Мягкая перезагрузка") { GlobalizerEngine.rebootDevice("soft", it) }
+                            },
+                            colors = ButtonDefaults.buttonColors(containerColor = Color(0xFFF59E0B), contentColor = Color(0xFF111827)),
+                            modifier = Modifier.fillMaxWidth()
+                        ) { Text("⚡ Мягкая перезагрузка (Soft Reboot)", fontWeight = FontWeight.Bold) }
+                        OutlinedButton(
+                            onClick = {
+                                showRebootDialog = false
+                                runAsync("Полная перезагрузка") { GlobalizerEngine.rebootDevice("full", it) }
+                            },
+                            modifier = Modifier.fillMaxWidth()
+                        ) { Text("🔁 Полная перезагрузка (Reboot)", color = Color.White) }
+                    }
+                },
+                confirmButton = {},
+                dismissButton = {
+                    TextButton(onClick = { showRebootDialog = false }) { Text("Отмена") }
+                }
+            )
         }
     }
 }

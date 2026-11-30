@@ -191,6 +191,8 @@ button.btn.sm{padding:6px 10px;font-size:12px}
       </div>
     </div>
     <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">
+      <button class="btn sm amber" onclick="rebootPhone('soft')" title="Мягкая перезагрузка Android (как в KernelSU-Next: ctl.restart zygote)">⚡ Мягкий ребут</button>
+      <button class="btn sm" onclick="rebootPhone('full')" title="Полная перезагрузка смартфона">🔁 Ребут</button>
       <a class="btn" href="https://pay.cloudtips.ru/p/d783fec6" target="_blank" rel="noopener" style="text-decoration:none;background:linear-gradient(135deg,#f59e0b,#ea580c);border:1px solid #fbbf24;color:#fff;font-weight:700;padding:8px 16px;box-shadow:0 4px 16px rgba(245,158,11,.42);letter-spacing:.2px">☕ Поддержать на кофе</a>
       <div class="device-bar" id="deviceBar">
         <span class="chip warn">Поиск устройства...</span>
@@ -1083,6 +1085,18 @@ async function uninstallRootMod(module_id) {
   (res.logs || []).forEach(log);
   if (!res.ok && res.error) log('Ошибка: ' + res.error);
   refreshAll();
+}
+
+async function rebootPhone(mode) {
+  const label = mode === 'soft' ? 'Мягкая перезагрузка (Soft Reboot, как в KernelSU)' : 'Полная перезагрузка смартфона';
+  if (!confirm(`${label}?`)) return;
+  log(`Выполняю: ${label}...`);
+  const res = await api('/api/reboot', {
+    method:'POST', headers:{'Content-Type':'application/json'},
+    body: JSON.stringify({mode}),
+  });
+  (res.logs || []).forEach(log);
+  if (!res.ok && res.error) log('Ошибка: ' + res.error);
 }
 
 async function buildRootPatch(installNow) {
