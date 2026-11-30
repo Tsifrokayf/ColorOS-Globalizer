@@ -802,7 +802,7 @@ class AdbClient:
             'echo "P_DESK=$(getprop persist.wm.debug.enforce_display_extended_mode 2>/dev/null)"',
             'echo "P_VOLTE=$(getprop persist.dbg.ims_volte_enable 2>/dev/null)"',
             'echo "P_WEAR=$(getprop persist.sys.bluetooth.wearcheck_support 2>/dev/null)"',
-            'echo "FEAT_CN=$(pm list features 2>/dev/null | grep -E "cn\.google\.services|services_updater" | tr "\n" ",")"',
+            r'echo "FEAT_CN=$(pm list features 2>/dev/null | grep -E "cn\.google\.services|services_updater" | tr "\n" ",")"',
             'echo "---ENABLED---"', 'pm list packages -e --user 0 2>/dev/null',
             'echo "---DISABLED---"', 'pm list packages -d --user 0 2>/dev/null',
             'echo "---DOZE---"', 'dumpsys deviceidle whitelist 2>/dev/null',

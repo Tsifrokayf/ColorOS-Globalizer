@@ -20,7 +20,7 @@
 ## Быстрый старт (ПК — macOS / Linux / Windows)
 
 ```bash
-git clone https://github.com/<USERNAME>/ColorOS-Globalizer.git
+git clone https://github.com/Tsifrokayf/ColorOS-Globalizer.git
 cd ColorOS-Globalizer
 python3 server.py
 ```

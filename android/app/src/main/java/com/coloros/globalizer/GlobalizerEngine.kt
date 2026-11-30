@@ -115,7 +115,7 @@ object GlobalizerEngine {
     const val CONFIGS_DIR = "$BASE_DIR/global_configs"
     const val SNAPS_DIR = "$BASE_DIR/snapshots"
     const val SYNC_STATE_FILE = "$BASE_DIR/sync_state.json"
-    const val DEFAULT_GITHUB_MIRROR = "https://github.com/OWNER/ColorOS-Globalizer/releases/download/v17.0.1.203"
+    const val DEFAULT_GITHUB_MIRROR = "https://github.com/Tsifrokayf/ColorOS-Globalizer/releases/download/v17.0.1.203"
 
     val RECOMMENDED_GLOBAL_PKGS = setOf(
         "com.oplus.calendar",
