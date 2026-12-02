@@ -377,9 +377,18 @@ button.btn.sm{padding:6px 10px;font-size:12px}
         </div>
       </div>
       <div class="card">
-        <h2>Встроенный набор (DeepTesting, LSPosed, LuckyTool, AddOn-GoogleNews)</h2>
-        <p style="margin:6px 0 12px">Готовые APK и Root-модули из <code>bundled_apks/</code> — установка в один клик.</p>
-        <div class="list" id="bundledList" style="max-height:280px"></div>
+        <h2>Разлок всех аппаратных LTE/5G бэндов (Qualcomm EFS)</h2>
+        <p style="margin:6px 0 10px">Снимает софтовые ограничения <code>policyman</code> (<code>global_defines.xml</code> → <code>base="hardware"</code>, отключает <code>generic_band_restrictions.xml</code>) напрямую через USB DIAG (<code>libusb</code>) без QPST. Перед записью автоматически создаёт бэкап в <code>snapshots/efs_policyman/original/</code>. Работает на заблокированном загрузчике (Root или FTM).</p>
+        <div id="efsStatusText" style="font-size:12.5px;color:var(--muted);margin-bottom:10px"></div>
+        <div style="display:flex;flex-wrap:wrap;gap:8px">
+          <button class="btn primary" onclick="efsUnlockBands()">Разблокировать все бэнды (EFS)</button>
+          <button class="btn amber" onclick="efsRestoreBands()">Откатить EFS из бэкапа</button>
+        </div>
+      </div>
+      <div class="card">
+        <h2>Встроенный набор модулей и APK (LSPosed, LuckyTool, ASB, Haptic, AOD Hook, bindhosts...)</h2>
+        <p style="margin:6px 0 12px">Готовые Root-модули (KernelSU / Magisk) и APK из <code>bundled_apks/</code> (или автозагрузка с GitHub Releases) — установка в один клик.</p>
+        <div class="list" id="bundledList" style="max-height:380px"></div>
       </div>
     </div>
   </section>
@@ -1028,7 +1037,29 @@ function renderRootLiveStatus() {
 }
 
 // --- ROOT PATCHES & BUNDLED TOOLS ---
+const BUNDLED_DESC = {
+  'DeepTesting.apk': 'Заявка на разблокировку загрузчика OnePlus',
+  'LSPosed-v2.0.2-7668-release.zip': 'LSPosed Zygisk-модуль',
+  'Lsposed-manager.apk': 'Менеджер LSPosed',
+  'LuckyTool_v1.3.4.20950.apk': 'LSPosed-модуль тонкой настройки ColorOS',
+  'Oplus+Assistant+Hook.apk': 'Перехватчик ассистента для Google / Gemini',
+  'AddOn-GoogleNews.zip': 'Модуль Google Discover для лаунчера ColorOS',
+  'ColorOS+AOD+Hook.apk': 'LSPosed-модуль: уведомления любых приложений на AOD',
+  'bindhosts.zip': 'Systemless hosts (блокировка рекламы, KSU/Magisk/APatch)',
+  'ASB-V32.zip': 'AutoSystemBoost V32 — профили производительности и автономности',
+  'volumealert_bypass.zip': 'Отключение предупреждения о высокой громкости в наушниках',
+  'devname.zip': 'Подмена маркетингового имени устройства (OnePlus 15)',
+  'BootAnimation_glitch.zip': 'Кастомная Glitch-анимация загрузки (@oneplusmod, 65 MB)',
+  'HapticControlV1.1.zip': 'Тонкая настройка виброотклика с WebUI (@OnePlusMod)',
+};
+
 function renderBundled() {
+  const efs = STATE.status?.efs_status || {};
+  const efsEl = document.getElementById('efsStatusText');
+  if (efsEl) {
+    efsEl.innerHTML = (efs.libusb_available ? '✅ libusb-1.0 готов' : '⚠️ libusb-1.0 не найден (brew install libusb)')
+      + ' · ' + (efs.has_backup ? '💾 Бэкап EFS сохранён' : 'Бэкап будет создан автоматически перед патчем');
+  }
   const box = document.getElementById('bundledList');
   const items = STATE.status?.bundled_files || [];
   const bStatus = STATE.status?.live_status?.bundled_status || {};
@@ -1038,11 +1069,13 @@ function renderBundled() {
   }
   box.innerHTML = items.map(f => {
     const inst = !!bStatus[f.name];
+    const desc = BUNDLED_DESC[f.name] || '';
+    const sizeTxt = f.cloud ? 'GitHub Release (автозагрузка)' : `${f.size_mb} MB`;
     return `
     <div class="row">
       <div>
         <div class="row-title">${f.name}</div>
-        <div class="row-sub">${f.kind.toUpperCase()} · ${f.size_mb} MB</div>
+        <div class="row-sub">${f.kind.toUpperCase()} · ${sizeTxt}${desc ? ' · ' + desc : ''}</div>
       </div>
       <div class="row-meta">
         <span class="badge ${inst?'enabled':''}">${inst?'Установлен':'Не установлен'}</span>
@@ -1051,6 +1084,24 @@ function renderBundled() {
       </div>
     </div>`;
   }).join('');
+}
+
+async function efsUnlockBands() {
+  if (!confirm('Разблокировать все аппаратные LTE/5G бэнды в EFS модема (policyman)? Перед записью будет создан бэкап.')) return;
+  log('Запуск разлока всех аппаратных LTE/5G бэндов (Qualcomm EFS DIAG)...');
+  const res = await api('/api/efs/unlock_bands', {method:'POST', headers:{'Content-Type':'application/json'}, body:'{}'});
+  (res.logs || []).forEach(log);
+  if (!res.ok && res.error) log('Ошибка: ' + res.error);
+  refreshAll();
+}
+
+async function efsRestoreBands() {
+  if (!confirm('Восстановить оригинальные /policyman/global_defines.xml и policies.xml из бэкапа в EFS модема?')) return;
+  log('Откат EFS policyman из бэкапа...');
+  const res = await api('/api/efs/restore_bands', {method:'POST', headers:{'Content-Type':'application/json'}, body:'{}'});
+  (res.logs || []).forEach(log);
+  if (!res.ok && res.error) log('Ошибка: ' + res.error);
+  refreshAll();
 }
 
 async function installBundled(filename) {

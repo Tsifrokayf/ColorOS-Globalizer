@@ -762,10 +762,17 @@ class AdbClient:
         "LSPosed-v2.0.2-7668-release.zip": ("zip", "zygisk_lsposed"),
         "ColorOS-Globalizer-RootPatch.zip": ("zip", "coloros_globalizer_patch"),
         "ColorOS-Globalizer-GlobalApps.zip": ("zip", "coloros_global_apks_overlay"),
+        "bindhosts.zip": ("zip", "bindhosts"),
+        "ASB-V32.zip": ("zip", "AutoSystemBoost"),
+        "volumealert_bypass.zip": ("zip", "volumealert_bypass"),
+        "devname.zip": ("zip", "changename15"),
+        "BootAnimation_glitch.zip": ("zip", "BootAnimation"),
+        "HapticControlV1.1.zip": ("zip", "HapticControl"),
         "DeepTesting.apk": ("apk", "com.coloros.deeptesting"),
         "Lsposed-manager.apk": ("apk", "org.lsposed.manager"),
         "LuckyTool_v1.3.4.20950.apk": ("apk", "com.luckyzyx.luckytool"),
         "Oplus+Assistant+Hook.apk": ("apk", "com.xdreamllc.oplus"),
+        "ColorOS+AOD+Hook.apk": ("apk", "com.laker.colorosaodhook"),
         "ColorOS-Globalizer-1.0.0.apk": ("apk", "com.kostubet.globalizer"),
     }
 

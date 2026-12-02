@@ -64,6 +64,8 @@ data class BundledFileItem(
     val isZip: Boolean,
     val targetId: String,
     val installed: Boolean,
+    val desc: String = "",
+    val existsLocally: Boolean = true,
 )
 
 data class RootPatchLiveStatus(
@@ -245,11 +247,34 @@ object GlobalizerEngine {
         "LSPosed-v2.0.2-7668-release.zip" to ("zip" to "zygisk_lsposed"),
         "ColorOS-Globalizer-RootPatch.zip" to ("zip" to "coloros_globalizer_patch"),
         "ColorOS-Globalizer-GlobalApps.zip" to ("zip" to "coloros_global_apks_overlay"),
+        "bindhosts.zip" to ("zip" to "bindhosts"),
+        "ASB-V32.zip" to ("zip" to "AutoSystemBoost"),
+        "volumealert_bypass.zip" to ("zip" to "volumealert_bypass"),
+        "devname.zip" to ("zip" to "changename15"),
+        "BootAnimation_glitch.zip" to ("zip" to "BootAnimation"),
+        "HapticControlV1.1.zip" to ("zip" to "HapticControl"),
         "DeepTesting.apk" to ("apk" to "com.coloros.deeptesting"),
         "Lsposed-manager.apk" to ("apk" to "org.lsposed.manager"),
         "LuckyTool_v1.3.4.20950.apk" to ("apk" to "com.luckyzyx.luckytool"),
         "Oplus+Assistant+Hook.apk" to ("apk" to "com.xdreamllc.oplus"),
+        "ColorOS+AOD+Hook.apk" to ("apk" to "com.laker.colorosaodhook"),
         "ColorOS-Globalizer-1.0.0.apk" to ("apk" to "com.kostubet.globalizer"),
+    )
+
+    val BUNDLED_DESCS = mapOf(
+        "DeepTesting.apk" to "Заявка на разблокировку загрузчика OnePlus",
+        "LSPosed-v2.0.2-7668-release.zip" to "LSPosed Zygisk-модуль",
+        "Lsposed-manager.apk" to "Менеджер LSPosed",
+        "LuckyTool_v1.3.4.20950.apk" to "LSPosed-модуль тонкой настройки ColorOS",
+        "Oplus+Assistant+Hook.apk" to "Перехватчик ассистента для Google / Gemini",
+        "ColorOS+AOD+Hook.apk" to "LSPosed-модуль: уведомления любых приложений на AOD",
+        "AddOn-GoogleNews.zip" to "Модуль Google Discover для лаунчера ColorOS",
+        "bindhosts.zip" to "Systemless hosts (блокировка рекламы, KSU/Magisk/APatch)",
+        "ASB-V32.zip" to "AutoSystemBoost V32 — профили производительности и автономности",
+        "HapticControlV1.1.zip" to "Тонкая настройка виброотклика с WebUI (@OnePlusMod)",
+        "volumealert_bypass.zip" to "Отключение предупреждения о высокой громкости в наушниках",
+        "devname.zip" to "Подмена маркетингового имени устройства (OnePlus 15)",
+        "BootAnimation_glitch.zip" to "Кастомная Glitch-анимация загрузки (@oneplusmod, 65 MB)",
     )
 
     fun su(cmd: String): ShellResult {
@@ -483,14 +508,19 @@ object GlobalizerEngine {
     }
 
     private fun loadBundledFiles(enabledPkgs: Set<String>, activeMods: Set<String>): List<BundledFileItem> {
+        val localSizes = mutableMapOf<String, Long>()
         val out = su("for f in '$BUNDLED_DIR'/*; do [ -f \"\$f\" ] && echo \"\$(basename \"\$f\")|\$(stat -c%s \"\$f\" 2>/dev/null || echo 0)\"; done").output
-        if (out.isBlank()) return emptyList()
-        return out.lines().mapNotNull { line ->
+        for (line in out.lines()) {
             val parts = line.split("|")
-            if (parts.size != 2) return@mapNotNull null
+            if (parts.size != 2) continue
             val name = parts[0].trim()
-            if (!name.endsWith(".apk", true) && !name.endsWith(".zip", true)) return@mapNotNull null
-            val sz = (parts[1].trim().toLongOrNull() ?: 0L) / (1024.0 * 1024.0)
+            if (!name.endsWith(".apk", true) && !name.endsWith(".zip", true)) continue
+            localSizes[name] = parts[1].trim().toLongOrNull() ?: 0L
+        }
+        val allNames = (localSizes.keys + BUNDLED_DESCS.keys).sorted()
+        return allNames.map { name ->
+            val bytes = localSizes[name]
+            val sz = (bytes ?: 0L) / (1024.0 * 1024.0)
             val isZip = name.endsWith(".zip", true)
             val target = BUNDLED_TARGETS[name]
             val targetId = target?.second ?: ""
@@ -506,6 +536,8 @@ object GlobalizerEngine {
                 isZip = isZip,
                 targetId = targetId,
                 installed = installed,
+                desc = BUNDLED_DESCS[name] ?: "",
+                existsLocally = bytes != null && bytes > 100L,
             )
         }
     }
@@ -792,13 +824,44 @@ object GlobalizerEngine {
     }
 
     fun installBundledFile(item: BundledFileItem, onLog: (String) -> Unit) {
+        var path = item.path
+        if (!item.existsLocally) {
+            val url = "https://github.com/Tsifrokayf/ColorOS-Globalizer/releases/download/v1.0.0/${item.name}"
+            onLog("Скачиваю ${item.name} с GitHub Releases...")
+            try {
+                val tmp = File.createTempFile("cg_dl_", if (item.isZip) ".zip" else ".apk")
+                val conn = java.net.URL(url).openConnection() as java.net.HttpURLConnection
+                conn.connectTimeout = 20000
+                conn.readTimeout = 120000
+                conn.instanceFollowRedirects = true
+                conn.setRequestProperty("User-Agent", "ColorOS-Globalizer/1.1")
+                if (conn.responseCode != 200) {
+                    onLog("Ошибка скачивания ${item.name}: HTTP ${conn.responseCode}")
+                    tmp.delete()
+                    return
+                }
+                conn.inputStream.use { inp -> tmp.outputStream().use { out -> inp.copyTo(out) } }
+                su("mkdir -p '$BUNDLED_DIR' && cp -f '${tmp.absolutePath}' '$path'")
+                tmp.delete()
+                onLog("Скачано: ${item.name}")
+            } catch (e: Exception) {
+                onLog("Ошибка скачивания ${item.name}: ${e.message}")
+                return
+            }
+        }
         if (item.isZip) {
-            flashModulePath(item.path, item.name, onLog)
+            flashModulePath(path, item.name, onLog)
         } else {
             val tmp = "/data/local/tmp/cg_bundled.apk"
-            val r = su("cp -f '${item.path}' '$tmp' && pm install -r -g '$tmp'; RC=${'$'}?; rm -f '$tmp'; exit ${'$'}RC")
+            val r = su("cp -f '$path' '$tmp' && pm install -r -g '$tmp'; RC=${'$'}?; rm -f '$tmp'; exit ${'$'}RC")
             onLog("${item.name}: ${r.output}")
         }
+    }
+
+    fun setDiagMode(enable: Boolean, onLog: (String) -> Unit) {
+        val cfg = if (enable) "diag,adb" else "adb"
+        val r = su("setprop sys.usb.config $cfg && getprop sys.usb.config")
+        onLog(if (enable) "Qualcomm USB DIAG включён (${r.output}). Подключите телефон к ПК / WebUSB для разлока LTE/5G бэндов." else "USB возвращён в штатный режим (${r.output}).")
     }
 
     fun rebootDevice(mode: String, onLog: (String) -> Unit) {

@@ -16,7 +16,7 @@ from pathlib import Path
 BASE_DIR = Path(__file__).resolve().parent
 sys.path.insert(0, str(BASE_DIR))
 
-from core import adb, catalog, rollback, root_module, sync as sync_mod  # noqa: E402
+from core import adb, catalog, efs_unlock, rollback, root_module, sync as sync_mod  # noqa: E402
 
 WEB_DIR = BASE_DIR / "web"
 APK_CACHE = BASE_DIR / "apk_cache"
@@ -131,9 +131,18 @@ class GlobalizerHandler(BaseHTTPRequestHandler):
                     "snapshots": (sync_mod.sync_with_phone(client) if client.serial else None) and rollback.list_snapshots() or rollback.list_snapshots(),
                     "cached_apks": sorted(p.name for p in APK_CACHE.glob("*.apk")),
                     "bundled_files": [
-                        {"name": p.name, "size_mb": round(p.stat().st_size / (1024 * 1024), 2), "kind": p.suffix.lower().lstrip(".")}
-                        for p in sorted(BUNDLED_DIR.iterdir()) if p.is_file() and p.suffix.lower() in (".apk", ".zip")
+                        {
+                            "name": name,
+                            "size_mb": round((BUNDLED_DIR / name).stat().st_size / (1024 * 1024), 2) if (BUNDLED_DIR / name).is_file() else 0,
+                            "kind": Path(name).suffix.lower().lstrip("."),
+                            "cloud": not (BUNDLED_DIR / name).is_file(),
+                        }
+                        for name in sorted(
+                            {p.name for p in BUNDLED_DIR.iterdir() if p.is_file() and p.suffix.lower() in (".apk", ".zip")}
+                            | {k for k in adb.AdbClient.BUNDLED_TARGETS if not k.startswith("ColorOS-Globalizer-")}
+                        )
                     ],
+                    "efs_status": efs_unlock.get_efs_status(),
                     "unlock_services": [{"pkg": pkg, "title": title} for pkg, title in catalog.UNLOCK_ACCOUNT_SERVICES],
                     "global_pack": root_module.list_global_pack(),
                     "sync_state": sync_mod.read_sync_state(),
@@ -504,6 +513,16 @@ class GlobalizerHandler(BaseHTTPRequestHandler):
             if path == "/api/uninstall_root_module":
                 module_id = body.get("module_id", "coloros_globalizer_patch")
                 res = client.uninstall_root_module(module_id)
+                self._send_json(res)
+                return
+
+            if path == "/api/efs/unlock_bands":
+                res = efs_unlock.unlock_all_bands(client)
+                self._send_json(res)
+                return
+
+            if path == "/api/efs/restore_bands":
+                res = efs_unlock.restore_efs_bands(client)
                 self._send_json(res)
                 return
 

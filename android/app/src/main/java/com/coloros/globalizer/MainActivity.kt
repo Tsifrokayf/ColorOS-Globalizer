@@ -523,14 +523,36 @@ fun GlobalizerApp() {
                                 }
                             }
                         }
-                        item { Text("Встроенные APK и ZIP-модули (bundled_apks/)", fontWeight = FontWeight.Bold, color = Color.White, modifier = Modifier.padding(top = 4.dp)) }
+                        item {
+                            Surface(shape = RoundedCornerShape(12.dp), color = MaterialTheme.colorScheme.surface, modifier = Modifier.fillMaxWidth()) {
+                                Column(modifier = Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                                    Text("Разлок всех LTE/5G бэндов (Qualcomm EFS DIAG)", fontWeight = FontWeight.Bold, color = Color.White, fontSize = 14.sp)
+                                    Text("Переключает USB в режим diag,adb для патча policyman (global_defines.xml → hardware) через ПК-версию Globalizer или WebUSB без QPST.", fontSize = 11.5.sp, color = Color(0xFF94A3B8))
+                                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.fillMaxWidth()) {
+                                        Button(
+                                            onClick = { runAsync("Включение USB DIAG") { GlobalizerEngine.setDiagMode(true, it) } },
+                                            modifier = Modifier.weight(1f),
+                                            contentPadding = PaddingValues(horizontal = 8.dp, vertical = 4.dp),
+                                        ) { Text("Включить DIAG", fontSize = 11.5.sp) }
+                                        OutlinedButton(
+                                            onClick = { runAsync("Возврат USB ADB") { GlobalizerEngine.setDiagMode(false, it) } },
+                                            modifier = Modifier.weight(1f),
+                                            contentPadding = PaddingValues(horizontal = 8.dp, vertical = 4.dp),
+                                        ) { Text("Вернуть ADB", fontSize = 11.5.sp) }
+                                    }
+                                }
+                            }
+                        }
+                        item { Text("Встроенные модули и APK (GitHub / bundled_apks/)", fontWeight = FontWeight.Bold, color = Color.White, modifier = Modifier.padding(top = 4.dp)) }
                         items(live?.bundledFiles ?: emptyList()) { b ->
                             Surface(shape = RoundedCornerShape(10.dp), color = MaterialTheme.colorScheme.surface, modifier = Modifier.fillMaxWidth()) {
                                 Column(modifier = Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
                                     Row(verticalAlignment = Alignment.CenterVertically) {
                                         Column(modifier = Modifier.weight(1f)) {
                                             Text(b.name, fontSize = 13.sp, fontWeight = FontWeight.SemiBold, color = Color.White)
-                                            Text("${b.sizeMb} MB · ${if (b.isZip) "Root ZIP-модуль" else "Android APK"}", fontSize = 11.sp, color = Color(0xFF94A3B8))
+                                            val szTxt = if (b.existsLocally) "${b.sizeMb} MB" else "GitHub Release"
+                                            Text("$szTxt · ${if (b.isZip) "Root ZIP-модуль" else "Android APK"}", fontSize = 11.sp, color = Color(0xFF94A3B8))
+                                            if (b.desc.isNotBlank()) Text(b.desc, fontSize = 11.sp, color = Color(0xFFCBD5E1))
                                         }
                                         StatusPill(if (b.installed) "Установлен" else "Не стоит", b.installed)
                                     }

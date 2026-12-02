@@ -265,9 +265,17 @@ input[type="text"]:focus{border-color:var(--accent2)}
         </div>
       </div>
       <div class="card">
-        <h2>Инструменты из GitHub Release v1.0.0</h2>
+        <h2>Разлок всех аппаратных LTE/5G бэндов (Qualcomm EFS)</h2>
+        <p style="margin-bottom:10px">Снимает софтовые ограничения <code>policyman</code> (<code>global_defines.xml</code> → <code>base="hardware"</code>, отключает <code>generic_band_restrictions.xml</code>). Работает как через локальный сервер ПК (<code>libusb</code>), так и напрямую из браузера по <b>WebUSB DIAG</b> — перед записью сохраняет бэкап оригинальных XML.</p>
+        <div style="display:flex;flex-wrap:wrap;gap:8px">
+          <button class="btn primary" onclick="efsUnlockBandsWeb()">Разблокировать все бэнды (EFS)</button>
+          <button class="btn amber" onclick="efsRestoreBandsWeb()">Откатить EFS (через ПК-сервер)</button>
+        </div>
+      </div>
+      <div class="card">
+        <h2>Инструменты и модули из GitHub Release v1.0.0</h2>
         <p style="margin-bottom:10px">Установка на подключённый смартфон или прямое скачивание.</p>
-        <div class="list" id="toolsList" style="max-height:300px"></div>
+        <div class="list" id="toolsList" style="max-height:360px"></div>
       </div>
     </div>
   </section>
@@ -443,7 +451,14 @@ const BUNDLED_TOOLS = [
   {name:'Lsposed-manager.apk',desc:'Менеджер LSPosed',isZip:false,target:'org.lsposed.manager'},
   {name:'LuckyTool_v1.3.4.20950.apk',desc:'LSPosed-модуль тонкой настройки ColorOS',isZip:false,target:'com.luckyzyx.luckytool'},
   {name:'Oplus+Assistant+Hook.apk',desc:'Перехватчик ассистента для Google/Gemini',isZip:false,target:'com.xdreamllc.oplus'},
+  {name:'ColorOS+AOD+Hook.apk',desc:'LSPosed-модуль: уведомления любых приложений на AOD',isZip:false,target:'com.laker.colorosaodhook'},
   {name:'AddOn-GoogleNews.zip',desc:'Модуль Google Discover для лаунчера ColorOS',isZip:true,target:'GoogleNewsOnCOS16'},
+  {name:'bindhosts.zip',desc:'Systemless hosts (блокировка рекламы, KSU/Magisk/APatch)',isZip:true,target:'bindhosts'},
+  {name:'ASB-V32.zip',desc:'AutoSystemBoost V32 — профили производительности и автономности',isZip:true,target:'AutoSystemBoost'},
+  {name:'HapticControlV1.1.zip',desc:'Тонкая настройка виброотклика с WebUI (@OnePlusMod)',isZip:true,target:'HapticControl'},
+  {name:'volumealert_bypass.zip',desc:'Отключение предупреждения о высокой громкости в наушниках',isZip:true,target:'volumealert_bypass'},
+  {name:'devname.zip',desc:'Подмена маркетингового имени устройства (OnePlus 15)',isZip:true,target:'changename15'},
+  {name:'BootAnimation_glitch.zip',desc:'Кастомная Glitch-анимация загрузки (@oneplusmod, 65 MB)',isZip:true,target:'BootAnimation'},
 ];
 
 const STATE = {
@@ -1276,6 +1291,169 @@ window.rollbackSnap = async (id, path) => {
   }
   log(`Откат снимка ${id} завершён.`);
   await refreshAll();
+};
+
+// --- QUALCOMM EFS2 DIAG BANDS UNLOCK (Local server OR direct WebUSB DIAG) ---
+function _crc16Hdlc(bytes) {
+  let crc = 0xFFFF;
+  for (const b of bytes) {
+    crc ^= b;
+    for (let i = 0; i < 8; i++) crc = (crc & 1) ? ((crc >>> 1) ^ 0x8408) : (crc >>> 1);
+  }
+  return crc ^ 0xFFFF;
+}
+function _hdlcEnc(payload) {
+  const crc = _crc16Hdlc(payload);
+  const raw = new Uint8Array(payload.length + 2);
+  raw.set(payload); raw[payload.length] = crc & 0xFF; raw[payload.length + 1] = (crc >>> 8) & 0xFF;
+  const out = [];
+  for (const b of raw) { if (b === 0x7E || b === 0x7D) { out.push(0x7D, b ^ 0x20); } else out.push(b); }
+  out.push(0x7E);
+  return new Uint8Array(out);
+}
+function _hdlcDec(frame) {
+  let s = 0, e = frame.length;
+  while (s < e && frame[s] === 0x7E) s++;
+  while (e > s && frame[e - 1] === 0x7E) e--;
+  const out = []; let esc = false;
+  for (let i = s; i < e; i++) {
+    const b = frame[i];
+    if (esc) { out.push(b ^ 0x20); esc = false; } else if (b === 0x7D) esc = true; else out.push(b);
+  }
+  return new Uint8Array(out.slice(0, Math.max(0, out.length - 2)));
+}
+function _downloadTextBackup(filename, text) {
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(new Blob([text], {type:'application/xml'}));
+  a.download = filename; a.click();
+  setTimeout(() => URL.revokeObjectURL(a.href), 5000);
+}
+
+window.efsUnlockBandsWeb = async () => {
+  if (!ensureConn()) return;
+  if (!confirm('Разблокировать все аппаратные LTE/5G бэнды в EFS модема (policyman)? Перед записью будет создан бэкап.')) return;
+  if (STATE.mode === 'local') {
+    log('Запуск разлока бэндов через локальный ПК-сервер (libusb)...');
+    const r = await fetch(`${LOCAL_BASE}/api/efs/unlock_bands`, {method:'POST',headers:{'Content-Type':'application/json'},body:'{}'}).then(x=>x.json());
+    (r.logs||[]).forEach(log);
+    if (!r.ok && r.error) log('Ошибка: ' + r.error);
+    return refreshAll();
+  }
+  // Direct WebUSB Qualcomm DIAG EFS2
+  if (!navigator.usb) return log('WebUSB не поддерживается в этом браузере.');
+  let switched = false;
+  if (STATE.hasRoot) {
+    log('Переключаю телефон в Qualcomm USB DIAG (diag,adb)...');
+    await adbSu('setprop sys.usb.config diag,adb');
+    switched = true;
+    await new Promise(r => setTimeout(r, 2200));
+  }
+  let dev = null, ifaceNum = -1;
+  try {
+    log('Выберите устройство в окне WebUSB (Qualcomm DIAG / QUSB)...');
+    dev = await navigator.usb.requestDevice({filters: [{classCode:0xFF, subclassCode:0xFF, protocolCode:0x30}, {vendorId:0x22d9}, {vendorId:0x2a70}, {vendorId:0x05c6}]});
+    await dev.open();
+    if (!dev.configuration) await dev.selectConfiguration(1);
+    let epIn = 0, epOut = 0;
+    for (const iface of dev.configuration.interfaces) {
+      const alt = iface.alternate;
+      if (alt.interfaceClass === 0xFF && alt.interfaceSubclass === 0xFF && (alt.interfaceProtocol === 0x30 || alt.interfaceProtocol === 0x00) && alt.endpoints.length === 2) {
+        ifaceNum = iface.interfaceNumber;
+        for (const ep of alt.endpoints) { if (ep.direction === 'in') epIn = ep.endpointNumber; else epOut = ep.endpointNumber; }
+        break;
+      }
+    }
+    if (ifaceNum < 0) throw new Error('USB DIAG интерфейс не найден.');
+    await dev.claimInterface(ifaceNum);
+    const xfer = async (cmd) => {
+      await dev.transferOut(epOut, _hdlcEnc(cmd));
+      const chunks = [];
+      while (true) {
+        const res = await dev.transferIn(epIn, 8192);
+        const u8 = new Uint8Array(res.data.buffer, res.data.byteOffset, res.data.byteLength);
+        chunks.push(u8);
+        if (u8.length && u8[u8.length - 1] === 0x7E) break;
+      }
+      const total = chunks.reduce((s, c) => s + c.length, 0);
+      const merged = new Uint8Array(total); let off = 0;
+      for (const c of chunks) { merged.set(c, off); off += c.length; }
+      return _hdlcDec(merged);
+    };
+    const encPath = (p) => new TextEncoder().encode(p + '\0');
+    const efsRead = async (p) => {
+      const pb = encPath(p); const req = new Uint8Array(12 + pb.length);
+      const dv = new DataView(req.buffer); dv.setUint8(0, 0x4B); dv.setUint8(1, 0x13); dv.setUint16(2, 2, true); req.set(pb, 12);
+      const r = await xfer(req); const rdv = new DataView(r.buffer); const fd = rdv.getInt32(4, true), err = rdv.getInt32(8, true);
+      if (err !== 0 || fd < 0) throw new Error(`EFS open(read) ${p}: err=${err}`);
+      const out = []; let off = 0;
+      try {
+        while (true) {
+          const rr = new Uint8Array(16); const rdv2 = new DataView(rr.buffer);
+          rdv2.setUint8(0, 0x4B); rdv2.setUint8(1, 0x13); rdv2.setUint16(2, 4, true); rdv2.setInt32(4, fd, true); rdv2.setUint32(8, 512, true); rdv2.setUint32(12, off, true);
+          const ans = await xfer(rr); const adv = new DataView(ans.buffer);
+          const nr = adv.getInt32(12, true), e2 = adv.getInt32(16, true);
+          if (e2 !== 0) throw new Error(`EFS read ${p}: err=${e2}`);
+          if (nr <= 0) break;
+          out.push(ans.slice(20, 20 + nr)); off += nr;
+        }
+      } finally {
+        const cr = new Uint8Array(8); const cdv = new DataView(cr.buffer);
+        cdv.setUint8(0, 0x4B); cdv.setUint8(1, 0x13); cdv.setUint16(2, 3, true); cdv.setInt32(4, fd, true); await xfer(cr);
+      }
+      const tot = out.reduce((s, c) => s + c.length, 0); const m = new Uint8Array(tot); let o = 0;
+      for (const c of out) { m.set(c, o); o += c.length; } return m;
+    };
+    const efsWrite = async (p, bytes) => {
+      const pb = encPath(p); const req = new Uint8Array(12 + pb.length);
+      const dv = new DataView(req.buffer); dv.setUint8(0, 0x4B); dv.setUint8(1, 0x13); dv.setUint16(2, 2, true); dv.setUint32(4, 0x241, true); dv.setUint32(8, 0o777, true); req.set(pb, 12);
+      const r = await xfer(req); const rdv = new DataView(r.buffer); const fd = rdv.getInt32(4, true), err = rdv.getInt32(8, true);
+      if (err !== 0 || fd < 0) throw new Error(`EFS open(write) ${p}: err=${err}`);
+      let off = 0;
+      try {
+        while (off < bytes.length) {
+          const ch = bytes.slice(off, off + 512); const wr = new Uint8Array(12 + ch.length); const wdv = new DataView(wr.buffer);
+          wdv.setUint8(0, 0x4B); wdv.setUint8(1, 0x13); wdv.setUint16(2, 5, true); wdv.setInt32(4, fd, true); wdv.setUint32(8, off, true); wr.set(ch, 12);
+          const ans = await xfer(wr); const adv = new DataView(ans.buffer);
+          const nw = adv.getInt32(12, true), e2 = adv.getInt32(16, true);
+          if (e2 !== 0 || nw !== ch.length) throw new Error(`EFS write ${p}: err=${e2}`);
+          off += nw;
+        }
+      } finally {
+        const cr = new Uint8Array(8); const cdv = new DataView(cr.buffer);
+        cdv.setUint8(0, 0x4B); cdv.setUint8(1, 0x13); cdv.setUint16(2, 3, true); cdv.setInt32(4, fd, true); await xfer(cr);
+      }
+    };
+    const gdOrig = new TextDecoder().decode(await efsRead('/policyman/global_defines.xml'));
+    const polOrig = new TextDecoder().decode(await efsRead('/policyman/policies.xml'));
+    _downloadTextBackup('global_defines_backup.xml', gdOrig);
+    _downloadTextBackup('policies_backup.xml', polOrig);
+    log('Бэкапы global_defines_backup.xml и policies_backup.xml сохранены в Загрузки браузера.');
+    const gdNew = gdOrig.replace(/<rf_band_list\b[^>]*name="(?:global:default_bands|snpn_bands)"[^>]*>[\s\S]*?<\/rf_band_list>/g, m => m.replace(/base="(?:current|none)"/g, 'base="hardware"'));
+    const polNew = polOrig.replace(/^[ \t]*<policy\b[^>]*generic_band_restrictions\.xml[^>]*\/>[ \t]*\r?\n?/gm, '');
+    if (gdNew === gdOrig && polNew === polOrig) {
+      log('Все аппаратные LTE/5G бэнды уже разблокированы в EFS!');
+    } else {
+      if (gdNew !== gdOrig) { await efsWrite('/policyman/global_defines.xml', new TextEncoder().encode(gdNew)); log('Записан /policyman/global_defines.xml (base="hardware").'); }
+      if (polNew !== polOrig) { await efsWrite('/policyman/policies.xml', new TextEncoder().encode(polNew)); log('Записан /policyman/policies.xml (убран generic_band_restrictions.xml).'); }
+      const syncReq = new Uint8Array([0x4B, 0x13, 0x30, 0x00, 0x01, 0x00, 0x2F, 0x00]);
+      await xfer(syncReq);
+      log('EFS синхронизирован на флеш (SYNC OK). Перезагрузите смартфон для применения!');
+    }
+  } catch (e) {
+    log('Ошибка WebUSB EFS DIAG: ' + (e.message || e));
+  } finally {
+    try { if (dev && ifaceNum >= 0) await dev.releaseInterface(ifaceNum); if (dev) await dev.close(); } catch (_) {}
+    if (switched) { try { await adbSu('setprop sys.usb.config adb'); } catch (_) {} }
+  }
+};
+
+window.efsRestoreBandsWeb = async () => {
+  if (!ensureConn()) return;
+  if (STATE.mode !== 'local') return log('Автоматический откат из папки snapshots/efs_policyman/original/ доступен при подключении через ПК-сервер (server.py).');
+  if (!confirm('Восстановить оригинальные global_defines.xml и policies.xml из бэкапа в EFS?')) return;
+  const r = await fetch(`${LOCAL_BASE}/api/efs/restore_bands`, {method:'POST',headers:{'Content-Type':'application/json'},body:'{}'}).then(x=>x.json());
+  (r.logs||[]).forEach(log);
+  if (!r.ok && r.error) log('Ошибка: ' + r.error);
 };
 </script>
 </body>

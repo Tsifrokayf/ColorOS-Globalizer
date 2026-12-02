@@ -331,7 +331,7 @@ def _download_from_github(url: str, dest: Path) -> Path | None:
                     if not chunk:
                         break
                     fh.write(chunk)
-        if tmp.stat().st_size > 1024:
+        if tmp.stat().st_size > 100:
             tmp.replace(dest)
             return dest
     except Exception:
@@ -356,7 +356,7 @@ def ensure_bundled_file(filename: str) -> Path | None:
     """Возвращает локальный файл из bundled_apks/ или скачивает его с GitHub Releases."""
     safe = Path(filename).name
     local = BUNDLED_DIR / safe
-    if local.is_file() and local.stat().st_size > 1024:
+    if local.is_file() and local.stat().st_size > 100:
         return local
     return _download_from_github(f"{GITHUB_BUNDLED_MIRROR}/{safe}", local)
 
