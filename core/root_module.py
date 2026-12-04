@@ -136,9 +136,8 @@ def build_global_root_module(
             'for f in /product/etc/permissions/cn.google.services.xml /system/etc/permissions/cn.google.services.xml /system_ext/etc/permissions/cn.google.services.xml /my_product/etc/permissions/cn.google.services.xml; do',
             '  bind_one "$MODDIR/files/empty_permissions.xml" "$f"',
             'done',
-            'setprop persist.sys.bluetooth.wearcheck_support false 2>/dev/null || true',
-            'command -v resetprop >/dev/null 2>&1 && resetprop -n persist.sys.bluetooth.wearcheck_support false 2>/dev/null || true',
-            'command -v resetprop >/dev/null 2>&1 && resetprop persist.sys.bluetooth.wearcheck_support false 2>/dev/null || true',
+            '# Восстанавливаем wearcheck_support=true, если ранее отключался (иначе ColorOS не активирует Bluetooth A2DP/HFP аудиоустройства)',
+            '[ "$(getprop persist.sys.bluetooth.wearcheck_support 2>/dev/null)" = "false" ] && setprop persist.sys.bluetooth.wearcheck_support true 2>/dev/null || true',
             'pm enable com.google.android.gms/com.google.android.gms.wearable.service.WearableService 2>/dev/null || true',
             'pm enable com.google.android.gms/com.google.android.gms.wearable.service.WearableControlService 2>/dev/null || true',
         ]

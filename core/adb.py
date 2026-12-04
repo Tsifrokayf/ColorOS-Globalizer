@@ -493,8 +493,8 @@ class AdbClient:
             self.shell_rc("pm", "enable", "com.google.android.gms/com.google.android.gms.wearable.service.WearableService")
             self.shell_rc("pm", "enable", "com.google.android.gms/com.google.android.gms.wearable.service.WearableControlService")
             if self.has_root():
-                self.su_shell("setprop persist.sys.bluetooth.wearcheck_support false 2>/dev/null || true")
-                logs.append("Отключён CN wearcheck_support (для полного снятия services_updater/cn.google.services установите Root-патч с галочкой Global-часы и перезагрузите телефон).")
+                self.su_shell('[ "$(getprop persist.sys.bluetooth.wearcheck_support 2>/dev/null)" = "false" ] && setprop persist.sys.bluetooth.wearcheck_support true 2>/dev/null || true')
+                logs.append("GMS WearableService включён (для полного снятия services_updater/cn.google.services установите Root-патч с галочкой Global-часы и перезагрузите телефон).")
             return {"id": tweak_id, "ok": True, "logs": logs}
 
         return {"id": tweak_id, "ok": False, "logs": [f"Неизвестный твик: {tweak_id}"]}
@@ -995,12 +995,12 @@ class AdbClient:
             },
             "fix_global_wearos_watch": {
                 "applied": is_off("com.heytap.health") and "com.google.android.gms" in doze_wl,
-                "detail": f"HeyTapHealthCN={'выкл' if is_off('com.heytap.health') else 'вкл'}, wearcheck={kv.get('P_WEAR','?')}, cn_feat={kv.get('FEAT_CN') or 'нет'}",
+                "detail": f"HeyTapHealthCN={'выкл' if is_off('com.heytap.health') else 'вкл'}, cn_feat={kv.get('FEAT_CN') or 'нет'}",
             },
         }
 
         gms_xml_clean = bool(gms_xml.strip()) and ("services_updater" not in gms_xml) and ("cn.google.services" not in gms_xml)
-        wearos_clean = (gms_xml_clean or not kv.get("FEAT_CN", "").strip()) and (kv.get("P_WEAR") == "false")
+        wearos_clean = gms_xml_clean or not kv.get("FEAT_CN", "").strip()
         root_patch_status = {
             "module_installed": mod_patch,
             "overlay_installed": mod_overlay,

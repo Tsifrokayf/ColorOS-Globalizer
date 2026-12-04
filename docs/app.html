@@ -411,7 +411,7 @@ const TWEAKS = [
   {id:'fix_nfc_mirpay',title:'NFC-оплата (Mir Pay / Sber / T-Pay)',cat:'Платежи',desc:'nfc_payment_foreground=1 + отключение FinShell и UnionPay TSM',root:false,rec:false},
   {id:'disable_cn_telemetry_ads',title:'Отключить китайскую рекламу и телеметрию ColorOS',cat:'Приватность',desc:'oplus_customize_ad_switch=0 + отключение statistics.rom, logkit, crashbox, commercial',root:false,rec:true},
   {id:'fix_contacts_google_role',title:'Назначить Google Телефон / Сообщения по умолчанию',cat:'Контакты',desc:'Роли DIALER и SMS на Google Phone / Messages',root:false,rec:false},
-  {id:'fix_global_wearos_watch',title:'Фикс подключения Global-часов (Wear OS / Galaxy / OnePlus / Pixel)',cat:'Часы / Wear OS',desc:'Отключает HeyTap Health CN, включает GMS WearableService, Doze whitelist для часов и отключает CN wearcheck',root:false,rec:true},
+  {id:'fix_global_wearos_watch',title:'Фикс подключения Global-часов (Wear OS / Galaxy / OnePlus / Pixel)',cat:'Часы / Wear OS',desc:'Отключает HeyTap Health CN, включает GMS WearableService и добавляет приложения часов в Doze whitelist',root:false,rec:true},
 ];
 
 const UNLOCK_SERVICES = [
@@ -713,13 +713,13 @@ async function refreshAll() {
       fix_nfc_mirpay: {applied: kv.NFC==='1' && isOff('com.finshell.wallet'), detail:`nfc_fg=${kv.NFC||'?'}, FinShell=${isOff('com.finshell.wallet')?'выкл':'вкл'}`},
       disable_cn_telemetry_ads: {applied: kv.AD1==='0' && isOff('com.oplus.statistics.rom'), detail:`ad_switch=${kv.AD1||'?'}, telemetry=${isOff('com.oplus.statistics.rom')?'выкл':'вкл'}`},
       fix_contacts_google_role: {applied: (kv.DIALER||'').includes('google.android.dialer') || (kv.SMS||'').includes('google.android.apps.messaging'), detail:`DIALER=${kv.DIALER||'-'}, SMS=${kv.SMS||'-'}`},
-      fix_global_wearos_watch: {applied: isOff('com.heytap.health') && doze.has('com.google.android.gms'), detail:`HeyTapHealthCN=${isOff('com.heytap.health')?'выкл':'вкл'}, wearcheck=${kv.P_WEAR||'?'}, cn_feat=${kv.FEAT_CN||'нет'}`},
+      fix_global_wearos_watch: {applied: isOff('com.heytap.health') && doze.has('com.google.android.gms'), detail:`HeyTapHealthCN=${isOff('com.heytap.health')?'выкл':'вкл'}, cn_feat=${kv.FEAT_CN||'нет'}`},
     };
     STATE.rootLive = {
       module_installed: modPatch,
       overlay_installed: modOverlay,
       gms: kv.P_GMS==='0' || mountsTxt.includes('oplus_google_cn_gms_features.xml'),
-      wearos: (gmsXmlClean || !(kv.FEAT_CN||'').trim()) && kv.P_WEAR==='false',
+      wearos: gmsXmlClean || !(kv.FEAT_CN||'').trim(),
       discover: discOk,
       global_doze: mountsTxt.includes('sys_deviceidle_whitelist.xml'),
       global_features: regXml.includes('enable_non_primary_sa_switch'),
@@ -1122,7 +1122,7 @@ async function applyTweaks(ids) {
       log('Роли DIALER / SMS обновлены.');
     } else if (id === 'fix_global_wearos_watch') {
       await adbShell('pm disable-user --user 0 com.heytap.health 2>/dev/null; for p in com.google.android.gms com.google.android.wearable.app com.google.android.apps.wear.companion com.samsung.android.app.watchmanager com.samsung.android.geargplugin com.samsung.android.waterplugin com.heytap.health.international; do dumpsys deviceidle whitelist +$p 2>/dev/null; appops set $p RUN_IN_BACKGROUND allow 2>/dev/null; done; pm enable com.google.android.gms/com.google.android.gms.wearable.service.WearableService 2>/dev/null; pm enable com.google.android.gms/com.google.android.gms.wearable.service.WearableControlService 2>/dev/null');
-      if (STATE.hasRoot) await adbSu('setprop persist.sys.bluetooth.wearcheck_support false 2>/dev/null || true');
+      if (STATE.hasRoot) await adbSu('[ "$(getprop persist.sys.bluetooth.wearcheck_support 2>/dev/null)" = "false" ] && setprop persist.sys.bluetooth.wearcheck_support true 2>/dev/null || true');
       acts.push({kind:'pkg_disable',target:'com.heytap.health',before:{enabled:true},after:{enabled:false},note:'Фикс Global-часов (отключён HeyTap Health CN)'});
       log('Фикс Global-часов применён! Для полного снятия CN-флагов установите RootPatch.zip во вкладке Root-патчи.');
     }

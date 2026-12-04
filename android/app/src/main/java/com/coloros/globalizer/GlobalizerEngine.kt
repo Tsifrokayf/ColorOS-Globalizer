@@ -427,12 +427,12 @@ object GlobalizerEngine {
             ),
             "fix_global_wearos_watch" to TweakLiveStatus(
                 applied = isOff("com.heytap.health") && "com.google.android.gms" in doze,
-                detail = "HeyTapHealthCN=${if (isOff("com.heytap.health")) "выкл" else "вкл"}, wearcheck=${kv["P_WEAR"] ?: "?"}, cn_feat=${kv["FEAT_CN"].orEmpty().ifBlank { "нет" }}",
+                detail = "HeyTapHealthCN=${if (isOff("com.heytap.health")) "выкл" else "вкл"}, cn_feat=${kv["FEAT_CN"].orEmpty().ifBlank { "нет" }}",
             ),
         )
 
         val gmsXmlClean = gmsXmlTxt.isNotBlank() && ("services_updater" !in gmsXmlTxt) && ("cn.google.services" !in gmsXmlTxt)
-        val wearosClean = (gmsXmlClean || kv["FEAT_CN"].orEmpty().isBlank()) && (kv["P_WEAR"] == "false")
+        val wearosClean = gmsXmlClean || kv["FEAT_CN"].orEmpty().isBlank()
         val rootStatus = RootPatchLiveStatus(
             moduleInstalled = "coloros_globalizer_patch" in activeMods,
             overlayInstalled = "coloros_global_apks_overlay" in activeMods,
@@ -745,7 +745,7 @@ object GlobalizerEngine {
                     for (p in wearPkgs) {
                         su("dumpsys deviceidle whitelist +$p 2>/dev/null; appops set $p RUN_IN_BACKGROUND allow 2>/dev/null; appops set $p RUN_ANY_IN_BACKGROUND allow 2>/dev/null; pm grant $p android.permission.POST_NOTIFICATIONS 2>/dev/null")
                     }
-                    su("pm enable com.google.android.gms/com.google.android.gms.wearable.service.WearableService 2>/dev/null; pm enable com.google.android.gms/com.google.android.gms.wearable.service.WearableControlService 2>/dev/null; setprop persist.sys.bluetooth.wearcheck_support false 2>/dev/null || true")
+                    su("pm enable com.google.android.gms/com.google.android.gms.wearable.service.WearableService 2>/dev/null; pm enable com.google.android.gms/com.google.android.gms.wearable.service.WearableControlService 2>/dev/null; [ \"$(getprop persist.sys.bluetooth.wearcheck_support 2>/dev/null)\" = \"false\" ] && setprop persist.sys.bluetooth.wearcheck_support true 2>/dev/null || true")
                     onLog("Фикс Global-часов применён! Для полного снятия services_updater/cn.google.services установите Root-патч и перезагрузите телефон.")
                 }
             }
@@ -1004,9 +1004,7 @@ object GlobalizerEngine {
         }
         if (wearos) {
             apply.add("for f in /product/etc/permissions/cn.google.services.xml /system/etc/permissions/cn.google.services.xml /system_ext/etc/permissions/cn.google.services.xml /my_product/etc/permissions/cn.google.services.xml; do bind_one \"\$MODDIR/files/empty_permissions.xml\" \"\$f\"; done")
-            apply.add("setprop persist.sys.bluetooth.wearcheck_support false 2>/dev/null || true")
-            apply.add("command -v resetprop >/dev/null 2>&1 && resetprop -n persist.sys.bluetooth.wearcheck_support false 2>/dev/null || true")
-            apply.add("command -v resetprop >/dev/null 2>&1 && resetprop persist.sys.bluetooth.wearcheck_support false 2>/dev/null || true")
+            apply.add("[ \"\$(getprop persist.sys.bluetooth.wearcheck_support 2>/dev/null)\" = \"false\" ] && setprop persist.sys.bluetooth.wearcheck_support true 2>/dev/null || true")
             apply.add("pm enable com.google.android.gms/com.google.android.gms.wearable.service.WearableService 2>/dev/null || true")
             apply.add("pm enable com.google.android.gms/com.google.android.gms.wearable.service.WearableControlService 2>/dev/null || true")
         }
