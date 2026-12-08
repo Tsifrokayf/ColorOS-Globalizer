@@ -805,7 +805,7 @@ class AdbClient:
         "LuckyTool_v1.3.4.20950.apk": ("apk", "com.luckyzyx.luckytool"),
         "Oplus+Assistant+Hook.apk": ("apk", "com.xdreamllc.oplus"),
         "ColorOS+AOD+Hook.apk": ("apk", "com.laker.colorosaodhook"),
-        "OP16HzUnlock-2.0.apk": ("apk", "com.op16.hzunlock"),
+        "OP16HzUnlock-2.1.apk": ("apk", "com.op16.hzunlock"),
         "UfoHzTest-1.2.apk": ("apk", "com.op16.ufohztest"),
         "Emula-Phone-1.0.53-build73.apk": ("apk", "dev.dunno.emula"),
         "OP16DesktopMode-1.1.apk": ("apk", "com.op16.desktopmode"),

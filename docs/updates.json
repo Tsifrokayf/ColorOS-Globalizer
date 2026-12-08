@@ -27,14 +27,14 @@
   },
   "patches": [
     {
-      "file": "OP16HzUnlock-2.0.apk",
+      "file": "OP16HzUnlock-2.1.apk",
       "title": "OP15/16 Hz Unlock",
       "kind": "apk",
       "target": "com.op16.hzunlock",
-      "version": "2.0",
-      "versionCode": 9,
-      "url": "https://github.com/Tsifrokayf/ColorOS-Globalizer/releases/download/v1.1.0/OP16HzUnlock-2.0.apk",
-      "changelog": "Универсальный OP15/16 (120–195+ Гц + OC DTBO), системлесс 200 Гц DDIC OC (0xDD = 199.7 Гц, 0 дропов) на OP16 AA688, термальный порог 45 °C с полом 120 Гц, без скачков яркости"
+      "version": "2.1",
+      "versionCode": 10,
+      "url": "https://github.com/Tsifrokayf/ColorOS-Globalizer/releases/download/v1.2.0/OP16HzUnlock-2.1.apk",
+      "changelog": "Встроенное автообновление через GitHub (JobScheduler раз в сутки + уведомления + установка через su или PackageInstaller без Root), экран настроек прямо в LSPosed/Vector Manager, кнопка безопасного ksud soft-reboot и кнопка копирования дампа панели OP15/OP16; все фичи v2.0 (120–195+ Гц + 200 Гц DDIC OC OP16)"
     },
     {
       "file": "UfoHzTest-1.2.apk",
