@@ -118,11 +118,28 @@ input[type="text"]:focus{border-color:var(--accent2)}
       <span class="chip warn" id="devChip">Не подключено</span>
       <button class="btn primary" id="btnWebUsb">🔌 Подключить USB (WebUSB)</button>
       <button class="btn sm" id="btnLocalSrv" title="Подключиться к запущенному python3 server.py на 127.0.0.1:8767">🖥 Local 8767</button>
+      <button class="btn sm" id="btnUpdates" onclick="openUpdatesModal()" title="Автопроверка обновлений программы и патчей">🔔 Обновления</button>
       <button class="btn sm amber" onclick="rebootPhone('soft')" title="Безопасная мягкая перезагрузка (ksud soft-reboot с сохранением Zygisk Next + зачистка дублей демонов)">⚡ Мягкий ребут</button>
       <button class="btn sm" onclick="rebootPhone('full')" title="Полная перезагрузка смартфона">🔁 Ребут</button>
       <button class="btn sm" id="btnRefresh" disabled>🔄 Проверить</button>
     </div>
   </header>
+
+  <div id="updateBanner" style="display:none;margin-bottom:12px;padding:11px 14px;border-radius:12px;background:rgba(20,83,45,.88);border:1px solid #22c55e;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap">
+    <div id="updateBannerText" style="font-size:13px;color:#dcfce7"></div>
+    <button class="btn sm green" onclick="openUpdatesModal()">Изменения и обновление</button>
+  </div>
+
+  <dialog id="updatesDialog" style="margin:auto;max-width:640px;width:92vw;border-radius:16px;border:1px solid rgba(255,255,255,.16);background:#141822;color:#f1f5f9;padding:20px;box-shadow:0 24px 64px rgba(0,0,0,.65)">
+    <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:12px">
+      <h2 style="font-size:18px;margin:0">🔔 Обновления программы и патчей</h2>
+      <div style="display:flex;gap:8px">
+        <button class="btn sm" onclick="checkUpdatesWeb(true)">Проверить снова</button>
+        <button class="btn sm" onclick="document.getElementById('updatesDialog').close()">✕</button>
+      </div>
+    </div>
+    <div id="updatesBody" style="max-height:65vh;overflow-y:auto;display:flex;flex-direction:column;gap:10px;font-size:13px">Загрузка...</div>
+  </dialog>
 
   <div class="conn-banner" id="connHint">
     <div>
@@ -335,9 +352,12 @@ input[type="text"]:focus{border-color:var(--accent2)}
 </div>
 
 <script type="module">
+const GH_V11 = 'https://github.com/Tsifrokayf/ColorOS-Globalizer/releases/download/v1.1.0';
 const GH_V1 = 'https://github.com/Tsifrokayf/ColorOS-Globalizer/releases/download/v1.0.0';
 const GH_GLOBAL = 'https://github.com/Tsifrokayf/ColorOS-Globalizer/releases/download/v17.0.1.203';
 const LOCAL_BASE = 'http://127.0.0.1:8767';
+const WEB_APP_VERSION = '1.1.0';
+const WEB_APP_CODE = 110;
 
 const CN_PRELOADS = [
   ['com.qiyi.video','iQIYI · видео','Китайский видеосервис'],
@@ -446,13 +466,13 @@ const REC_GLOBAL_PKGS = new Set([
 ]);
 
 const BUNDLED_TOOLS = [
-  {name:'ColorOS-Globalizer-1.0.0.apk',desc:'Автономное Android-приложение ColorOS Globalizer',isZip:false,target:'com.kostubet.globalizer'},
-  {name:'ColorOS-Globalizer-RootPatch.zip',desc:'Полный Root-патч v1.5 (GMS + Wear OS + BT A2DP + Discover + Doze XML + 5G SA + Desktop)',isZip:true,target:'coloros_globalizer_patch'},
-  {name:'OP16HzUnlock-2.0.apk',desc:'OP15/16 Hz Unlock v2.0 (LSPosed/Vector): 120–195+ Гц (OP15/16) + 200 Гц DDIC OC (OP16), лимит 45 °C / пол 120 Гц',isZip:false,target:'com.op16.hzunlock'},
-  {name:'UfoHzTest-1.2.apk',desc:'UFO Hz Test v1.2 (без Root): нативный TestUFO-тест реальной частоты VSYNC/TE, пропусков кадров и чёткости',isZip:false,target:'com.op16.ufohztest'},
-  {name:'Emula-Phone-1.0.53-build73.apk',desc:'Emula v1.0.53 (NFC-A UID эмулятор без Root) + авто-выдача WRITE_SECURE_SETTINGS и Doze whitelist',isZip:false,target:'dev.dunno.emula'},
-  {name:'OP16DesktopMode-1.1.apk',desc:'OP16 Desktop Mode v1.1 (LSPosed/Vector): расширенный экран для USB-C/HDMI с защитой Display #0 от краша ColorOS 17',isZip:false,target:'com.op16.desktopmode'},
-  {name:'OP16WirelessAdb-1.1.apk',desc:'OP16 Wireless ADB v1.1 (LSPosed/Vector): авто-включение Wi-Fi ADB при загрузке и авто-доверие сетей',isZip:false,target:'com.op16.wirelessadb'},
+  {name:'ColorOS-Globalizer-1.1.0.apk',desc:'Автономное Android-приложение ColorOS Globalizer v1.1.0 (автообновление + уведомления)',isZip:false,target:'com.kostubet.globalizer',base:GH_V11},
+  {name:'ColorOS-Globalizer-RootPatch.zip',desc:'Полный Root-патч v1.5 (GMS + Wear OS + BT A2DP + Discover + Doze XML + 5G SA + Desktop)',isZip:true,target:'coloros_globalizer_patch',base:GH_V11},
+  {name:'OP16HzUnlock-2.0.apk',desc:'OP15/16 Hz Unlock v2.0 (LSPosed/Vector): 120–195+ Гц (OP15/16) + 200 Гц DDIC OC (OP16), лимит 45 °C / пол 120 Гц',isZip:false,target:'com.op16.hzunlock',base:GH_V11},
+  {name:'UfoHzTest-1.2.apk',desc:'UFO Hz Test v1.2 (без Root): нативный TestUFO-тест реальной частоты VSYNC/TE, пропусков кадров и чёткости',isZip:false,target:'com.op16.ufohztest',base:GH_V11},
+  {name:'Emula-Phone-1.0.53-build73.apk',desc:'Emula v1.0.53 (NFC-A UID эмулятор без Root) + авто-выдача WRITE_SECURE_SETTINGS и Doze whitelist',isZip:false,target:'dev.dunno.emula',base:GH_V11},
+  {name:'OP16DesktopMode-1.1.apk',desc:'OP16 Desktop Mode v1.1 (LSPosed/Vector): расширенный экран для USB-C/HDMI с защитой Display #0 от краша ColorOS 17',isZip:false,target:'com.op16.desktopmode',base:GH_V11},
+  {name:'OP16WirelessAdb-1.1.apk',desc:'OP16 Wireless ADB v1.1 (LSPosed/Vector): авто-включение Wi-Fi ADB при загрузке и авто-доверие сетей',isZip:false,target:'com.op16.wirelessadb',base:GH_V11},
   {name:'DeepTesting.apk',desc:'Приложение заявки на разблокировку загрузчика (OnePlus 16)',isZip:false,target:'com.coloros.deeptesting'},
   {name:'LSPosed-v2.0.2-7668-release.zip',desc:'LSPosed Zygisk-модуль (не включайте одновременно с zygisk_vector)',isZip:true,target:'zygisk_lsposed'},
   {name:'Lsposed-manager.apk',desc:'Менеджер LSPosed',isZip:false,target:'org.lsposed.manager'},
@@ -910,6 +930,7 @@ function renderRootLive() {
 function renderTools() {
   document.getElementById('toolsList').innerHTML = BUNDLED_TOOLS.map(t => {
     const inst = !!STATE.bundledStatus[t.name];
+    const dlUrl = `${t.base || GH_V1}/${encodeURIComponent(t.name)}`;
     return `
     <div class="row">
       <div class="row-left">
@@ -920,8 +941,8 @@ function renderTools() {
       </div>
       <div class="row-meta">
         <span class="badge ${inst?'ok':''}">${inst?'Установлен':'Не установлен'}</span>
-        <a class="btn sm" href="${GH_V1}/${encodeURIComponent(t.name)}" target="_blank" rel="noopener">↓</a>
-        <button class="btn sm primary" onclick="installGitHubReleaseAsset('${t.name}', ${t.isZip})">${inst?'Обновить':'Установить'}</button>
+        <a class="btn sm" href="${dlUrl}" target="_blank" rel="noopener">↓</a>
+        <button class="btn sm primary" onclick="installGitHubReleaseAsset('${t.name}', ${t.isZip}, '${dlUrl}')">${inst?'Обновить':'Установить'}</button>
         ${inst ? `<button class="btn sm" style="border-color:rgba(239,68,68,.55);color:#fca5a5" onclick="uninstallBundledTool('${t.name}', ${t.isZip}, '${t.target}')">Удалить</button>` : ''}
       </div>
     </div>`;
@@ -1212,13 +1233,18 @@ window.installSelectedGlobalPack = async () => {
   await refreshAll();
 };
 
-window.installGitHubReleaseAsset = async (name, isZip) => {
+window.installGitHubReleaseAsset = async (name, isZip, directUrl = '') => {
   if (!ensureConn()) return;
   if (STATE.mode === 'local') {
+    if (directUrl) {
+      const r = await fetch(`${LOCAL_BASE}/api/install_remote_update`, {method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({url:directUrl,file:name,kind:isZip?'zip':'apk',target:name.startsWith('Emula-')?'dev.dunno.emula':''})}).then(x=>x.json());
+      (r.logs||[]).forEach(log); await refreshAll(); return checkUpdatesWeb(false);
+    }
     const r = await fetch(`${LOCAL_BASE}/api/install_bundled`, {method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({filename:name})}).then(x=>x.json());
     (r.logs||[]).forEach(log); return refreshAll();
   }
-  const url = `${GH_V1}/${encodeURIComponent(name)}`;
+  const toolDef = BUNDLED_TOOLS.find(t => t.name === name);
+  const url = directUrl || `${toolDef?.base || GH_V1}/${encodeURIComponent(name)}`;
   if (isZip) {
     const dst = `/sdcard/Download/${name}`;
     log(`Скачиваю модуль ${name} в ${dst}...`);
@@ -1485,6 +1511,199 @@ window.efsRestoreBandsWeb = async () => {
   const r = await fetch(`${LOCAL_BASE}/api/efs/restore_bands`, {method:'POST',headers:{'Content-Type':'application/json'},body:'{}'}).then(x=>x.json());
   (r.logs||[]).forEach(log);
   if (!r.ok && r.error) log('Ошибка: ' + r.error);
+};
+
+// --- AUTO UPDATE CHECKER (WEBUSB + LOCAL + GITHUB PAGES updates.json) ---
+let LAST_WEB_UPDATES = null;
+function escH(s) { return String(s || '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
+function isNewerVer(ic, iv, rc, rv) {
+  if (rc > 0 && ic > 0) return rc > ic;
+  if (rc > 0 && ic <= 0) return true;
+  const a = String(iv||'').trim().replace(/^v/i,''), b = String(rv||'').trim().replace(/^v/i,'');
+  return Boolean(a && b && a !== b);
+}
+
+async function fetchUpdatesManifestWeb() {
+  const bust = Math.floor(Date.now() / 60000);
+  const urls = [`./updates.json?t=${bust}`, `https://raw.githubusercontent.com/Tsifrokayf/ColorOS-Globalizer/main/docs/updates.json?t=${bust}`];
+  let err = '';
+  for (const u of urls) {
+    try {
+      const r = await fetch(u, {cache:'no-store'});
+      if (r.ok) return await r.json();
+      err = 'HTTP ' + r.status;
+    } catch (e) { err = e.message || String(e); }
+  }
+  throw new Error('Не удалось загрузить updates.json (' + err + ')');
+}
+
+async function checkUpdatesWeb(manual = false) {
+  const btn = document.getElementById('btnUpdates');
+  if (btn) btn.textContent = '🔔 ...';
+  try {
+    if (STATE.mode === 'local') {
+      const u = await fetch(`${LOCAL_BASE}/api/check_updates`).then(r => r.json());
+      LAST_WEB_UPDATES = u;
+      renderUpdatesWeb();
+      if (u.ok && u.total_updates > 0) log(`🔔 Доступно обновлений: ${u.total_updates}. Нажмите «🔔 Обновления».`);
+      else if (manual && u.ok) log('✓ Установлены актуальные версии программы и всех патчей.');
+      return;
+    }
+    const m = await fetchUpdatesManifestWeb();
+    const apkVers = {}, modVers = {};
+    if (STATE.mode === 'webusb' && STATE.adb) {
+      const pkgs = Array.from(new Set([...BUNDLED_TOOLS.filter(t => !t.isZip).map(t => t.target), 'com.kostubet.globalizer']));
+      const cmd = pkgs.map(p => `OUT=$(dumpsys package "${p}" 2>/dev/null | grep -m2 -E "versionCode=|versionName=" | tr "\\n" " "); [ -n "$OUT" ] && echo "APK|${p}|$OUT"`).join('; ');
+      const raw = await adbShell(cmd);
+      for (const line of raw.split('\n')) {
+        if (!line.startsWith('APK|')) continue;
+        const [, pkg, blob] = line.split('|');
+        const mc = (blob||'').match(/versionCode=(\d+)/);
+        const mv = (blob||'').match(/versionName=([^\s]+)/);
+        if (mc || mv) apkVers[pkg] = {ver: mv ? mv[1] : '', code: mc ? parseInt(mc[1], 10) : 0};
+      }
+      if (STATE.hasRoot) {
+        const mout = await adbSu('for d in /data/adb/modules/* /data/adb/modules_update/*; do [ -d "$d" ] && [ ! -f "$d/remove" ] && [ ! -f "$d/disable" ] && [ -f "$d/module.prop" ] || continue; echo "MOD|$(basename "$d")|$(grep "^version=" "$d/module.prop" | head -n1 | cut -d= -f2-)|$(grep "^versionCode=" "$d/module.prop" | head -n1 | cut -d= -f2-)"; done 2>/dev/null || true');
+        for (const line of mout.split('\n')) {
+          if (!line.startsWith('MOD|')) continue;
+          const parts = line.split('|');
+          const id = (parts[1]||'').trim(), ver = (parts[2]||'').trim(), code = parseInt((parts[3]||'').trim(), 10) || 0;
+          if (!modVers[id] || code >= modVers[id].code) modVers[id] = {ver, code};
+        }
+      }
+    }
+    const appM = m.app || {};
+    const phApp = apkVers['com.kostubet.globalizer'];
+    const webHasUpd = isNewerVer(WEB_APP_CODE, WEB_APP_VERSION, appM.versionCode || 0, appM.versionName || '');
+    const phHasUpd = Boolean(phApp && isNewerVer(phApp.code, phApp.ver, appM.versionCode || 0, appM.versionName || ''));
+    const rpM = m.root_patch || {};
+    const rpInst = modVers[rpM.id || 'coloros_globalizer_patch'];
+    const rpHasUpd = Boolean(rpInst && isNewerVer(rpInst.code, rpInst.ver, rpM.versionCode || 0, rpM.version || ''));
+    const patchUpdates = [];
+    for (const p of (m.patches || [])) {
+      const inst = p.kind === 'zip' ? modVers[p.target] : apkVers[p.target];
+      if (inst && isNewerVer(inst.code, inst.ver, p.versionCode || 0, p.version || '')) {
+        patchUpdates.push({
+          title: p.title || p.file, file: p.file, kind: p.kind, target: p.target,
+          installed: true, installed_version: inst.ver, remote_version: p.version,
+          url: p.url, changelog: p.changelog || '',
+        });
+      }
+    }
+    const total = (webHasUpd || phHasUpd ? 1 : 0) + (rpHasUpd ? 1 : 0) + patchUpdates.length;
+    LAST_WEB_UPDATES = {
+      ok: true, updated_at: m.updated_at || '', total_updates: total,
+      app: {
+        pc_version: WEB_APP_VERSION, phone_installed: !!phApp, phone_version: phApp?.ver || '',
+        has_update: webHasUpd || phHasUpd, remote_version: appM.versionName || '',
+        apk_name: appM.apk_name || '', apk_url: appM.apk_url || '', release_url: appM.release_url || '',
+        changelog: appM.changelog || [],
+      },
+      root_patch: {
+        title: rpM.name || 'RootPatch', file: rpM.zip_name || 'ColorOS-Globalizer-RootPatch.zip',
+        kind: 'zip', target: rpM.id || 'coloros_globalizer_patch',
+        installed: !!rpInst, installed_version: rpInst?.ver || '', remote_version: rpM.version || '',
+        has_update: rpHasUpd, url: rpM.zip_url || '', changelog: rpM.changelog || '',
+      },
+      patch_updates: patchUpdates,
+    };
+    renderUpdatesWeb();
+    if (total > 0) log(`🔔 Доступно обновлений: ${total}. Нажмите «🔔 Обновления» для просмотра изменений.`);
+    else if (manual) log(`✓ Все версии актуальны (v${WEB_APP_VERSION}).`);
+  } catch (e) {
+    LAST_WEB_UPDATES = {ok: false, error: e.message || String(e)};
+    renderUpdatesWeb();
+    if (manual) log('Ошибка проверки обновлений: ' + (e.message || e));
+  }
+}
+window.checkUpdatesWeb = checkUpdatesWeb;
+
+function renderUpdatesWeb() {
+  const u = LAST_WEB_UPDATES;
+  const btn = document.getElementById('btnUpdates');
+  const banner = document.getElementById('updateBanner');
+  const bannerTxt = document.getElementById('updateBannerText');
+  const body = document.getElementById('updatesBody');
+  const n = (u && u.ok) ? (u.total_updates || 0) : 0;
+  if (btn) {
+    btn.textContent = n > 0 ? `🔔 Обновления (${n})` : '🔔 Обновления';
+    btn.className = n > 0 ? 'btn sm green' : 'btn sm';
+  }
+  if (banner && bannerTxt) {
+    if (n > 0) {
+      const parts = [];
+      if (u.app?.has_update) parts.push(`ColorOS Globalizer v${u.app.remote_version}`);
+      if (u.root_patch?.has_update) parts.push(`RootPatch ${u.root_patch.remote_version}`);
+      (u.patch_updates || []).forEach(p => parts.push(`${p.title} ${p.remote_version}`));
+      bannerTxt.innerHTML = `<b>🔔 Доступно обновлений (${n}):</b> ${escH(parts.join(' · '))}`;
+      banner.style.display = 'flex';
+    } else {
+      banner.style.display = 'none';
+    }
+  }
+  if (!body) return;
+  if (!u) { body.innerHTML = '<div class="muted">Проверка...</div>'; return; }
+  if (!u.ok) { body.innerHTML = `<div style="color:#fca5a5">Ошибка: ${escH(u.error)}</div>`; return; }
+  const app = u.app || {};
+  const rp = u.root_patch || {};
+  const cl = (app.changelog || []).map(x => `<li style="margin:3px 0">${escH(x)}</li>`).join('');
+  let html = `
+    <div class="card" style="padding:12px">
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap">
+        <div>
+          <b>ColorOS Globalizer</b>: Web v${escH(app.pc_version)} ${app.phone_installed ? `· Телефон v${escH(app.phone_version)}` : ''} · Последняя: <b>v${escH(app.remote_version)}</b>
+          <div class="muted" style="font-size:11.5px">Обновлено: ${escH(u.updated_at || '')}</div>
+        </div>
+        <span class="badge ${app.has_update ? '' : 'ok'}">${app.has_update ? 'Обновление' : 'Актуально'}</span>
+      </div>
+      ${cl ? `<ul style="margin:8px 0 6px 18px;color:#cbd5e1">${cl}</ul>` : ''}
+      <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:8px">
+        ${app.apk_url ? `<button class="btn sm green" onclick="installGitHubReleaseAsset('${escH(app.apk_name)}', false, '${escH(app.apk_url)}')">Установить APK v${escH(app.remote_version)} на телефон</button>` : ''}
+        ${app.release_url ? `<a class="btn sm" href="${escH(app.release_url)}" target="_blank" rel="noopener">Открыть релиз GitHub</a>` : ''}
+      </div>
+    </div>`;
+  if (rp.installed) {
+    html += `
+    <div class="card" style="padding:12px">
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:8px">
+        <div><b>${escH(rp.title)}</b>: ${escH(rp.installed_version || '?')} → <b>${escH(rp.remote_version)}</b><div class="muted" style="font-size:12px;margin-top:3px">${escH(rp.changelog)}</div></div>
+        <span class="badge ${rp.has_update ? '' : 'ok'}">${rp.has_update ? 'Обновление' : 'Актуален'}</span>
+      </div>
+      ${rp.has_update ? `<div style="margin-top:8px"><button class="btn sm amber" onclick="installGitHubReleaseAsset('${escH(rp.file)}', true, '${escH(rp.url)}')">Обновить RootPatch до ${escH(rp.remote_version)}</button></div>` : ''}
+    </div>`;
+  }
+  const pUpds = u.patch_updates || [];
+  if (pUpds.length) {
+    html += `<div style="font-weight:700;color:#fbbf24;margin-top:4px">Обновления установленных патчей (${pUpds.length}):</div>`;
+    pUpds.forEach(p => {
+      html += `
+      <div class="card" style="padding:12px">
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap">
+          <div><b>${escH(p.title)}</b>: ${escH(p.installed_version || '?')} → <b>${escH(p.remote_version)}</b><div class="muted" style="font-size:12px;margin-top:2px">${escH(p.changelog)}</div></div>
+          <button class="btn sm green" onclick="installGitHubReleaseAsset('${escH(p.file)}', ${p.kind === 'zip'}, '${escH(p.url)}')">Обновить</button>
+        </div>
+      </div>`;
+    });
+  } else {
+    html += `<div class="muted" style="padding:4px 2px">${STATE.mode ? '✓ Все установленные патчи и встроенные APK актуальны.' : 'Подключите телефон (WebUSB или Local 8767) для проверки версий установленных патчей.'}</div>`;
+  }
+  body.innerHTML = html;
+}
+
+window.openUpdatesModal = () => {
+  const dlg = document.getElementById('updatesDialog');
+  if (!LAST_WEB_UPDATES) checkUpdatesWeb(true);
+  renderUpdatesWeb();
+  if (dlg && !dlg.open) dlg.showModal();
+};
+
+// Автопроверка обновлений при открытии страницы и после каждого refreshAll
+checkUpdatesWeb(false);
+const _origRefreshAll = window.refreshAll;
+window.refreshAll = async (...args) => {
+  const r = await _origRefreshAll(...args);
+  checkUpdatesWeb(false);
+  return r;
 };
 </script>
 </body>

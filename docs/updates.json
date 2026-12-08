@@ -1,0 +1,210 @@
+{
+  "schema": 1,
+  "updated_at": "2026-12-08",
+  "app": {
+    "versionName": "1.1.0",
+    "versionCode": 110,
+    "tag": "v1.1.0",
+    "apk_name": "ColorOS-Globalizer-1.1.0.apk",
+    "apk_url": "https://github.com/Tsifrokayf/ColorOS-Globalizer/releases/download/v1.1.0/ColorOS-Globalizer-1.1.0.apk",
+    "release_url": "https://github.com/Tsifrokayf/ColorOS-Globalizer/releases/tag/v1.1.0",
+    "changelog": [
+      "Автопроверка обновлений самой программы, RootPatch и всех установленных патчей с системными уведомлениями и списком изменений",
+      "Безопасный KernelSU Soft Reboot (/data/adb/ksud soft-reboot — сохраняет Zygisk Next / Vector и зачищает дубли демонов encored/COPG)",
+      "RootPatch v1.5: автозащита persist.sys.bluetooth.wearcheck_support=true (Bluetooth A2DP/HFP OnePlus Buds), desktop_mode_enforce_device_restrictions=true, автоотключение GoogleNewsOnCOS16 на ColorOS 17, ru-RU AI ASR",
+      "Новые твики: фикс Bluetooth A2DP/HFP и безопасный режим внешнего монитора (Desktop Mode для ColorOS 17)",
+      "Новые встроенные APK в 1 клик: OP15/16 Hz Unlock v2.0 (120–195+ Гц и 200 Гц DDIC OC OP16), UFO Hz Test v1.2, Emula v1.0.53 (с автовыдачей WRITE_SECURE_SETTINGS и Doze), OP16 Desktop Mode v1.1, OP16 Wireless ADB v1.1"
+    ]
+  },
+  "root_patch": {
+    "id": "coloros_globalizer_patch",
+    "name": "ColorOS Globalizer Root Patch",
+    "version": "v1.5",
+    "versionCode": 150,
+    "zip_name": "ColorOS-Globalizer-RootPatch.zip",
+    "zip_url": "https://github.com/Tsifrokayf/ColorOS-Globalizer/releases/download/v1.1.0/ColorOS-Globalizer-RootPatch.zip",
+    "changelog": "Защита wearcheck_support=true (BT A2DP/HFP), desktop_mode_enforce_device_restrictions=true, автоотключение устаревшего GoogleNewsOnCOS16, ru-RU AI ASR, sys_gms_download_app_whitelist.xml"
+  },
+  "patches": [
+    {
+      "file": "OP16HzUnlock-2.0.apk",
+      "title": "OP15/16 Hz Unlock",
+      "kind": "apk",
+      "target": "com.op16.hzunlock",
+      "version": "2.0",
+      "versionCode": 9,
+      "url": "https://github.com/Tsifrokayf/ColorOS-Globalizer/releases/download/v1.1.0/OP16HzUnlock-2.0.apk",
+      "changelog": "Универсальный OP15/16 (120–195+ Гц + OC DTBO), системлесс 200 Гц DDIC OC (0xDD = 199.7 Гц, 0 дропов) на OP16 AA688, термальный порог 45 °C с полом 120 Гц, без скачков яркости"
+    },
+    {
+      "file": "UfoHzTest-1.2.apk",
+      "title": "UFO Hz Test",
+      "kind": "apk",
+      "target": "com.op16.ufohztest",
+      "version": "1.2",
+      "versionCode": 3,
+      "url": "https://github.com/Tsifrokayf/ColorOS-Globalizer/releases/download/v1.1.0/UfoHzTest-1.2.apk",
+      "changelog": "Zero-relayout осциллограф 180 кадров, кэшированная сетка RGB_565, реальный VSYNC/TE Hz + бейдж OC/ТРОТТ, 1/3/4 ряда UFO, тест пропуска кадров (40 клеток)"
+    },
+    {
+      "file": "Emula-Phone-1.0.53-build73.apk",
+      "title": "Emula (NFC UID)",
+      "kind": "apk",
+      "target": "dev.dunno.emula",
+      "version": "1.0.53",
+      "versionCode": 73,
+      "url": "https://github.com/Tsifrokayf/ColorOS-Globalizer/releases/download/v1.1.0/Emula-Phone-1.0.53-build73.apk",
+      "changelog": "Эмуляция UID NFC-A карт без Root (подтверждено на OnePlus 16 Android 17 SN220T); автовыдача WRITE_SECURE_SETTINGS и Doze при установке"
+    },
+    {
+      "file": "OP16DesktopMode-1.1.apk",
+      "title": "OP16 Desktop Mode",
+      "kind": "apk",
+      "target": "com.op16.desktopmode",
+      "version": "1.1",
+      "versionCode": 2,
+      "url": "https://github.com/Tsifrokayf/ColorOS-Globalizer/releases/download/v1.1.0/OP16DesktopMode-1.1.apk",
+      "changelog": "Расширенный экран USB-C/HDMI с аппаратной защитой Display #0 от вылетов лаунчера ColorOS 17"
+    },
+    {
+      "file": "OP16WirelessAdb-1.1.apk",
+      "title": "OP16 Wireless ADB",
+      "kind": "apk",
+      "target": "com.op16.wirelessadb",
+      "version": "1.1",
+      "versionCode": 2,
+      "url": "https://github.com/Tsifrokayf/ColorOS-Globalizer/releases/download/v1.1.0/OP16WirelessAdb-1.1.apk",
+      "changelog": "Авто-включение Wi-Fi ADB после загрузки, авто-доверие сетей, ключи без истечения срока"
+    },
+    {
+      "file": "DeepTesting.apk",
+      "title": "Deep Testing",
+      "kind": "apk",
+      "target": "com.coloros.deeptesting",
+      "version": "17.0.4",
+      "versionCode": 17000004,
+      "url": "https://github.com/Tsifrokayf/ColorOS-Globalizer/releases/download/v1.0.0/DeepTesting.apk",
+      "changelog": "Официальная версия DeepTesting 17.0.4 для ColorOS 17"
+    },
+    {
+      "file": "Lsposed-manager.apk",
+      "title": "LSPosed Manager",
+      "kind": "apk",
+      "target": "org.lsposed.manager",
+      "version": "2.0.2",
+      "versionCode": 7668,
+      "url": "https://github.com/Tsifrokayf/ColorOS-Globalizer/releases/download/v1.0.0/Lsposed-manager.apk",
+      "changelog": "LSPosed Manager v2.0.2 (7668)"
+    },
+    {
+      "file": "LuckyTool_v1.3.4.20950.apk",
+      "title": "LuckyTool",
+      "kind": "apk",
+      "target": "com.luckyzyx.luckytool",
+      "version": "1.3.4",
+      "versionCode": 20950,
+      "url": "https://github.com/Tsifrokayf/ColorOS-Globalizer/releases/download/v1.0.0/LuckyTool_v1.3.4.20950.apk",
+      "changelog": "LuckyTool v1.3.4 (20950) — тонкая настройка ColorOS"
+    },
+    {
+      "file": "Oplus+Assistant+Hook.apk",
+      "title": "Oplus Assistant Hook",
+      "kind": "apk",
+      "target": "com.xdreamllc.oplus",
+      "version": "1.0.0",
+      "versionCode": 1,
+      "url": "https://github.com/Tsifrokayf/ColorOS-Globalizer/releases/download/v1.0.0/Oplus+Assistant+Hook.apk",
+      "changelog": "Перехватчик ассистента для Google / Gemini"
+    },
+    {
+      "file": "ColorOS+AOD+Hook.apk",
+      "title": "ColorOS AOD Hook",
+      "kind": "apk",
+      "target": "com.laker.colorosaodhook",
+      "version": "0.14",
+      "versionCode": 14,
+      "url": "https://github.com/Tsifrokayf/ColorOS-Globalizer/releases/download/v1.0.0/ColorOS+AOD+Hook.apk",
+      "changelog": "Уведомления любых приложений на AOD (v0.14)"
+    },
+    {
+      "file": "LSPosed-v2.0.2-7668-release.zip",
+      "title": "LSPosed Zygisk",
+      "kind": "zip",
+      "target": "zygisk_lsposed",
+      "version": "v2.0.2 (7668)",
+      "versionCode": 7668,
+      "url": "https://github.com/Tsifrokayf/ColorOS-Globalizer/releases/download/v1.0.0/LSPosed-v2.0.2-7668-release.zip",
+      "changelog": "LSPosed Zygisk-модуль v2.0.2 (не включайте одновременно с zygisk_vector)"
+    },
+    {
+      "file": "bindhosts.zip",
+      "title": "bindhosts",
+      "kind": "zip",
+      "target": "bindhosts",
+      "version": "v2.1.0",
+      "versionCode": 210,
+      "url": "https://github.com/Tsifrokayf/ColorOS-Globalizer/releases/download/v1.0.0/bindhosts.zip",
+      "changelog": "Systemless hosts v2.1.0 (KSU/Magisk/APatch)"
+    },
+    {
+      "file": "ASB-V32.zip",
+      "title": "AutoSystemBoost V32",
+      "kind": "zip",
+      "target": "AutoSystemBoost",
+      "version": "V32",
+      "versionCode": 320,
+      "url": "https://github.com/Tsifrokayf/ColorOS-Globalizer/releases/download/v1.0.0/ASB-V32.zip",
+      "changelog": "AutoSystemBoost V32 — профили производительности и автономности"
+    },
+    {
+      "file": "HapticControlV1.1.zip",
+      "title": "HapticControl",
+      "kind": "zip",
+      "target": "HapticControl",
+      "version": "v1.1",
+      "versionCode": 0,
+      "url": "https://github.com/Tsifrokayf/ColorOS-Globalizer/releases/download/v1.0.0/HapticControlV1.1.zip",
+      "changelog": "Настройка виброотклика с WebUI (v1.1)"
+    },
+    {
+      "file": "volumealert_bypass.zip",
+      "title": "Volume Alert Bypass",
+      "kind": "zip",
+      "target": "volumealert_bypass",
+      "version": "9001",
+      "versionCode": 0,
+      "url": "https://github.com/Tsifrokayf/ColorOS-Globalizer/releases/download/v1.0.0/volumealert_bypass.zip",
+      "changelog": "Отключение предупреждения о высокой громкости в наушниках"
+    },
+    {
+      "file": "devname.zip",
+      "title": "DevName",
+      "kind": "zip",
+      "target": "changename15",
+      "version": "1.0",
+      "versionCode": 1,
+      "url": "https://github.com/Tsifrokayf/ColorOS-Globalizer/releases/download/v1.0.0/devname.zip",
+      "changelog": "Подмена маркетингового имени устройства"
+    },
+    {
+      "file": "BootAnimation_glitch.zip",
+      "title": "BootAnimation Glitch",
+      "kind": "zip",
+      "target": "BootAnimation",
+      "version": "1",
+      "versionCode": 1,
+      "url": "https://github.com/Tsifrokayf/ColorOS-Globalizer/releases/download/v1.0.0/BootAnimation_glitch.zip",
+      "changelog": "Кастомная Glitch-анимация загрузки (@oneplusmod)"
+    },
+    {
+      "file": "AddOn-GoogleNews.zip",
+      "title": "AddOn GoogleNews (ColorOS 15/16)",
+      "kind": "zip",
+      "target": "GoogleNewsOnCOS16",
+      "version": "1.0",
+      "versionCode": 1,
+      "url": "https://github.com/Tsifrokayf/ColorOS-Globalizer/releases/download/v1.0.0/AddOn-GoogleNews.zip",
+      "changelog": "Только для ColorOS 15/16 (для ColorOS 17 используйте Discover в RootPatch v1.5)"
+    }
+  ]
+}

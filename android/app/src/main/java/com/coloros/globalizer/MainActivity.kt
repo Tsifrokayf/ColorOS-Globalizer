@@ -1,7 +1,10 @@
 package com.coloros.globalizer
 
+import android.Manifest
 import android.content.Intent
+import android.content.pm.PackageManager
 import android.net.Uri
+import android.os.Build
 import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.compose.ui.platform.LocalContext
@@ -15,6 +18,7 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
@@ -33,8 +37,18 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 
 class MainActivity : ComponentActivity() {
+    private val openUpdatesTrigger = mutableStateOf(false)
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        if (Build.VERSION.SDK_INT >= 33 &&
+            checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED
+        ) {
+            requestPermissions(arrayOf(Manifest.permission.POST_NOTIFICATIONS), 1001)
+        }
+        if (intent?.getBooleanExtra(UpdateManager.EXTRA_OPEN_UPDATES, false) == true) {
+            openUpdatesTrigger.value = true
+        }
         setContent {
             MaterialTheme(
                 colorScheme = darkColorScheme(
@@ -45,14 +59,21 @@ class MainActivity : ComponentActivity() {
                     surfaceVariant = Color(0xD41D2230),
                 )
             ) {
-                GlobalizerApp()
+                GlobalizerApp(openUpdatesTrigger)
             }
+        }
+    }
+
+    override fun onNewIntent(intent: Intent) {
+        super.onNewIntent(intent)
+        if (intent.getBooleanExtra(UpdateManager.EXTRA_OPEN_UPDATES, false)) {
+            openUpdatesTrigger.value = true
         }
     }
 }
 
 @Composable
-fun GlobalizerApp() {
+fun GlobalizerApp(openUpdatesTrigger: MutableState<Boolean>) {
     val scope = rememberCoroutineScope()
     var tab by remember { mutableIntStateOf(0) }
     var live by remember { mutableStateOf<LiveFullState?>(null) }
@@ -77,6 +98,10 @@ fun GlobalizerApp() {
 
     val context = LocalContext.current
     var showRebootDialog by remember { mutableStateOf(false) }
+    var showUpdatesDialog by remember { mutableStateOf(false) }
+    var updateInfo by remember { mutableStateOf<UpdateCheckResult?>(null) }
+    var checkingUpdates by remember { mutableStateOf(false) }
+    var showWhatsNewBanner by remember { mutableStateOf(false) }
     var rpGms by remember { mutableStateOf(true) }
     var rpWearos by remember { mutableStateOf(true) }
     var rpDiscover by remember { mutableStateOf(true) }
@@ -87,6 +112,32 @@ fun GlobalizerApp() {
 
     fun addLog(msg: String) {
         logs = (logs + msg).takeLast(120)
+    }
+
+    fun checkUpdates(manual: Boolean = false) {
+        if (checkingUpdates) return
+        checkingUpdates = true
+        if (manual) addLog("🔔 Проверяю обновления приложения и патчей...")
+        scope.launch(Dispatchers.IO) {
+            val res = UpdateManager.checkForUpdates(context)
+            if (res.ok && res.totalUpdatesCount > 0) {
+                UpdateManager.notifyIfNewUpdates(context, res, force = manual)
+            }
+            val whatsNew = UpdateManager.shouldShowWhatsNew(context)
+            UpdateManager.ensureSeenInitialized(context)
+            withContext(Dispatchers.Main) {
+                updateInfo = res
+                checkingUpdates = false
+                if (whatsNew && res.ok) showWhatsNewBanner = true
+                if (!res.ok) {
+                    if (manual) addLog("Ошибка проверки обновлений: ${res.error}")
+                } else if (res.totalUpdatesCount > 0) {
+                    addLog("🔔 Доступно обновлений: ${res.totalUpdatesCount} (нажмите 🔔 в шапке)")
+                } else if (manual) {
+                    addLog("✓ Установлены актуальные версии приложения (v${res.app?.localVersionName ?: "1.1.0"}) и всех патчей.")
+                }
+            }
+        }
     }
 
     fun reload(showLog: Boolean = false) {
@@ -102,7 +153,17 @@ fun GlobalizerApp() {
         }
     }
 
-    LaunchedEffect(Unit) { reload() }
+    LaunchedEffect(Unit) {
+        reload()
+        checkUpdates(manual = false)
+    }
+
+    LaunchedEffect(openUpdatesTrigger.value) {
+        if (openUpdatesTrigger.value) {
+            showUpdatesDialog = true
+            openUpdatesTrigger.value = false
+        }
+    }
 
     fun runAsync(title: String, block: suspend ((String) -> Unit) -> Unit) {
         if (busy) return
@@ -159,7 +220,17 @@ fun GlobalizerApp() {
                                 Text(GlobalizerEngine.deviceLabel(), fontSize = 11.sp, color = Color(0xFF94A3B8))
                             }
                         }
-                    Row(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalAlignment = Alignment.CenterVertically) {
+                    Row(horizontalArrangement = Arrangement.spacedBy(5.dp), verticalAlignment = Alignment.CenterVertically) {
+                        val updCnt = updateInfo?.totalUpdatesCount ?: 0
+                        Button(
+                            onClick = { showUpdatesDialog = true },
+                            colors = ButtonDefaults.buttonColors(
+                                containerColor = if (updCnt > 0) Color(0xFF16A34A) else Color(0xFF1E293B),
+                                contentColor = Color.White,
+                            ),
+                            contentPadding = PaddingValues(horizontal = 8.dp, vertical = 2.dp),
+                            modifier = Modifier.height(30.dp),
+                        ) { Text(if (updCnt > 0) "🔔 $updCnt" else "🔔", fontSize = 11.5.sp, fontWeight = FontWeight.Bold) }
                         Button(
                             onClick = {
                                 runCatching {
@@ -167,20 +238,20 @@ fun GlobalizerApp() {
                                 }
                             },
                             colors = ButtonDefaults.buttonColors(containerColor = Color(0xFFF59E0B), contentColor = Color(0xFF111827)),
-                            contentPadding = PaddingValues(horizontal = 10.dp, vertical = 2.dp),
+                            contentPadding = PaddingValues(horizontal = 9.dp, vertical = 2.dp),
                             modifier = Modifier.height(30.dp),
-                        ) { Text("☕ Кофе", fontSize = 11.5.sp, fontWeight = FontWeight.Bold) }
+                        ) { Text("☕", fontSize = 12.sp, fontWeight = FontWeight.Bold) }
                         OutlinedButton(
                             onClick = { showRebootDialog = true },
                             contentPadding = PaddingValues(horizontal = 8.dp, vertical = 2.dp),
                             modifier = Modifier.height(30.dp),
                         ) { Text("⚡", fontSize = 12.sp) }
                         OutlinedButton(
-                            onClick = { reload(showLog = true) },
-                            contentPadding = PaddingValues(horizontal = 10.dp, vertical = 2.dp),
+                            onClick = { reload(showLog = true); checkUpdates(manual = true) },
+                            contentPadding = PaddingValues(horizontal = 8.dp, vertical = 2.dp),
                             modifier = Modifier.height(30.dp),
-                        ) { Text(if (refreshing) "..." else "Проверить", fontSize = 11.sp) }
-                        StatusPill(if (live?.hasRoot == true) "Root OK" else "Нет Root", live?.hasRoot == true)
+                        ) { Text(if (refreshing || checkingUpdates) "..." else "↻", fontSize = 13.sp, fontWeight = FontWeight.Bold) }
+                        StatusPill(if (live?.hasRoot == true) "Root" else "Нет Root", live?.hasRoot == true)
                     }
                 }
                 Spacer(Modifier.height(8.dp))
@@ -205,8 +276,68 @@ fun GlobalizerApp() {
                 .padding(padding)
                 .padding(horizontal = 12.dp, vertical = 8.dp)
         ) {
-            if (busy || refreshing) {
+            if (busy || refreshing || checkingUpdates) {
                 LinearProgressIndicator(modifier = Modifier.fillMaxWidth().padding(bottom = 6.dp))
+            }
+            val bannerUpd = updateInfo
+            if (bannerUpd != null && bannerUpd.ok && bannerUpd.totalUpdatesCount > 0) {
+                Surface(
+                    color = Color(0xFF14532D),
+                    shape = RoundedCornerShape(10.dp),
+                    border = androidx.compose.foundation.BorderStroke(1.dp, Color(0xFF22C55E)),
+                    modifier = Modifier.fillMaxWidth().padding(bottom = 8.dp).clickable { showUpdatesDialog = true },
+                ) {
+                    Row(
+                        modifier = Modifier.padding(horizontal = 12.dp, vertical = 8.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.SpaceBetween,
+                    ) {
+                        Column(modifier = Modifier.weight(1f)) {
+                            Text(
+                                "🔔 Доступно обновлений: ${bannerUpd.totalUpdatesCount}",
+                                fontSize = 12.5.sp,
+                                fontWeight = FontWeight.Bold,
+                                color = Color(0xFFBBF7D0),
+                            )
+                            val names = buildList {
+                                if (bannerUpd.app?.hasUpdate == true) add("Globalizer ${bannerUpd.app.remoteVersionName}")
+                                if (bannerUpd.rootPatch?.hasUpdate == true) add("RootPatch ${bannerUpd.rootPatch.remoteVersion}")
+                                bannerUpd.patchUpdates.forEach { add("${it.title} ${it.remoteVersion}") }
+                            }.joinToString(" · ")
+                            Text(names, fontSize = 11.sp, color = Color(0xFFDCFCE7))
+                        }
+                        Text("Открыть →", fontSize = 11.5.sp, fontWeight = FontWeight.Bold, color = Color.White)
+                    }
+                }
+            } else if (showWhatsNewBanner) {
+                Surface(
+                    color = Color(0xFF1E3A8A),
+                    shape = RoundedCornerShape(10.dp),
+                    border = androidx.compose.foundation.BorderStroke(1.dp, Color(0xFF60A5FA)),
+                    modifier = Modifier.fillMaxWidth().padding(bottom = 8.dp).clickable {
+                        showWhatsNewBanner = false
+                        UpdateManager.markWhatsNewSeen(context)
+                        showUpdatesDialog = true
+                    },
+                ) {
+                    Row(
+                        modifier = Modifier.padding(horizontal = 12.dp, vertical = 8.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.SpaceBetween,
+                    ) {
+                        Text(
+                            "✨ Обновлено до v${updateInfo?.app?.localVersionName ?: "1.1.0"} — посмотреть список изменений",
+                            fontSize = 12.sp,
+                            fontWeight = FontWeight.SemiBold,
+                            color = Color.White,
+                            modifier = Modifier.weight(1f),
+                        )
+                        Text("✕", fontSize = 13.sp, color = Color(0xFFBFDBFE), modifier = Modifier.clickable {
+                            showWhatsNewBanner = false
+                            UpdateManager.markWhatsNewSeen(context)
+                        }.padding(start = 8.dp))
+                    }
+                }
             }
             Box(modifier = Modifier.weight(1f)) {
                 when (tab) {
@@ -545,6 +676,7 @@ fun GlobalizerApp() {
                         }
                         item { Text("Встроенные модули и APK (GitHub / bundled_apks/)", fontWeight = FontWeight.Bold, color = Color.White, modifier = Modifier.padding(top = 4.dp)) }
                         items(live?.bundledFiles ?: emptyList()) { b ->
+                            val patchUpd = updateInfo?.patchUpdates?.firstOrNull { it.target == b.targetId }
                             Surface(shape = RoundedCornerShape(10.dp), color = MaterialTheme.colorScheme.surface, modifier = Modifier.fillMaxWidth()) {
                                 Column(modifier = Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
                                     Row(verticalAlignment = Alignment.CenterVertically) {
@@ -553,15 +685,31 @@ fun GlobalizerApp() {
                                             val szTxt = if (b.existsLocally) "${b.sizeMb} MB" else "GitHub Release"
                                             Text("$szTxt · ${if (b.isZip) "Root ZIP-модуль" else "Android APK"}", fontSize = 11.sp, color = Color(0xFF94A3B8))
                                             if (b.desc.isNotBlank()) Text(b.desc, fontSize = 11.sp, color = Color(0xFFCBD5E1))
+                                            if (patchUpd != null) {
+                                                Text("🔔 Обновление: ${patchUpd.installedVersion.ifBlank { "?" }} → ${patchUpd.remoteVersion} · ${patchUpd.changelog}", fontSize = 11.sp, color = Color(0xFFFBBF24))
+                                            }
                                         }
-                                        StatusPill(if (b.installed) "Установлен" else "Не стоит", b.installed)
+                                        StatusPill(
+                                            if (patchUpd != null) "Обнова ${patchUpd.remoteVersion}" else if (b.installed) "Установлен" else "Не стоит",
+                                            b.installed && patchUpd == null,
+                                        )
                                     }
                                     Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.fillMaxWidth()) {
                                         Button(
-                                            onClick = { runAsync("Установка ${b.name}") { GlobalizerEngine.installBundledFile(b, it) } },
+                                            onClick = {
+                                                if (patchUpd != null) {
+                                                    runAsync("Обновление ${patchUpd.title} до ${patchUpd.remoteVersion}") { logFn ->
+                                                        UpdateManager.installPatchUpdate(patchUpd, logFn)
+                                                        checkUpdates(manual = false)
+                                                    }
+                                                } else {
+                                                    runAsync("Установка ${b.name}") { GlobalizerEngine.installBundledFile(b, it) }
+                                                }
+                                            },
+                                            colors = if (patchUpd != null) ButtonDefaults.buttonColors(containerColor = Color(0xFFD97706)) else ButtonDefaults.buttonColors(),
                                             modifier = Modifier.weight(1f),
                                             contentPadding = PaddingValues(horizontal = 10.dp, vertical = 4.dp)
-                                        ) { Text(if (b.installed) "Переустановить" else "Установить", fontSize = 11.5.sp) }
+                                        ) { Text(if (patchUpd != null) "Обновить до ${patchUpd.remoteVersion}" else if (b.installed) "Переустановить" else "Установить", fontSize = 11.5.sp) }
                                         if (b.installed) {
                                             OutlinedButton(
                                                 onClick = { runAsync("Удаление ${b.name}") { GlobalizerEngine.uninstallBundledFile(b, it) } },
@@ -690,6 +838,155 @@ fun GlobalizerApp() {
                 }
             }
         }
+        }
+        if (showUpdatesDialog) {
+            val u = updateInfo
+            val (locVer, locCode) = remember { UpdateManager.getLocalAppVersion(context) }
+            AlertDialog(
+                onDismissRequest = {
+                    showUpdatesDialog = false
+                    UpdateManager.markWhatsNewSeen(context)
+                    showWhatsNewBanner = false
+                },
+                containerColor = Color(0xFF151821),
+                title = {
+                    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.SpaceBetween, modifier = Modifier.fillMaxWidth()) {
+                        Text("🔔 Обновления и изменения", color = Color.White, fontWeight = FontWeight.Bold, fontSize = 17.sp)
+                        StatusPill(if ((u?.totalUpdatesCount ?: 0) > 0) "Есть (${u?.totalUpdatesCount})" else "Актуально", (u?.totalUpdatesCount ?: 0) == 0)
+                    }
+                },
+                text = {
+                    Column(
+                        verticalArrangement = Arrangement.spacedBy(10.dp),
+                        modifier = Modifier.fillMaxWidth().heightIn(max = 460.dp).verticalScroll(rememberScrollState()),
+                    ) {
+                        if (u == null) {
+                            Text("Загрузка манифеста обновлений...", fontSize = 12.5.sp, color = Color(0xFF94A3B8))
+                        } else if (!u.ok) {
+                            Text("Не удалось проверить обновления: ${u.error}", fontSize = 12.5.sp, color = Color(0xFFFCA5A5))
+                        } else {
+                            val app = u.app
+                            Surface(shape = RoundedCornerShape(10.dp), color = Color(0xFF1E2433), modifier = Modifier.fillMaxWidth()) {
+                                Column(modifier = Modifier.padding(10.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                                    Text(
+                                        "ColorOS Globalizer: v$locVer ($locCode)" +
+                                            if (app?.hasUpdate == true) " → v${app.remoteVersionName}!" else " (актуальна)",
+                                        fontWeight = FontWeight.Bold,
+                                        fontSize = 13.sp,
+                                        color = if (app?.hasUpdate == true) Color(0xFF4ADE80) else Color.White,
+                                    )
+                                    if (u.updatedAt.isNotBlank()) {
+                                        Text("Обновлено: ${u.updatedAt}", fontSize = 11.sp, color = Color(0xFF94A3B8))
+                                    }
+                                    if (app != null && app.changelog.isNotEmpty()) {
+                                        Spacer(Modifier.height(2.dp))
+                                        Text("Что нового в v${app.remoteVersionName}:", fontSize = 11.5.sp, fontWeight = FontWeight.SemiBold, color = Color(0xFFFCD34D))
+                                        app.changelog.forEach { line ->
+                                            Text("• $line", fontSize = 11.5.sp, color = Color(0xFFE2E8F0))
+                                        }
+                                    }
+                                    if (app?.hasUpdate == true) {
+                                        Spacer(Modifier.height(4.dp))
+                                        Button(
+                                            onClick = {
+                                                showUpdatesDialog = false
+                                                runAsync("Обновление ColorOS Globalizer до v${app.remoteVersionName}") { logFn ->
+                                                    UpdateManager.installAppUpdate(app, logFn)
+                                                }
+                                            },
+                                            colors = ButtonDefaults.buttonColors(containerColor = Color(0xFF16A34A)),
+                                            modifier = Modifier.fillMaxWidth(),
+                                        ) { Text("Обновить приложение до v${app.remoteVersionName}", fontSize = 12.sp, fontWeight = FontWeight.Bold) }
+                                    }
+                                }
+                            }
+
+                            val rp = u.rootPatch
+                            if (rp != null && rp.installed) {
+                                Surface(shape = RoundedCornerShape(10.dp), color = Color(0xFF1E2433), modifier = Modifier.fillMaxWidth()) {
+                                    Column(modifier = Modifier.padding(10.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                                        Text(
+                                            "RootPatch: ${rp.installedVersion.ifBlank { "?" }} → ${rp.remoteVersion}" +
+                                                if (rp.hasUpdate) " (обновление!)" else " (актуален)",
+                                            fontWeight = FontWeight.Bold,
+                                            fontSize = 12.5.sp,
+                                            color = if (rp.hasUpdate) Color(0xFFFBBF24) else Color.White,
+                                        )
+                                        if (rp.changelog.isNotBlank()) {
+                                            Text(rp.changelog, fontSize = 11.sp, color = Color(0xFFCBD5E1))
+                                        }
+                                        if (rp.hasUpdate) {
+                                            Button(
+                                                onClick = {
+                                                    showUpdatesDialog = false
+                                                    runAsync("Обновление RootPatch до ${rp.remoteVersion}") { logFn ->
+                                                        UpdateManager.installPatchUpdate(rp, logFn)
+                                                        checkUpdates(manual = false)
+                                                    }
+                                                },
+                                                colors = ButtonDefaults.buttonColors(containerColor = Color(0xFFD97706)),
+                                                modifier = Modifier.fillMaxWidth(),
+                                            ) { Text("Обновить RootPatch до ${rp.remoteVersion}", fontSize = 12.sp, fontWeight = FontWeight.Bold) }
+                                        }
+                                    }
+                                }
+                            }
+
+                            if (u.patchUpdates.isNotEmpty()) {
+                                Text("Обновления установленных патчей (${u.patchUpdates.size}):", fontWeight = FontWeight.Bold, fontSize = 12.5.sp, color = Color(0xFFFBBF24))
+                                u.patchUpdates.forEach { p ->
+                                    Surface(shape = RoundedCornerShape(10.dp), color = Color(0xFF1E2433), modifier = Modifier.fillMaxWidth()) {
+                                        Column(modifier = Modifier.padding(10.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                                            Text("${p.title}: ${p.installedVersion.ifBlank { "?" }} → ${p.remoteVersion}", fontWeight = FontWeight.Bold, fontSize = 12.5.sp, color = Color.White)
+                                            if (p.changelog.isNotBlank()) Text(p.changelog, fontSize = 11.sp, color = Color(0xFFCBD5E1))
+                                            Button(
+                                                onClick = {
+                                                    showUpdatesDialog = false
+                                                    runAsync("Обновление ${p.title} до ${p.remoteVersion}") { logFn ->
+                                                        UpdateManager.installPatchUpdate(p, logFn)
+                                                        checkUpdates(manual = false)
+                                                    }
+                                                },
+                                                modifier = Modifier.fillMaxWidth(),
+                                            ) { Text("Обновить ${p.title}", fontSize = 12.sp) }
+                                        }
+                                    }
+                                }
+                            }
+
+                            val allPatchUpds = buildList {
+                                if (rp?.hasUpdate == true) add(rp)
+                                addAll(u.patchUpdates)
+                            }
+                            if (allPatchUpds.size >= 2) {
+                                Button(
+                                    onClick = {
+                                        showUpdatesDialog = false
+                                        runAsync("Обновление всех патчей (${allPatchUpds.size})") { logFn ->
+                                            allPatchUpds.forEach { UpdateManager.installPatchUpdate(it, logFn) }
+                                            checkUpdates(manual = false)
+                                        }
+                                    },
+                                    colors = ButtonDefaults.buttonColors(containerColor = Color(0xFF16A34A)),
+                                    modifier = Modifier.fillMaxWidth(),
+                                ) { Text("Обновить все патчи сразу (${allPatchUpds.size})", fontSize = 12.5.sp, fontWeight = FontWeight.Bold) }
+                            }
+                        }
+                    }
+                },
+                confirmButton = {
+                    TextButton(onClick = { checkUpdates(manual = true) }) {
+                        Text(if (checkingUpdates) "Проверка..." else "Проверить снова", color = Color(0xFF38BDF8))
+                    }
+                },
+                dismissButton = {
+                    TextButton(onClick = {
+                        showUpdatesDialog = false
+                        UpdateManager.markWhatsNewSeen(context)
+                        showWhatsNewBanner = false
+                    }) { Text("Закрыть") }
+                },
+            )
         }
         if (showRebootDialog) {
             AlertDialog(

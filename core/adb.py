@@ -810,6 +810,7 @@ class AdbClient:
         "Emula-Phone-1.0.53-build73.apk": ("apk", "dev.dunno.emula"),
         "OP16DesktopMode-1.1.apk": ("apk", "com.op16.desktopmode"),
         "OP16WirelessAdb-1.1.apk": ("apk", "com.op16.wirelessadb"),
+        "ColorOS-Globalizer-1.1.0.apk": ("apk", "com.kostubet.globalizer"),
         "ColorOS-Globalizer-1.0.0.apk": ("apk", "com.kostubet.globalizer"),
     }
 

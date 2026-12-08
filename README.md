@@ -8,11 +8,11 @@
 
 ## Быстрые ссылки и скачивание
 
-- **📱 Скачать Android APK (`v1.1.0`, файл `ColorOS-Globalizer-1.0.0.apk`)**: [**Прямая загрузка APK**](https://github.com/Tsifrokayf/ColorOS-Globalizer/releases/download/v1.0.0/ColorOS-Globalizer-1.0.0.apk) · [Страница релиза v1.0.0](https://github.com/Tsifrokayf/ColorOS-Globalizer/releases/tag/v1.0.0)
+- **📱 Скачать Android APK (`v1.1.0`)**: [**ColorOS-Globalizer-1.1.0.apk**](https://github.com/Tsifrokayf/ColorOS-Globalizer/releases/download/v1.1.0/ColorOS-Globalizer-1.1.0.apk) · [Страница релиза v1.1.0](https://github.com/Tsifrokayf/ColorOS-Globalizer/releases/tag/v1.1.0)
 - **🌐 Веб-версия для ПК (без установки программ, WebUSB ADB)**: [**Открыть ColorOS Globalizer Web**](https://tsifrokayf.github.io/ColorOS-Globalizer/app.html)
 - **🏠 Главная страница проекта (GitHub Pages)**: [https://tsifrokayf.github.io/ColorOS-Globalizer/](https://tsifrokayf.github.io/ColorOS-Globalizer/)
 - **📦 Пак из 288 Global ColorOS 17 + Google APK**: [Release v17.0.1.203](https://github.com/Tsifrokayf/ColorOS-Globalizer/releases/tag/v17.0.1.203)
-- **🧩 Готовый Root-патч v1.5 (KernelSU-Next / Magisk / APatch)**: [ColorOS-Globalizer-RootPatch.zip](https://github.com/Tsifrokayf/ColorOS-Globalizer/releases/download/v1.0.0/ColorOS-Globalizer-RootPatch.zip)
+- **🧩 Готовый Root-патч v1.5 (KernelSU-Next / Magisk / APatch)**: [ColorOS-Globalizer-RootPatch.zip](https://github.com/Tsifrokayf/ColorOS-Globalizer/releases/download/v1.1.0/ColorOS-Globalizer-RootPatch.zip)
 - **☕ Поддержать проект на кофе**: [**https://pay.cloudtips.ru/p/d783fec6**](https://pay.cloudtips.ru/p/d783fec6)
 
 ---
@@ -35,6 +35,7 @@
   - **OP16 Desktop Mode v1.1** и **OP16 Wireless ADB v1.1** — LSPosed-модули расширенного внешнего монитора (с защитой Display #0) и постоянного Wi-Fi ADB
   - Также доступны: **Qualcomm EFS LTE/5G band unlock (DIAG)**, `bindhosts`, `ASB V32`, `HapticControl`, `ColorOS AOD Hook`, `volumealert_bypass`, `LuckyTool`, `Oplus Assistant Hook`, `DeepTesting`
 - **Безопасный Soft Reboot для KernelSU / Zygisk Next**: использует `/data/adb/ksud soft-reboot` (не ломает Zygisk Next / Vector и зачищает дубли демонов `encored`/`COPG`), с фолбэком на `ctl.restart zygote`.
+- **Автопроверка обновлений и уведомления об изменениях**: приложение, ПК-версия и WebUSB автоматически проверяют `docs/updates.json` при запуске — показывают список изменений («Что нового»), присылают Android-уведомления о новых версиях самой программы, RootPatch и всех установленных патчей/APK и умеют обновлять их в 1 клик.
 - **Подготовка к разблокировке загрузчика (Deep Testing)**: восстанавливает все 12 CN-сервисов HeyTap/OPPO/OTA и доустанавливает `DeepTesting.apk`.
 - **Массовые уведомления и батарея**: включает `POST_NOTIFICATIONS`, AppOps и белый список Doze для всех приложений за 1 клик.
 - **Двусторонняя синхронизация ПК ↔ Телефон + Откат (Snapshots)**: все бэкапы (`snapshots/snap_*.json`) и журнал изменённых параметров (`Было → Стало`) синхронизируются между ПК, WebUSB-версией и Android-приложением.
@@ -52,7 +53,7 @@ python3 server.py
 
 ## Сборка Android-версии из исходников
 
-Готовый APK можно скачать напрямую: [**ColorOS-Globalizer-1.0.0.apk**](https://github.com/Tsifrokayf/ColorOS-Globalizer/releases/download/v1.0.0/ColorOS-Globalizer-1.0.0.apk), либо собрать самостоятельно:
+Готовый APK можно скачать напрямую: [**ColorOS-Globalizer-1.1.0.apk**](https://github.com/Tsifrokayf/ColorOS-Globalizer/releases/download/v1.1.0/ColorOS-Globalizer-1.1.0.apk), либо собрать самостоятельно:
 
 ```bash
 cd android

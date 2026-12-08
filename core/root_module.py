@@ -315,7 +315,11 @@ def scan_global_apk_folder(folder_path: str) -> list[dict[str, Any]]:
 
 
 GITHUB_GLOBAL_APKS_MIRROR = "https://github.com/Tsifrokayf/ColorOS-Globalizer/releases/download/v17.0.1.203"
-GITHUB_BUNDLED_MIRROR = "https://github.com/Tsifrokayf/ColorOS-Globalizer/releases/download/v1.0.0"
+GITHUB_BUNDLED_MIRRORS = (
+    "https://github.com/Tsifrokayf/ColorOS-Globalizer/releases/download/v1.1.0",
+    "https://github.com/Tsifrokayf/ColorOS-Globalizer/releases/download/v1.0.0",
+)
+GITHUB_BUNDLED_MIRROR = GITHUB_BUNDLED_MIRRORS[0]
 
 
 def _download_from_github(url: str, dest: Path) -> Path | None:
@@ -360,7 +364,11 @@ def ensure_bundled_file(filename: str) -> Path | None:
     local = BUNDLED_DIR / safe
     if local.is_file() and local.stat().st_size > 100:
         return local
-    return _download_from_github(f"{GITHUB_BUNDLED_MIRROR}/{safe}", local)
+    for base in GITHUB_BUNDLED_MIRRORS:
+        got = _download_from_github(f"{base}/{safe}", local)
+        if got:
+            return got
+    return None
 
 
 def list_global_pack() -> list[dict[str, Any]]:

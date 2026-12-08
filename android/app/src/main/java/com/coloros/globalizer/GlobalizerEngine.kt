@@ -265,6 +265,7 @@ object GlobalizerEngine {
         "Emula-Phone-1.0.53-build73.apk" to ("apk" to "dev.dunno.emula"),
         "OP16DesktopMode-1.1.apk" to ("apk" to "com.op16.desktopmode"),
         "OP16WirelessAdb-1.1.apk" to ("apk" to "com.op16.wirelessadb"),
+        "ColorOS-Globalizer-1.1.0.apk" to ("apk" to "com.kostubet.globalizer"),
         "ColorOS-Globalizer-1.0.0.apk" to ("apk" to "com.kostubet.globalizer"),
     )
 
@@ -865,26 +866,38 @@ object GlobalizerEngine {
     fun installBundledFile(item: BundledFileItem, onLog: (String) -> Unit) {
         var path = item.path
         if (!item.existsLocally) {
-            val url = "https://github.com/Tsifrokayf/ColorOS-Globalizer/releases/download/v1.0.0/${item.name}"
+            val urls = listOf(
+                "https://github.com/Tsifrokayf/ColorOS-Globalizer/releases/download/v1.1.0/${item.name}",
+                "https://github.com/Tsifrokayf/ColorOS-Globalizer/releases/download/v1.0.0/${item.name}",
+            )
             onLog("Скачиваю ${item.name} с GitHub Releases...")
-            try {
-                val tmp = File.createTempFile("cg_dl_", if (item.isZip) ".zip" else ".apk")
-                val conn = java.net.URL(url).openConnection() as java.net.HttpURLConnection
-                conn.connectTimeout = 20000
-                conn.readTimeout = 120000
-                conn.instanceFollowRedirects = true
-                conn.setRequestProperty("User-Agent", "ColorOS-Globalizer/1.1")
-                if (conn.responseCode != 200) {
-                    onLog("Ошибка скачивания ${item.name}: HTTP ${conn.responseCode}")
+            var downloaded = false
+            var lastErr = ""
+            for (url in urls) {
+                try {
+                    val tmp = File.createTempFile("cg_dl_", if (item.isZip) ".zip" else ".apk")
+                    val conn = java.net.URL(url).openConnection() as java.net.HttpURLConnection
+                    conn.connectTimeout = 20000
+                    conn.readTimeout = 120000
+                    conn.instanceFollowRedirects = true
+                    conn.setRequestProperty("User-Agent", "ColorOS-Globalizer/1.1")
+                    if (conn.responseCode !in 200..299) {
+                        lastErr = "HTTP ${conn.responseCode}"
+                        tmp.delete()
+                        continue
+                    }
+                    conn.inputStream.use { inp -> tmp.outputStream().use { out -> inp.copyTo(out) } }
+                    su("mkdir -p '$BUNDLED_DIR' && cp -f '${tmp.absolutePath}' '$path'")
                     tmp.delete()
-                    return
+                    onLog("Скачано: ${item.name}")
+                    downloaded = true
+                    break
+                } catch (e: Exception) {
+                    lastErr = e.message ?: "Ошибка сети"
                 }
-                conn.inputStream.use { inp -> tmp.outputStream().use { out -> inp.copyTo(out) } }
-                su("mkdir -p '$BUNDLED_DIR' && cp -f '${tmp.absolutePath}' '$path'")
-                tmp.delete()
-                onLog("Скачано: ${item.name}")
-            } catch (e: Exception) {
-                onLog("Ошибка скачивания ${item.name}: ${e.message}")
+            }
+            if (!downloaded) {
+                onLog("Ошибка скачивания ${item.name}: $lastErr")
                 return
             }
         }

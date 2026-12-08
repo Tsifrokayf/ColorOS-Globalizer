@@ -191,6 +191,7 @@ button.btn.sm{padding:6px 10px;font-size:12px}
       </div>
     </div>
     <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">
+      <button class="btn sm" id="btnUpdates" onclick="openUpdatesModal()" title="Автопроверка обновлений программы и патчей">🔔 Обновления</button>
       <button class="btn sm amber" onclick="rebootPhone('soft')" title="Безопасная мягкая перезагрузка Android (ksud soft-reboot с сохранением Zygisk Next + зачистка дублей демонов)">⚡ Мягкий ребут</button>
       <button class="btn sm" onclick="rebootPhone('full')" title="Полная перезагрузка смартфона">🔁 Ребут</button>
       <a class="btn" href="https://pay.cloudtips.ru/p/d783fec6" target="_blank" rel="noopener" style="text-decoration:none;background:linear-gradient(135deg,#f59e0b,#ea580c);border:1px solid #fbbf24;color:#fff;font-weight:700;padding:8px 16px;box-shadow:0 4px 16px rgba(245,158,11,.42);letter-spacing:.2px">☕ Поддержать на кофе</a>
@@ -199,6 +200,22 @@ button.btn.sm{padding:6px 10px;font-size:12px}
       </div>
     </div>
   </header>
+
+  <div id="updateBanner" style="display:none;margin-bottom:14px;padding:12px 16px;border-radius:12px;background:rgba(20,83,45,.88);border:1px solid #22c55e;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap">
+    <div id="updateBannerText" style="font-size:13.5px;color:#dcfce7"></div>
+    <button class="btn sm green" onclick="openUpdatesModal()">Посмотреть изменения и обновить</button>
+  </div>
+
+  <dialog id="updatesDialog" style="margin:auto;max-width:640px;width:92vw;border-radius:16px;border:1px solid rgba(255,255,255,.16);background:#141822;color:#f1f5f9;padding:20px;box-shadow:0 24px 64px rgba(0,0,0,.65)">
+    <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:12px">
+      <h2 style="font-size:18px;margin:0">🔔 Обновления программы и патчей</h2>
+      <div style="display:flex;gap:8px">
+        <button class="btn sm" onclick="checkUpdates(true)">Проверить снова</button>
+        <button class="btn sm" onclick="document.getElementById('updatesDialog').close()">✕</button>
+      </div>
+    </div>
+    <div id="updatesBody" style="max-height:65vh;overflow-y:auto;display:flex;flex-direction:column;gap:10px;font-size:13px">Загрузка...</div>
+  </dialog>
 
   <div class="tabs" id="tabs">
     <button class="tab active" data-tab="overview">Обзор и Профили</button>
@@ -1204,7 +1221,132 @@ function toggleSet(key, val, checked) {
   if (checked) STATE[key].add(val); else STATE[key].delete(val);
 }
 
-refreshAll();
+// --- AUTO UPDATE CHECKER (APP + ROOTPATCH + PATCHES) ---
+let LAST_UPDATES = null;
+function escHtml(s) {
+  return String(s || '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+}
+
+async function checkUpdates(manual = false) {
+  const btn = document.getElementById('btnUpdates');
+  if (btn) btn.textContent = '🔔 Проверка...';
+  try {
+    const u = await api('/api/check_updates');
+    LAST_UPDATES = u;
+    renderUpdatesUI();
+    if (u.ok) {
+      const n = u.total_updates || 0;
+      if (n > 0) {
+        log(`🔔 Найдено обновлений: ${n}. Откройте «🔔 Обновления» для просмотра изменений.`);
+      } else if (manual) {
+        log(`✓ Установлены актуальные версии ColorOS Globalizer v${u.app?.pc_version || '1.1.0'} и всех патчей.`);
+      }
+    } else if (manual) {
+      log('Ошибка проверки обновлений: ' + (u.error || 'сеть недоступна'));
+    }
+  } catch (e) {
+    if (manual) log('Ошибка проверки обновлений: ' + (e.message || e));
+  }
+}
+
+function renderUpdatesUI() {
+  const u = LAST_UPDATES;
+  const btn = document.getElementById('btnUpdates');
+  const banner = document.getElementById('updateBanner');
+  const bannerTxt = document.getElementById('updateBannerText');
+  const body = document.getElementById('updatesBody');
+  const n = (u && u.ok) ? (u.total_updates || 0) : 0;
+  if (btn) {
+    btn.textContent = n > 0 ? `🔔 Обновления (${n})` : '🔔 Обновления';
+    btn.className = n > 0 ? 'btn sm green' : 'btn sm';
+  }
+  if (banner && bannerTxt) {
+    if (n > 0) {
+      const parts = [];
+      if (u.app?.has_update) parts.push(`ColorOS Globalizer v${u.app.remote_version}`);
+      if (u.root_patch?.has_update) parts.push(`RootPatch ${u.root_patch.remote_version}`);
+      (u.patch_updates || []).forEach(p => parts.push(`${p.title} ${p.remote_version}`));
+      bannerTxt.innerHTML = `<b>🔔 Доступно обновлений (${n}):</b> ${escHtml(parts.join(' · '))}`;
+      banner.style.display = 'flex';
+    } else {
+      banner.style.display = 'none';
+    }
+  }
+  if (!body) return;
+  if (!u) { body.innerHTML = '<div class="muted">Проверка...</div>'; return; }
+  if (!u.ok) { body.innerHTML = `<div style="color:#fca5a5">Ошибка проверки обновлений: ${escHtml(u.error)}</div>`; return; }
+  const app = u.app || {};
+  const rp = u.root_patch || {};
+  const clHtml = (app.changelog || []).map(x => `<li style="margin:3px 0">${escHtml(x)}</li>`).join('');
+  let html = `
+    <div class="card" style="padding:12px">
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap">
+        <div>
+          <b>ColorOS Globalizer</b>: ПК v${escHtml(app.pc_version)} ${app.phone_installed ? `· Телефон v${escHtml(app.phone_version)}` : ''} · Последняя: <b>v${escHtml(app.remote_version)}</b>
+          <div class="muted" style="font-size:11.5px">Обновлено: ${escHtml(u.updated_at || '')}</div>
+        </div>
+        <span class="badge ${app.has_update ? 'warn' : 'enabled'}">${app.has_update ? 'Есть обновление' : 'Актуально'}</span>
+      </div>
+      ${clHtml ? `<ul style="margin:8px 0 6px 18px;color:#cbd5e1">${clHtml}</ul>` : ''}
+      <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:8px">
+        ${app.apk_url ? `<button class="btn sm green" onclick="installRemoteUpdate('${escHtml(app.apk_url)}','${escHtml(app.apk_name)}','apk','com.kostubet.globalizer')">Установить APK v${escHtml(app.remote_version)} на телефон</button>` : ''}
+        ${app.release_url ? `<a class="btn sm" href="${escHtml(app.release_url)}" target="_blank" rel="noopener">Открыть релиз на GitHub</a>` : ''}
+      </div>
+    </div>`;
+  if (rp.installed) {
+    html += `
+    <div class="card" style="padding:12px">
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:8px">
+        <div>
+          <b>${escHtml(rp.title)}</b>: ${escHtml(rp.installed_version || '?')} → <b>${escHtml(rp.remote_version)}</b>
+          <div class="muted" style="font-size:12px;margin-top:3px">${escHtml(rp.changelog)}</div>
+        </div>
+        <span class="badge ${rp.has_update ? 'warn' : 'enabled'}">${rp.has_update ? 'Обновление' : 'Актуален'}</span>
+      </div>
+      ${rp.has_update ? `<div style="margin-top:8px"><button class="btn sm amber" onclick="installRemoteUpdate('${escHtml(rp.url)}','${escHtml(rp.file)}','zip','${escHtml(rp.target)}')">Обновить RootPatch до ${escHtml(rp.remote_version)}</button></div>` : ''}
+    </div>`;
+  }
+  const pUpds = u.patch_updates || [];
+  if (pUpds.length) {
+    html += `<div style="font-weight:700;color:#fbbf24;margin-top:4px">Обновления установленных патчей и APK (${pUpds.length}):</div>`;
+    pUpds.forEach(p => {
+      html += `
+      <div class="card" style="padding:12px">
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap">
+          <div>
+            <b>${escHtml(p.title)}</b>: ${escHtml(p.installed_version || '?')} → <b>${escHtml(p.remote_version)}</b>
+            <div class="muted" style="font-size:12px;margin-top:2px">${escHtml(p.changelog)}</div>
+          </div>
+          <button class="btn sm green" onclick="installRemoteUpdate('${escHtml(p.url)}','${escHtml(p.file)}','${escHtml(p.kind)}','${escHtml(p.target)}')">Обновить</button>
+        </div>
+      </div>`;
+    });
+  } else {
+    html += `<div class="muted" style="padding:4px 2px">✓ Все установленные патчи и встроенные APK актуальны.</div>`;
+  }
+  body.innerHTML = html;
+}
+
+function openUpdatesModal() {
+  const dlg = document.getElementById('updatesDialog');
+  if (!LAST_UPDATES) checkUpdates(true);
+  renderUpdatesUI();
+  if (dlg && !dlg.open) dlg.showModal();
+}
+
+async function installRemoteUpdate(url, file, kind, target) {
+  log(`Обновляю ${file}...`);
+  const res = await api('/api/install_remote_update', {
+    method:'POST', headers:{'Content-Type':'application/json'},
+    body: JSON.stringify({url, file, kind, target}),
+  });
+  (res.logs || []).forEach(log);
+  if (!res.ok && res.error) log('Ошибка: ' + res.error);
+  await refreshAll();
+  await checkUpdates(false);
+}
+
+refreshAll().then(() => checkUpdates(false));
 </script>
 </body>
 </html>

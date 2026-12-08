@@ -16,7 +16,7 @@ from pathlib import Path
 BASE_DIR = Path(__file__).resolve().parent
 sys.path.insert(0, str(BASE_DIR))
 
-from core import adb, catalog, efs_unlock, rollback, root_module, sync as sync_mod  # noqa: E402
+from core import adb, catalog, efs_unlock, rollback, root_module, sync as sync_mod, updater  # noqa: E402
 
 WEB_DIR = BASE_DIR / "web"
 APK_CACHE = BASE_DIR / "apk_cache"
@@ -174,6 +174,14 @@ class GlobalizerHandler(BaseHTTPRequestHandler):
 
         if path == "/api/snapshots":
             self._send_json({"ok": True, "snapshots": rollback.list_snapshots()})
+            return
+
+        if path == "/api/check_updates":
+            try:
+                client = get_client()
+                self._send_json(updater.check_for_updates(client))
+            except Exception as exc:
+                self._send_json({"ok": False, "error": str(exc)})
             return
 
         if path.startswith("/api/snapshot/"):
@@ -495,6 +503,17 @@ class GlobalizerHandler(BaseHTTPRequestHandler):
                 snap = make_snapshot(client)
                 res = client.install_bundled_file(filename, snap)
                 res["snapshot_id"] = snap["id"] if snap["actions"] else None
+                self._send_json(res)
+                return
+
+            if path == "/api/install_remote_update":
+                res = updater.install_remote_update(
+                    client,
+                    url=body.get("url", ""),
+                    filename=body.get("file", ""),
+                    kind=body.get("kind", "apk"),
+                    target=body.get("target", ""),
+                )
                 self._send_json(res)
                 return
 
