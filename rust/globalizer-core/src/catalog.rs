@@ -9,6 +9,7 @@ pub const ROOT_PATCH_VERSION_CODE: i32 = 150;
 pub const GITHUB_GLOBAL_APKS_MIRROR: &str =
     "https://github.com/Tsifrokayf/ColorOS-Globalizer/releases/download/v17.0.1.203";
 pub const GITHUB_BUNDLED_MIRRORS: &[&str] = &[
+    "https://github.com/Tsifrokayf/OP16HzUnlock-144-Hz-185-Hz-Unlock-for-OnePlus-16-15-ColorOS-17-/releases/latest/download",
     "https://github.com/Tsifrokayf/ColorOS-Globalizer/releases/download/v1.2.0",
     "https://github.com/Tsifrokayf/ColorOS-Globalizer/releases/download/v1.1.0",
     "https://github.com/Tsifrokayf/ColorOS-Globalizer/releases/download/v1.0.0",

@@ -975,6 +975,7 @@ object GlobalizerEngine {
         val path = item.path
         if (!item.existsLocally) {
             val urls = listOf(
+                "https://github.com/Tsifrokayf/OP16HzUnlock-144-Hz-185-Hz-Unlock-for-OnePlus-16-15-ColorOS-17-/releases/latest/download/${item.name}",
                 "https://github.com/Tsifrokayf/ColorOS-Globalizer/releases/download/v1.2.0/${item.name}",
                 "https://github.com/Tsifrokayf/ColorOS-Globalizer/releases/download/v1.1.0/${item.name}",
                 "https://github.com/Tsifrokayf/ColorOS-Globalizer/releases/download/v1.0.0/${item.name}",

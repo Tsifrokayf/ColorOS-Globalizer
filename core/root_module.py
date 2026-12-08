@@ -316,6 +316,8 @@ def scan_global_apk_folder(folder_path: str) -> list[dict[str, Any]]:
 
 GITHUB_GLOBAL_APKS_MIRROR = "https://github.com/Tsifrokayf/ColorOS-Globalizer/releases/download/v17.0.1.203"
 GITHUB_BUNDLED_MIRRORS = (
+    "https://github.com/Tsifrokayf/OP16HzUnlock-144-Hz-185-Hz-Unlock-for-OnePlus-16-15-ColorOS-17-/releases/latest/download",
+    "https://github.com/Tsifrokayf/ColorOS-Globalizer/releases/download/v1.2.0",
     "https://github.com/Tsifrokayf/ColorOS-Globalizer/releases/download/v1.1.0",
     "https://github.com/Tsifrokayf/ColorOS-Globalizer/releases/download/v1.0.0",
 )
