@@ -497,6 +497,38 @@ class AdbClient:
                 logs.append("GMS WearableService включён (для полного снятия services_updater/cn.google.services установите Root-патч с галочкой Global-часы и перезагрузите телефон).")
             return {"id": tweak_id, "ok": True, "logs": logs}
 
+        if tweak_id == "fix_bt_a2dp_wearcheck":
+            if not self.has_root():
+                return {"id": tweak_id, "ok": False, "logs": ["Для записи persist.sys.bluetooth.wearcheck_support требуется Root (su)."]}
+            prev = self.shell("getprop", "persist.sys.bluetooth.wearcheck_support")
+            self.su_shell(
+                "setprop persist.sys.bluetooth.wearcheck_support true 2>/dev/null || true; "
+                "command -v resetprop >/dev/null 2>&1 && resetprop persist.sys.bluetooth.wearcheck_support true 2>/dev/null || true"
+            )
+            now = self.shell("getprop", "persist.sys.bluetooth.wearcheck_support")
+            if snap is not None:
+                rollback.record_action(snap, "prop", "persist.sys.bluetooth.wearcheck_support", {"value": prev}, {"value": now or "true"}, "Фикс Bluetooth A2DP/HFP wearcheck_support=true")
+            logs.append(f"persist.sys.bluetooth.wearcheck_support: {prev or '(empty)'} → {now or 'true'} (переподключите наушники или выполните мягкий ребут).")
+            return {"id": tweak_id, "ok": True, "logs": logs}
+
+        if tweak_id == "fix_external_desktop_safe":
+            logs.append(self.set_setting("global", "development_override_desktop_experience_features", "0", snap, "Защита лаунчера ColorOS: отключение AOSP Multi-Desk на экране телефона"))
+            logs.append(self.set_setting("global", "force_desktop_mode_on_external_displays", "1", snap, "Режим рабочего стола на внешнем дисплее"))
+            logs.append(self.set_setting("global", "enable_freeform_support", "1", snap, "Поддержка оконного режима (freeform)"))
+            logs.append(self.set_setting("global", "enable_non_resizable_multi_window", "1", snap, "Оконный режим для любых приложений"))
+            logs.append(self.set_setting("global", "force_resizable_activities", "1", snap, "Изменение размера окон"))
+            logs.append(self.set_setting("secure", "mirror_built_in_display", "0", snap, "Внешний монитор в режиме расширения (не зеркало)"))
+            if self.has_root():
+                self.su_shell(
+                    "setprop persist.wm.debug.enforce_display_extended_mode true 2>/dev/null || true; "
+                    "setprop persist.wm.debug.desktop_mode_enforce_device_restrictions true 2>/dev/null || true; "
+                    "command -v resetprop >/dev/null 2>&1 && resetprop persist.wm.debug.enforce_display_extended_mode true 2>/dev/null || true; "
+                    "command -v resetprop >/dev/null 2>&1 && resetprop persist.wm.debug.desktop_mode_enforce_device_restrictions true 2>/dev/null || true"
+                )
+                logs.append("Root props Extended Display выставлены с защитой внутреннего экрана (desktop_mode_enforce_device_restrictions=true).")
+            logs.append("Для полного вступления в силу enable_freeform_support выполните мягкий ребут.")
+            return {"id": tweak_id, "ok": True, "logs": logs}
+
         return {"id": tweak_id, "ok": False, "logs": [f"Неизвестный твик: {tweak_id}"]}
 
     # ------------------------------------------------------------------ #
@@ -773,6 +805,11 @@ class AdbClient:
         "LuckyTool_v1.3.4.20950.apk": ("apk", "com.luckyzyx.luckytool"),
         "Oplus+Assistant+Hook.apk": ("apk", "com.xdreamllc.oplus"),
         "ColorOS+AOD+Hook.apk": ("apk", "com.laker.colorosaodhook"),
+        "OP16HzUnlock-2.0.apk": ("apk", "com.op16.hzunlock"),
+        "UfoHzTest-1.2.apk": ("apk", "com.op16.ufohztest"),
+        "Emula-Phone-1.0.53-build73.apk": ("apk", "dev.dunno.emula"),
+        "OP16DesktopMode-1.1.apk": ("apk", "com.op16.desktopmode"),
+        "OP16WirelessAdb-1.1.apk": ("apk", "com.op16.wirelessadb"),
         "ColorOS-Globalizer-1.0.0.apk": ("apk", "com.kostubet.globalizer"),
     }
 
@@ -780,8 +817,17 @@ class AdbClient:
         if mode == "soft":
             if not self.has_root():
                 return {"ok": False, "logs": ["Для мягкой перезагрузки (Soft Reboot) требуется Root (su)."]}
-            self.su_shell("setprop ctl.restart zygote", timeout=10)
-            return {"ok": True, "logs": ["⚡ Выполняется мягкая перезагрузка (Soft Reboot / ctl.restart zygote)..."]}
+            # Безопасный KernelSU soft-reboot: сохраняет Zygisk Next / Vector и убивает старые дубли encored/COPG до рестарта
+            soft_cmd = (
+                "for p in $(ps -A -o PID,ARGS 2>/dev/null | grep -E 'encored|copg_proxy\\.sh|/modules/COPG/controller' | grep -v grep | awk '{print $1}'); do "
+                "  kill -9 \"$p\" 2>/dev/null || true; "
+                "done; "
+                "if [ -x /data/adb/ksud ]; then /data/adb/ksud soft-reboot; "
+                "elif [ -x /data/adb/ksu/bin/ksud ]; then /data/adb/ksu/bin/ksud soft-reboot; "
+                "else setprop ctl.restart zygote; fi"
+            )
+            self.su_shell(soft_cmd, timeout=15)
+            return {"ok": True, "logs": ["⚡ Выполняется безопасная мягкая перезагрузка (ksud soft-reboot с сохранением Zygisk Next + зачисткой дублей демонов)..."]}
         if mode == "userspace":
             if self.has_root():
                 self.su_shell("svc power reboot userspace || setprop ctl.restart zygote", timeout=10)
@@ -845,7 +891,21 @@ class AdbClient:
             return {"ok": False, "logs": [f"Файл {filename} не найден локально и не удалось скачать с GitHub Releases"]}
         if path.suffix.lower() == ".zip":
             return self.install_root_module(path)
-        return self.replace_china_apk(path, cn_pkg="", disable_cn=False, snap=snap)
+        res = self.replace_china_apk(path, cn_pkg="", disable_cn=False, snap=snap)
+        if res.get("ok") and res.get("package") == "dev.dunno.emula":
+            grant_cmd = (
+                "pm grant --user 0 dev.dunno.emula android.permission.WRITE_SECURE_SETTINGS 2>/dev/null || "
+                "pm grant dev.dunno.emula android.permission.WRITE_SECURE_SETTINGS 2>/dev/null; "
+                "pm grant --user 0 dev.dunno.emula android.permission.POST_NOTIFICATIONS 2>/dev/null || true; "
+                "pm grant --user 0 dev.dunno.emula android.permission.BLUETOOTH_CONNECT 2>/dev/null || true; "
+                "dumpsys deviceidle whitelist +dev.dunno.emula 2>/dev/null || true"
+            )
+            if self.has_root():
+                self.su_shell(grant_cmd, timeout=15)
+            else:
+                self.shell_rc(grant_cmd, timeout=15)
+            res.setdefault("logs", []).append("Emula настроена автоматически: выданы WRITE_SECURE_SETTINGS, POST_NOTIFICATIONS, BLUETOOTH_CONNECT и добавлена в Doze whitelist.")
+        return res
 
     def pull_global_apks_from_device(self) -> dict[str, Any]:
         """Вытягивает установленные Global Google/OnePlus APK с текущего телефона в apk_cache/."""
@@ -889,6 +949,10 @@ class AdbClient:
             'echo "SMS=$(cmd role get-role-holders android.app.role.SMS 2>/dev/null | tr "\n" " ")"',
             'echo "P_GMS=$(getprop persist.sys.oplus.gservicesRestricted 2>/dev/null)"',
             'echo "P_DESK=$(getprop persist.wm.debug.enforce_display_extended_mode 2>/dev/null)"',
+            'echo "P_DESK_RES=$(getprop persist.wm.debug.desktop_mode_enforce_device_restrictions 2>/dev/null)"',
+            'echo "DEV_DESK=$(settings get global development_override_desktop_experience_features 2>/dev/null)"',
+            'echo "EXT_DESK=$(settings get global force_desktop_mode_on_external_displays 2>/dev/null)"',
+            'echo "MIRROR=$(settings get secure mirror_built_in_display 2>/dev/null)"',
             'echo "P_VOLTE=$(getprop persist.dbg.ims_volte_enable 2>/dev/null)"',
             'echo "P_WEAR=$(getprop persist.sys.bluetooth.wearcheck_support 2>/dev/null)"',
             r'echo "FEAT_CN=$(pm list features 2>/dev/null | grep -E "cn\.google\.services|services_updater" | tr "\n" ",")"',
@@ -934,7 +998,7 @@ class AdbClient:
                 'echo "---GMSXML---"; cat /my_product/etc/permissions/oplus_google_cn_gms_features.xml 2>/dev/null || true; '
                 'echo "---MODS---"; '
                 'for d in /data/adb/modules/* /data/adb/modules_update/*; do '
-                '  [ -d "$d" ] && [ ! -f "$d/remove" ] && basename "$d"; '
+                '  [ -d "$d" ] && [ ! -f "$d/remove" ] && [ ! -f "$d/disable" ] && basename "$d"; '
                 'done 2>/dev/null || true',
                 timeout=15,
             )
@@ -996,6 +1060,14 @@ class AdbClient:
             "fix_global_wearos_watch": {
                 "applied": is_off("com.heytap.health") and "com.google.android.gms" in doze_wl,
                 "detail": f"HeyTapHealthCN={'выкл' if is_off('com.heytap.health') else 'вкл'}, cn_feat={kv.get('FEAT_CN') or 'нет'}",
+            },
+            "fix_bt_a2dp_wearcheck": {
+                "applied": kv.get("P_WEAR") != "false",
+                "detail": f"wearcheck_support={kv.get('P_WEAR') or 'true (default)'}",
+            },
+            "fix_external_desktop_safe": {
+                "applied": kv.get("EXT_DESK") == "1" and kv.get("MIRROR") == "0" and kv.get("DEV_DESK") != "1",
+                "detail": f"ext={kv.get('EXT_DESK','?')}, mirror={kv.get('MIRROR','?')}, internal_override={kv.get('DEV_DESK','0')}",
             },
         }
 

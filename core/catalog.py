@@ -210,6 +210,22 @@ GLOBAL_TWEAKS: list[dict] = [
         "requires_root": False,
         "recommended": True,
     },
+    {
+        "id": "fix_bt_a2dp_wearcheck",
+        "title": "Фикс Bluetooth-аудио (A2DP / HFP: OnePlus Buds и наушники)",
+        "category": "Bluetooth и Аудио",
+        "description": "Восстанавливает persist.sys.bluetooth.wearcheck_support=true (исправляет баг ColorOS 17, когда наушники подключаются без активного звука A2DP/HFP до повторного нажатия — ActiveDeviceManager: device should not be null).",
+        "requires_root": True,
+        "recommended": True,
+    },
+    {
+        "id": "fix_external_desktop_safe",
+        "title": "Безопасный режим внешнего монитора (Desktop Mode для ColorOS 17)",
+        "category": "Внешний дисплей",
+        "description": "Включает расширенный рабочий стол только на внешнем USB-C / HDMI дисплее (mirror_built_in_display=0, freeform + external desktop) и жёстко блокирует AOSP Multi-Desk на экране телефона (development_override_desktop_experience_features=0), предотвращая вылеты ColorOS Launcher и чёрный экран.",
+        "requires_root": False,
+        "recommended": False,
+    },
 ]
 
 # Карта замен китайских приложений на глобальные аналоги

@@ -118,7 +118,7 @@ input[type="text"]:focus{border-color:var(--accent2)}
       <span class="chip warn" id="devChip">Не подключено</span>
       <button class="btn primary" id="btnWebUsb">🔌 Подключить USB (WebUSB)</button>
       <button class="btn sm" id="btnLocalSrv" title="Подключиться к запущенному python3 server.py на 127.0.0.1:8767">🖥 Local 8767</button>
-      <button class="btn sm amber" onclick="rebootPhone('soft')" title="Мягкая перезагрузка Android (как в KernelSU-Next: ctl.restart zygote)">⚡ Мягкий ребут</button>
+      <button class="btn sm amber" onclick="rebootPhone('soft')" title="Безопасная мягкая перезагрузка (ksud soft-reboot с сохранением Zygisk Next + зачистка дублей демонов)">⚡ Мягкий ребут</button>
       <button class="btn sm" onclick="rebootPhone('full')" title="Полная перезагрузка смартфона">🔁 Ребут</button>
       <button class="btn sm" id="btnRefresh" disabled>🔄 Проверить</button>
     </div>
@@ -412,6 +412,8 @@ const TWEAKS = [
   {id:'disable_cn_telemetry_ads',title:'Отключить китайскую рекламу и телеметрию ColorOS',cat:'Приватность',desc:'oplus_customize_ad_switch=0 + отключение statistics.rom, logkit, crashbox, commercial',root:false,rec:true},
   {id:'fix_contacts_google_role',title:'Назначить Google Телефон / Сообщения по умолчанию',cat:'Контакты',desc:'Роли DIALER и SMS на Google Phone / Messages',root:false,rec:false},
   {id:'fix_global_wearos_watch',title:'Фикс подключения Global-часов (Wear OS / Galaxy / OnePlus / Pixel)',cat:'Часы / Wear OS',desc:'Отключает HeyTap Health CN, включает GMS WearableService и добавляет приложения часов в Doze whitelist',root:false,rec:true},
+  {id:'fix_bt_a2dp_wearcheck',title:'Фикс Bluetooth-аудио (A2DP / HFP: OnePlus Buds и наушники)',cat:'Bluetooth / Аудио',desc:'Восстанавливает persist.sys.bluetooth.wearcheck_support=true — чинит баг ColorOS 17 без активного аудио A2DP/HFP',root:true,rec:true},
+  {id:'fix_external_desktop_safe',title:'Безопасный режим внешнего монитора (Desktop Mode ColorOS 17)',cat:'Внешний дисплей',desc:'Включает Extended Display на внешнем экране (mirror=0, freeform) и блокирует AOSP Multi-Desk на экране телефона',root:false,rec:false},
 ];
 
 const UNLOCK_SERVICES = [
@@ -445,14 +447,19 @@ const REC_GLOBAL_PKGS = new Set([
 
 const BUNDLED_TOOLS = [
   {name:'ColorOS-Globalizer-1.0.0.apk',desc:'Автономное Android-приложение ColorOS Globalizer',isZip:false,target:'com.kostubet.globalizer'},
-  {name:'ColorOS-Globalizer-RootPatch.zip',desc:'Полный Root-патч (GMS + Wear OS + Discover + Doze XML + 5G SA)',isZip:true,target:'coloros_globalizer_patch'},
+  {name:'ColorOS-Globalizer-RootPatch.zip',desc:'Полный Root-патч v1.5 (GMS + Wear OS + BT A2DP + Discover + Doze XML + 5G SA + Desktop)',isZip:true,target:'coloros_globalizer_patch'},
+  {name:'OP16HzUnlock-2.0.apk',desc:'OP15/16 Hz Unlock v2.0 (LSPosed/Vector): 120–195+ Гц (OP15/16) + 200 Гц DDIC OC (OP16), лимит 45 °C / пол 120 Гц',isZip:false,target:'com.op16.hzunlock'},
+  {name:'UfoHzTest-1.2.apk',desc:'UFO Hz Test v1.2 (без Root): нативный TestUFO-тест реальной частоты VSYNC/TE, пропусков кадров и чёткости',isZip:false,target:'com.op16.ufohztest'},
+  {name:'Emula-Phone-1.0.53-build73.apk',desc:'Emula v1.0.53 (NFC-A UID эмулятор без Root) + авто-выдача WRITE_SECURE_SETTINGS и Doze whitelist',isZip:false,target:'dev.dunno.emula'},
+  {name:'OP16DesktopMode-1.1.apk',desc:'OP16 Desktop Mode v1.1 (LSPosed/Vector): расширенный экран для USB-C/HDMI с защитой Display #0 от краша ColorOS 17',isZip:false,target:'com.op16.desktopmode'},
+  {name:'OP16WirelessAdb-1.1.apk',desc:'OP16 Wireless ADB v1.1 (LSPosed/Vector): авто-включение Wi-Fi ADB при загрузке и авто-доверие сетей',isZip:false,target:'com.op16.wirelessadb'},
   {name:'DeepTesting.apk',desc:'Приложение заявки на разблокировку загрузчика (OnePlus 16)',isZip:false,target:'com.coloros.deeptesting'},
-  {name:'LSPosed-v2.0.2-7668-release.zip',desc:'LSPosed Zygisk-модуль',isZip:true,target:'zygisk_lsposed'},
+  {name:'LSPosed-v2.0.2-7668-release.zip',desc:'LSPosed Zygisk-модуль (не включайте одновременно с zygisk_vector)',isZip:true,target:'zygisk_lsposed'},
   {name:'Lsposed-manager.apk',desc:'Менеджер LSPosed',isZip:false,target:'org.lsposed.manager'},
   {name:'LuckyTool_v1.3.4.20950.apk',desc:'LSPosed-модуль тонкой настройки ColorOS',isZip:false,target:'com.luckyzyx.luckytool'},
   {name:'Oplus+Assistant+Hook.apk',desc:'Перехватчик ассистента для Google/Gemini',isZip:false,target:'com.xdreamllc.oplus'},
   {name:'ColorOS+AOD+Hook.apk',desc:'LSPosed-модуль: уведомления любых приложений на AOD',isZip:false,target:'com.laker.colorosaodhook'},
-  {name:'AddOn-GoogleNews.zip',desc:'Модуль Google Discover для лаунчера ColorOS',isZip:true,target:'GoogleNewsOnCOS16'},
+  {name:'AddOn-GoogleNews.zip',desc:'Модуль Google Discover (только ColorOS 15/16 — для ColorOS 17 используйте RootPatch!)',isZip:true,target:'GoogleNewsOnCOS16'},
   {name:'bindhosts.zip',desc:'Systemless hosts (блокировка рекламы, KSU/Magisk/APatch)',isZip:true,target:'bindhosts'},
   {name:'ASB-V32.zip',desc:'AutoSystemBoost V32 — профили производительности и автономности',isZip:true,target:'AutoSystemBoost'},
   {name:'HapticControlV1.1.zip',desc:'Тонкая настройка виброотклика с WebUI (@OnePlusMod)',isZip:true,target:'HapticControl'},
@@ -638,6 +645,9 @@ async function refreshAll() {
       'echo "SMS=$(cmd role get-role-holders android.app.role.SMS 2>/dev/null | tr "\\n" " ")"',
       'echo "P_GMS=$(getprop persist.sys.oplus.gservicesRestricted 2>/dev/null)"',
       'echo "P_DESK=$(getprop persist.wm.debug.enforce_display_extended_mode 2>/dev/null)"',
+      'echo "DEV_DESK=$(settings get global development_override_desktop_experience_features 2>/dev/null)"',
+      'echo "EXT_DESK=$(settings get global force_desktop_mode_on_external_displays 2>/dev/null)"',
+      'echo "MIRROR=$(settings get secure mirror_built_in_display 2>/dev/null)"',
       'echo "P_VOLTE=$(getprop persist.dbg.ims_volte_enable 2>/dev/null)"',
       'echo "P_WEAR=$(getprop persist.sys.bluetooth.wearcheck_support 2>/dev/null)"',
       'echo "FEAT_CN=$(pm list features 2>/dev/null | grep -E "cn\\.google\\.services|services_updater" | tr "\\n" ",")"',
@@ -672,7 +682,7 @@ async function refreshAll() {
         'echo "---REG---"; grep -E "REGION_NAME|enable_non_primary_sa_switch" /my_region/etc/extension/com.oplus.app-features.xml 2>/dev/null || true; ' +
         'echo "---GMSXML---"; cat /my_product/etc/permissions/oplus_google_cn_gms_features.xml 2>/dev/null || true; ' +
         'echo "---MODS---"; ' +
-        'for d in /data/adb/modules/* /data/adb/modules_update/*; do [ -d "$d" ] && [ ! -f "$d/remove" ] && basename "$d"; done 2>/dev/null || true'
+        'for d in /data/adb/modules/* /data/adb/modules_update/*; do [ -d "$d" ] && [ ! -f "$d/remove" ] && [ ! -f "$d/disable" ] && basename "$d"; done 2>/dev/null || true'
       );
       if (rOut.includes('---REG---')) {
         const [m, rest] = rOut.split('---REG---');
@@ -714,6 +724,8 @@ async function refreshAll() {
       disable_cn_telemetry_ads: {applied: kv.AD1==='0' && isOff('com.oplus.statistics.rom'), detail:`ad_switch=${kv.AD1||'?'}, telemetry=${isOff('com.oplus.statistics.rom')?'выкл':'вкл'}`},
       fix_contacts_google_role: {applied: (kv.DIALER||'').includes('google.android.dialer') || (kv.SMS||'').includes('google.android.apps.messaging'), detail:`DIALER=${kv.DIALER||'-'}, SMS=${kv.SMS||'-'}`},
       fix_global_wearos_watch: {applied: isOff('com.heytap.health') && doze.has('com.google.android.gms'), detail:`HeyTapHealthCN=${isOff('com.heytap.health')?'выкл':'вкл'}, cn_feat=${kv.FEAT_CN||'нет'}`},
+      fix_bt_a2dp_wearcheck: {applied: kv.P_WEAR !== 'false', detail:`wearcheck_support=${kv.P_WEAR||'true (default)'}`},
+      fix_external_desktop_safe: {applied: kv.EXT_DESK==='1' && kv.MIRROR==='0' && kv.DEV_DESK!=='1', detail:`ext=${kv.EXT_DESK||'?'}, mirror=${kv.MIRROR||'?'}, internal_override=${kv.DEV_DESK||'0'}`},
     };
     STATE.rootLive = {
       module_installed: modPatch,
@@ -957,8 +969,8 @@ window.rebootPhone = async (mode) => {
   }
   if (mode === 'soft') {
     if (!STATE.hasRoot) return log('Для мягкой перезагрузки (Soft Reboot) требуется Root (su).');
-    log('⚡ Выполняю мягкую перезагрузку (setprop ctl.restart zygote)...');
-    await adbSu('setprop ctl.restart zygote');
+    log('⚡ Выполняю безопасную мягкую перезагрузку (ksud soft-reboot + зачистка дублей демонов)...');
+    await adbSu("for p in $(ps -A -o PID,ARGS 2>/dev/null | grep -E 'encored|copg_proxy\\.sh|/modules/COPG/controller' | grep -v grep | awk '{print $1}'); do kill -9 \"$p\" 2>/dev/null || true; done; if [ -x /data/adb/ksud ]; then /data/adb/ksud soft-reboot; elif [ -x /data/adb/ksu/bin/ksud ]; then /data/adb/ksu/bin/ksud soft-reboot; else setprop ctl.restart zygote; fi");
   } else {
     log('🔁 Выполняю полную перезагрузку смартфона...');
     await adbShell('svc power reboot || reboot');
@@ -1125,6 +1137,20 @@ async function applyTweaks(ids) {
       if (STATE.hasRoot) await adbSu('[ "$(getprop persist.sys.bluetooth.wearcheck_support 2>/dev/null)" = "false" ] && setprop persist.sys.bluetooth.wearcheck_support true 2>/dev/null || true');
       acts.push({kind:'pkg_disable',target:'com.heytap.health',before:{enabled:true},after:{enabled:false},note:'Фикс Global-часов (отключён HeyTap Health CN)'});
       log('Фикс Global-часов применён! Для полного снятия CN-флагов установите RootPatch.zip во вкладке Root-патчи.');
+    } else if (id === 'fix_bt_a2dp_wearcheck') {
+      if (!STATE.hasRoot) { log('Для persist.sys.bluetooth.wearcheck_support требуется Root.'); continue; }
+      await adbSu('setprop persist.sys.bluetooth.wearcheck_support true 2>/dev/null || true; command -v resetprop >/dev/null 2>&1 && resetprop persist.sys.bluetooth.wearcheck_support true 2>/dev/null || true');
+      acts.push({kind:'prop',target:'persist.sys.bluetooth.wearcheck_support',before:{value:'false'},after:{value:'true'},note:'Фикс Bluetooth A2DP/HFP wearcheck_support=true'});
+      log('Bluetooth wearcheck_support восстановлен в true (переподключите наушники или выполните мягкий ребут).');
+    } else if (id === 'fix_external_desktop_safe') {
+      await setS('global','development_override_desktop_experience_features','0','Защита лаунчера: отключение AOSP Multi-Desk на экране телефона');
+      await setS('global','force_desktop_mode_on_external_displays','1','Режим рабочего стола на внешнем дисплее');
+      await setS('global','enable_freeform_support','1','Поддержка оконного режима (freeform)');
+      await setS('global','enable_non_resizable_multi_window','1','Оконный режим для любых приложений');
+      await setS('global','force_resizable_activities','1','Изменение размера окон');
+      await setS('secure','mirror_built_in_display','0','Внешний дисплей в режиме расширения');
+      if (STATE.hasRoot) await adbSu('setprop persist.wm.debug.enforce_display_extended_mode true 2>/dev/null || true; setprop persist.wm.debug.desktop_mode_enforce_device_restrictions true 2>/dev/null || true');
+      log('Безопасный режим внешнего монитора настроен (выполните мягкий ребут для enable_freeform_support).');
     }
   }
   await savePhoneSnapshot(acts);
@@ -1209,7 +1235,12 @@ window.installGitHubReleaseAsset = async (name, isZip) => {
     await refreshAll();
   } else {
     const acts = [];
-    await installApkOnPhoneWebUsb(name, url, '', '', false, acts);
+    const ok = await installApkOnPhoneWebUsb(name, url, '', '', false, acts);
+    if (ok && name.startsWith('Emula-')) {
+      const grantCmd = 'pm grant --user 0 dev.dunno.emula android.permission.WRITE_SECURE_SETTINGS 2>/dev/null || pm grant dev.dunno.emula android.permission.WRITE_SECURE_SETTINGS 2>/dev/null; pm grant --user 0 dev.dunno.emula android.permission.POST_NOTIFICATIONS 2>/dev/null || true; pm grant --user 0 dev.dunno.emula android.permission.BLUETOOTH_CONNECT 2>/dev/null || true; dumpsys deviceidle whitelist +dev.dunno.emula 2>/dev/null || true';
+      if (STATE.hasRoot) await adbSu(grantCmd); else await adbShell(grantCmd);
+      log('✓ Emula настроена автоматически: выданы WRITE_SECURE_SETTINGS, POST_NOTIFICATIONS, BLUETOOTH_CONNECT и добавлена в Doze whitelist.');
+    }
     await savePhoneSnapshot(acts);
     await refreshAll();
   }

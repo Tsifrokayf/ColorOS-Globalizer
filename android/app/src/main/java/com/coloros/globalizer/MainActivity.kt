@@ -699,7 +699,7 @@ fun GlobalizerApp() {
                 text = {
                     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                         Text(
-                            "Мягкая перезагрузка (как в KernelSU-Next) перезапускает Android (Zygote + SystemUI + PackageManager) за ~5 сек без полного ребута ядра — применяет bind-mount патчи, Wear OS, 5G SA и Overlay.",
+                            "Безопасная мягкая перезагрузка (ksud soft-reboot) перезапускает Android (Zygote + SystemUI + PackageManager) за ~5 сек с сохранением Zygisk Next / Vector и зачисткой дублей демонов — применяет bind-mount патчи, Wear OS, 5G SA, LSPosed-модули и Overlay.",
                             fontSize = 12.5.sp,
                             color = Color(0xFF94A3B8)
                         )

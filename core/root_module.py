@@ -97,8 +97,8 @@ def build_global_root_module(
     module_prop = (
         "id=coloros_globalizer_patch\n"
         "name=ColorOS Globalizer Root Patch\n"
-        "version=v1.2\n"
-        "versionCode=120\n"
+        "version=v1.5\n"
+        "versionCode=150\n"
         "author=ColorOS Globalizer\n"
         f"description={', '.join(features_desc) or 'ColorOS Global Patch'}\n"
     )
@@ -144,6 +144,8 @@ def build_global_root_module(
 
     if include_discover or include_global_features:
         apply_lines += [
+            '# Отключаем устаревший GoogleNewsOnCOS16, чтобы не затирал com.oplus.app-features.xml от ColorOS 17',
+            '[ -d /data/adb/modules/GoogleNewsOnCOS16 ] && touch /data/adb/modules/GoogleNewsOnCOS16/disable 2>/dev/null || true',
             'REG_XML="/my_region/etc/extension/com.oplus.app-features.xml"',
             'TMP_XML="$MODDIR/files/patched_region_features.xml"',
             'umount -l "$REG_XML" 2>/dev/null || umount "$REG_XML" 2>/dev/null || true',
@@ -183,6 +185,7 @@ def build_global_root_module(
             'setprop persist.wm.debug.enforce_display_extended_mode true 2>/dev/null || true',
             'setprop persist.wm.debug.desktop_mode_enforce_device_restrictions true 2>/dev/null || true',
             'command -v resetprop >/dev/null 2>&1 && resetprop persist.wm.debug.enforce_display_extended_mode true 2>/dev/null || true',
+            'command -v resetprop >/dev/null 2>&1 && resetprop persist.wm.debug.desktop_mode_enforce_device_restrictions true 2>/dev/null || true',
         ]
 
     if include_carrier:

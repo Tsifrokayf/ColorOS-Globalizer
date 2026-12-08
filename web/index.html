@@ -191,7 +191,7 @@ button.btn.sm{padding:6px 10px;font-size:12px}
       </div>
     </div>
     <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">
-      <button class="btn sm amber" onclick="rebootPhone('soft')" title="Мягкая перезагрузка Android (как в KernelSU-Next: ctl.restart zygote)">⚡ Мягкий ребут</button>
+      <button class="btn sm amber" onclick="rebootPhone('soft')" title="Безопасная мягкая перезагрузка Android (ksud soft-reboot с сохранением Zygisk Next + зачистка дублей демонов)">⚡ Мягкий ребут</button>
       <button class="btn sm" onclick="rebootPhone('full')" title="Полная перезагрузка смартфона">🔁 Ребут</button>
       <a class="btn" href="https://pay.cloudtips.ru/p/d783fec6" target="_blank" rel="noopener" style="text-decoration:none;background:linear-gradient(135deg,#f59e0b,#ea580c);border:1px solid #fbbf24;color:#fff;font-weight:700;padding:8px 16px;box-shadow:0 4px 16px rgba(245,158,11,.42);letter-spacing:.2px">☕ Поддержать на кофе</a>
       <div class="device-bar" id="deviceBar">
@@ -1039,12 +1039,17 @@ function renderRootLiveStatus() {
 // --- ROOT PATCHES & BUNDLED TOOLS ---
 const BUNDLED_DESC = {
   'DeepTesting.apk': 'Заявка на разблокировку загрузчика OnePlus',
-  'LSPosed-v2.0.2-7668-release.zip': 'LSPosed Zygisk-модуль',
+  'LSPosed-v2.0.2-7668-release.zip': 'LSPosed Zygisk-модуль (не включайте одновременно с zygisk_vector)',
   'Lsposed-manager.apk': 'Менеджер LSPosed',
   'LuckyTool_v1.3.4.20950.apk': 'LSPosed-модуль тонкой настройки ColorOS',
   'Oplus+Assistant+Hook.apk': 'Перехватчик ассистента для Google / Gemini',
-  'AddOn-GoogleNews.zip': 'Модуль Google Discover для лаунчера ColorOS',
+  'AddOn-GoogleNews.zip': 'Модуль Google Discover (только ColorOS 15/16 — для ColorOS 17 используйте RootPatch!)',
   'ColorOS+AOD+Hook.apk': 'LSPosed-модуль: уведомления любых приложений на AOD',
+  'OP16HzUnlock-2.0.apk': 'OP15/16 Hz Unlock v2.0 (LSPosed/Vector): анлок 120–195+ Гц (OP15/16) + 200 Гц DDIC OC (OP16), лимит 45 °C / пол 120 Гц',
+  'UfoHzTest-1.2.apk': 'UFO Hz Test v1.2 (без Root): нативный TestUFO-тест реальной частоты VSYNC/TE, пропусков кадров и чёткости',
+  'Emula-Phone-1.0.53-build73.apk': 'Emula v1.0.53 (NFC-A UID эмулятор без Root) + авто-выдача WRITE_SECURE_SETTINGS и Doze whitelist',
+  'OP16DesktopMode-1.1.apk': 'OP16 Desktop Mode v1.1 (LSPosed/Vector): расширенный экран для USB-C/HDMI с защитой Display #0 от краша ColorOS 17',
+  'OP16WirelessAdb-1.1.apk': 'OP16 Wireless ADB v1.1 (LSPosed/Vector): авто-включение Wi-Fi ADB при загрузке и авто-доверие сетей',
   'bindhosts.zip': 'Systemless hosts (блокировка рекламы, KSU/Magisk/APatch)',
   'ASB-V32.zip': 'AutoSystemBoost V32 — профили производительности и автономности',
   'volumealert_bypass.zip': 'Отключение предупреждения о высокой громкости в наушниках',

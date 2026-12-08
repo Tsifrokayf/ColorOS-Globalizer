@@ -214,6 +214,8 @@ object GlobalizerEngine {
         TweakDef("disable_cn_telemetry_ads", "Отключить рекламу и телеметрию ColorOS", "Приватность", "ad_switch=0 + отключение statistics.rom, logkit, crashbox, commercial", false, true),
         TweakDef("fix_contacts_google_role", "Google Телефон / Сообщения по умолчанию", "Контакты", "Назначает роли DIALER и SMS на Google Phone / Messages", false, false),
         TweakDef("fix_global_wearos_watch", "Фикс подключения Global-часов (Wear OS / Galaxy / OnePlus)", "Часы / Wear OS", "Отключает HeyTap Health CN, включает GMS Wearable и Doze whitelist для часов", false, true),
+        TweakDef("fix_bt_a2dp_wearcheck", "Фикс Bluetooth-аудио (A2DP / HFP: OnePlus Buds)", "Bluetooth / Аудио", "Восстанавливает persist.sys.bluetooth.wearcheck_support=true — чинит баг ColorOS 17 без активного A2DP/HFP аудио", true, true),
+        TweakDef("fix_external_desktop_safe", "Безопасный режим внешнего монитора (ColorOS 17)", "Внешний дисплей", "Расширенный экран (mirror=0, freeform) с блокировкой AOSP Multi-Desk на экране телефона", false, false),
     )
 
     val UNLOCK_SERVICES = listOf(
@@ -258,17 +260,27 @@ object GlobalizerEngine {
         "LuckyTool_v1.3.4.20950.apk" to ("apk" to "com.luckyzyx.luckytool"),
         "Oplus+Assistant+Hook.apk" to ("apk" to "com.xdreamllc.oplus"),
         "ColorOS+AOD+Hook.apk" to ("apk" to "com.laker.colorosaodhook"),
+        "OP16HzUnlock-2.0.apk" to ("apk" to "com.op16.hzunlock"),
+        "UfoHzTest-1.2.apk" to ("apk" to "com.op16.ufohztest"),
+        "Emula-Phone-1.0.53-build73.apk" to ("apk" to "dev.dunno.emula"),
+        "OP16DesktopMode-1.1.apk" to ("apk" to "com.op16.desktopmode"),
+        "OP16WirelessAdb-1.1.apk" to ("apk" to "com.op16.wirelessadb"),
         "ColorOS-Globalizer-1.0.0.apk" to ("apk" to "com.kostubet.globalizer"),
     )
 
     val BUNDLED_DESCS = mapOf(
+        "OP16HzUnlock-2.0.apk" to "OP15/16 Hz Unlock v2.0 (LSPosed/Vector): 120–195+ Гц (OP15/16) + 200 Гц DDIC OC (OP16), лимит 45 °C / пол 120 Гц",
+        "UfoHzTest-1.2.apk" to "UFO Hz Test v1.2 (без Root): нативный TestUFO-тест реальной частоты VSYNC/TE, пропусков кадров и чёткости",
+        "Emula-Phone-1.0.53-build73.apk" to "Emula v1.0.53 (NFC-A UID эмулятор без Root) + авто-выдача WRITE_SECURE_SETTINGS и Doze whitelist",
+        "OP16DesktopMode-1.1.apk" to "OP16 Desktop Mode v1.1 (LSPosed/Vector): расширенный экран для USB-C/HDMI с защитой Display #0",
+        "OP16WirelessAdb-1.1.apk" to "OP16 Wireless ADB v1.1 (LSPosed/Vector): авто-включение Wi-Fi ADB при загрузке и авто-доверие сетей",
         "DeepTesting.apk" to "Заявка на разблокировку загрузчика OnePlus",
-        "LSPosed-v2.0.2-7668-release.zip" to "LSPosed Zygisk-модуль",
+        "LSPosed-v2.0.2-7668-release.zip" to "LSPosed Zygisk-модуль (не включайте одновременно с zygisk_vector)",
         "Lsposed-manager.apk" to "Менеджер LSPosed",
         "LuckyTool_v1.3.4.20950.apk" to "LSPosed-модуль тонкой настройки ColorOS",
         "Oplus+Assistant+Hook.apk" to "Перехватчик ассистента для Google / Gemini",
         "ColorOS+AOD+Hook.apk" to "LSPosed-модуль: уведомления любых приложений на AOD",
-        "AddOn-GoogleNews.zip" to "Модуль Google Discover для лаунчера ColorOS",
+        "AddOn-GoogleNews.zip" to "Модуль Google Discover (только ColorOS 15/16 — на ColorOS 17 используйте RootPatch!)",
         "bindhosts.zip" to "Systemless hosts (блокировка рекламы, KSU/Magisk/APatch)",
         "ASB-V32.zip" to "AutoSystemBoost V32 — профили производительности и автономности",
         "HapticControlV1.1.zip" to "Тонкая настройка виброотклика с WebUI (@OnePlusMod)",
@@ -306,6 +318,9 @@ object GlobalizerEngine {
             echo "SMS=${'$'}(cmd role get-role-holders android.app.role.SMS 2>/dev/null | tr '\n' ' ')"
             echo "P_GMS=${'$'}(getprop persist.sys.oplus.gservicesRestricted 2>/dev/null)"
             echo "P_DESK=${'$'}(getprop persist.wm.debug.enforce_display_extended_mode 2>/dev/null)"
+            echo "DEV_DESK=${'$'}(settings get global development_override_desktop_experience_features 2>/dev/null)"
+            echo "EXT_DESK=${'$'}(settings get global force_desktop_mode_on_external_displays 2>/dev/null)"
+            echo "MIRROR=${'$'}(settings get secure mirror_built_in_display 2>/dev/null)"
             echo "P_VOLTE=${'$'}(getprop persist.dbg.ims_volte_enable 2>/dev/null)"
             echo "P_WEAR=${'$'}(getprop persist.sys.bluetooth.wearcheck_support 2>/dev/null)"
             echo "FEAT_CN=${'$'}(pm list features 2>/dev/null | grep -E 'cn\.google\.services|services_updater' | tr '\n' ',')"
@@ -317,7 +332,7 @@ object GlobalizerEngine {
             echo "---REG---"; grep -E "REGION_NAME|enable_non_primary_sa_switch" /my_region/etc/extension/com.oplus.app-features.xml 2>/dev/null || true
             echo "---GMSXML---"; cat /my_product/etc/permissions/oplus_google_cn_gms_features.xml 2>/dev/null || true
             echo "---MODS---"
-            for d in /data/adb/modules/* /data/adb/modules_update/*; do [ -d "${'$'}d" ] && [ ! -f "${'$'}d/remove" ] && basename "${'$'}d"; done 2>/dev/null || true
+            for d in /data/adb/modules/* /data/adb/modules_update/*; do [ -d "${'$'}d" ] && [ ! -f "${'$'}d/remove" ] && [ ! -f "${'$'}d/disable" ] && basename "${'$'}d"; done 2>/dev/null || true
         """.trimIndent()
 
         val raw = if (rootOk) su(probeCmd).output else ""
@@ -428,6 +443,14 @@ object GlobalizerEngine {
             "fix_global_wearos_watch" to TweakLiveStatus(
                 applied = isOff("com.heytap.health") && "com.google.android.gms" in doze,
                 detail = "HeyTapHealthCN=${if (isOff("com.heytap.health")) "выкл" else "вкл"}, cn_feat=${kv["FEAT_CN"].orEmpty().ifBlank { "нет" }}",
+            ),
+            "fix_bt_a2dp_wearcheck" to TweakLiveStatus(
+                applied = kv["P_WEAR"] != "false",
+                detail = "wearcheck_support=${kv["P_WEAR"].orEmpty().ifBlank { "true (default)" }}",
+            ),
+            "fix_external_desktop_safe" to TweakLiveStatus(
+                applied = kv["EXT_DESK"] == "1" && kv["MIRROR"] == "0" && kv["DEV_DESK"] != "1",
+                detail = "ext=${kv["EXT_DESK"] ?: "?"}, mirror=${kv["MIRROR"] ?: "?"}, internal=${kv["DEV_DESK"] ?: "0"}",
             ),
         )
 
@@ -748,6 +771,22 @@ object GlobalizerEngine {
                     su("pm enable com.google.android.gms/com.google.android.gms.wearable.service.WearableService 2>/dev/null; pm enable com.google.android.gms/com.google.android.gms.wearable.service.WearableControlService 2>/dev/null; [ \"$(getprop persist.sys.bluetooth.wearcheck_support 2>/dev/null)\" = \"false\" ] && setprop persist.sys.bluetooth.wearcheck_support true 2>/dev/null || true")
                     onLog("Фикс Global-часов применён! Для полного снятия services_updater/cn.google.services установите Root-патч и перезагрузите телефон.")
                 }
+                "fix_bt_a2dp_wearcheck" -> {
+                    val prev = su("getprop persist.sys.bluetooth.wearcheck_support").output
+                    su("setprop persist.sys.bluetooth.wearcheck_support true 2>/dev/null || true; command -v resetprop >/dev/null 2>&1 && resetprop persist.sys.bluetooth.wearcheck_support true 2>/dev/null || true")
+                    recordAction(snap, "prop", "persist.sys.bluetooth.wearcheck_support", mapOf("value" to prev), mapOf("value" to "true"), "Фикс Bluetooth A2DP/HFP wearcheck_support=true")
+                    onLog("persist.sys.bluetooth.wearcheck_support восстановлен в true (переподключите наушники или выполните мягкий ребут).")
+                }
+                "fix_external_desktop_safe" -> {
+                    setSetting("global", "development_override_desktop_experience_features", "0", snap, "Защита лаунчера ColorOS: отключение AOSP Multi-Desk", onLog)
+                    setSetting("global", "force_desktop_mode_on_external_displays", "1", snap, "Режим рабочего стола на внешнем дисплее", onLog)
+                    setSetting("global", "enable_freeform_support", "1", snap, "Поддержка оконного режима (freeform)", onLog)
+                    setSetting("global", "enable_non_resizable_multi_window", "1", snap, "Оконный режим для любых приложений", onLog)
+                    setSetting("global", "force_resizable_activities", "1", snap, "Изменение размера окон", onLog)
+                    setSetting("secure", "mirror_built_in_display", "0", snap, "Внешний монитор в режиме расширения", onLog)
+                    su("setprop persist.wm.debug.enforce_display_extended_mode true 2>/dev/null || true; setprop persist.wm.debug.desktop_mode_enforce_device_restrictions true 2>/dev/null || true; command -v resetprop >/dev/null 2>&1 && resetprop persist.wm.debug.enforce_display_extended_mode true 2>/dev/null || true; command -v resetprop >/dev/null 2>&1 && resetprop persist.wm.debug.desktop_mode_enforce_device_restrictions true 2>/dev/null || true")
+                    onLog("Безопасный режим внешнего монитора настроен (выполните мягкий ребут для enable_freeform_support).")
+                }
             }
         }
     }
@@ -855,6 +894,15 @@ object GlobalizerEngine {
             val tmp = "/data/local/tmp/cg_bundled.apk"
             val r = su("cp -f '$path' '$tmp' && pm install -r -g '$tmp'; RC=${'$'}?; rm -f '$tmp'; exit ${'$'}RC")
             onLog("${item.name}: ${r.output}")
+            if (r.code == 0 && item.targetId == "dev.dunno.emula") {
+                su(
+                    "pm grant --user 0 dev.dunno.emula android.permission.WRITE_SECURE_SETTINGS 2>/dev/null || pm grant dev.dunno.emula android.permission.WRITE_SECURE_SETTINGS 2>/dev/null; " +
+                        "pm grant --user 0 dev.dunno.emula android.permission.POST_NOTIFICATIONS 2>/dev/null || true; " +
+                        "pm grant --user 0 dev.dunno.emula android.permission.BLUETOOTH_CONNECT 2>/dev/null || true; " +
+                        "dumpsys deviceidle whitelist +dev.dunno.emula 2>/dev/null || true"
+                )
+                onLog("✓ Emula настроена автоматически: выданы WRITE_SECURE_SETTINGS, POST_NOTIFICATIONS, BLUETOOTH_CONNECT и добавлена в Doze whitelist.")
+            }
         }
     }
 
@@ -867,8 +915,14 @@ object GlobalizerEngine {
     fun rebootDevice(mode: String, onLog: (String) -> Unit) {
         when (mode) {
             "soft" -> {
-                onLog("⚡ Мягкая перезагрузка (Soft Reboot / ctl.restart zygote)...")
-                su("setprop ctl.restart zygote")
+                onLog("⚡ Безопасная мягкая перезагрузка (ksud soft-reboot + сохранение Zygisk Next + зачистка дублей демонов)...")
+                su(
+                    "for p in \$(ps -A -o PID,ARGS 2>/dev/null | grep -E 'encored|copg_proxy\\.sh|/modules/COPG/controller' | grep -v grep | awk '{print \$1}'); do " +
+                        "kill -9 \"\$p\" 2>/dev/null || true; done; " +
+                        "if [ -x /data/adb/ksud ]; then /data/adb/ksud soft-reboot; " +
+                        "elif [ -x /data/adb/ksu/bin/ksud ]; then /data/adb/ksu/bin/ksud soft-reboot; " +
+                        "else setprop ctl.restart zygote; fi"
+                )
             }
             "userspace" -> {
                 onLog("⚡ Userspace Reboot...")
@@ -999,6 +1053,7 @@ object GlobalizerEngine {
         if (gms || wearos) {
             apply.add("bind_one \"\$MODDIR/files/oplus_google_cn_gms_features.xml\" \"/my_product/etc/permissions/oplus_google_cn_gms_features.xml\"")
             apply.add("bind_one \"\$MODDIR/files/oplus.feature.control_cn_gms.xml\" \"/my_product/etc/permissions/oplus.feature.control_cn_gms.xml\"")
+            apply.add("bind_one \"\$MODDIR/files/sys_gms_download_app_whitelist.xml\" \"/my_product/etc/config/sys_gms_download_app_whitelist.xml\"")
             apply.add("setprop persist.sys.oplus.gservicesRestricted 0 2>/dev/null || true")
             apply.add("command -v resetprop >/dev/null 2>&1 && resetprop persist.sys.oplus.gservicesRestricted 0 2>/dev/null || true")
         }
@@ -1009,6 +1064,7 @@ object GlobalizerEngine {
             apply.add("pm enable com.google.android.gms/com.google.android.gms.wearable.service.WearableControlService 2>/dev/null || true")
         }
         if (discover || globalFeatures) {
+            apply.add("[ -d /data/adb/modules/GoogleNewsOnCOS16 ] && touch /data/adb/modules/GoogleNewsOnCOS16/disable 2>/dev/null || true")
             apply.add("REG_XML=\"/my_region/etc/extension/com.oplus.app-features.xml\"")
             apply.add("TMP_XML=\"\$MODDIR/files/patched_region_features.xml\"")
             apply.add("umount -l \"\$REG_XML\" 2>/dev/null || umount \"\$REG_XML\" 2>/dev/null || true")
@@ -1019,6 +1075,7 @@ object GlobalizerEngine {
             }
             if (globalFeatures) {
                 apply.add("  if ! grep -q 'enable_non_primary_sa_switch' \"\$TMP_XML\"; then printf '\\t<app_feature name=\"com.android.phone.simsettings.enable_non_primary_sa_switch\" args=\"boolean:true\"/>\\n' >> \"\$TMP_XML\"; fi")
+                apply.add("  if ! grep -q 'com.oplus.aimemory.asr_server_supported_languages' \"\$TMP_XML\" && [ -f \"\$MODDIR/files/global_ai_langs.xml\" ]; then cat \"\$MODDIR/files/global_ai_langs.xml\" >> \"\$TMP_XML\"; fi")
             }
             apply.add("  printf '</extend_features>\\n' >> \"\$TMP_XML\"")
             apply.add("  bind_one \"\$TMP_XML\" \"\$REG_XML\"")
@@ -1030,24 +1087,29 @@ object GlobalizerEngine {
         }
         if (desktop) {
             apply.add("setprop persist.wm.debug.enforce_display_extended_mode true 2>/dev/null || true")
+            apply.add("setprop persist.wm.debug.desktop_mode_enforce_device_restrictions true 2>/dev/null || true")
             apply.add("command -v resetprop >/dev/null 2>&1 && resetprop persist.wm.debug.enforce_display_extended_mode true 2>/dev/null || true")
+            apply.add("command -v resetprop >/dev/null 2>&1 && resetprop persist.wm.debug.desktop_mode_enforce_device_restrictions true 2>/dev/null || true")
         }
         if (carrier) {
-            apply.add("for p in persist.dbg.ims_volte_enable persist.dbg.volte_avail_ovr persist.dbg.wfc_avail_ovr; do setprop \"\$p\" 1 2>/dev/null || true; command -v resetprop >/dev/null 2>&1 && resetprop \"\$p\" 1 2>/dev/null || true; done")
+            apply.add("for p in persist.dbg.ims_volte_enable persist.dbg.volte_avail_ovr persist.dbg.vt_avail_ovr persist.dbg.wfc_avail_ovr; do setprop \"\$p\" 1 2>/dev/null || true; command -v resetprop >/dev/null 2>&1 && resetprop \"\$p\" 1 2>/dev/null || true; done")
         }
-        val uninstallSh = "#!/system/bin/sh\nfor p in /my_product/etc/permissions/oplus_google_cn_gms_features.xml /my_product/etc/permissions/oplus.feature.control_cn_gms.xml /my_region/etc/extension/com.oplus.app-features.xml /my_region/etc/battery/sys_deviceidle_whitelist.xml; do umount -l \"\$p\" 2>/dev/null || true; done\n"
+        val uninstallSh = "#!/system/bin/sh\nfor p in /my_product/etc/permissions/oplus_google_cn_gms_features.xml /my_product/etc/permissions/oplus.feature.control_cn_gms.xml /my_product/etc/config/sys_gms_download_app_whitelist.xml /my_region/etc/extension/com.oplus.app-features.xml /my_region/etc/battery/sys_deviceidle_whitelist.xml; do umount -l \"\$p\" 2>/dev/null || true; done\n"
         ZipOutputStream(FileOutputStream(outZip)).use { z ->
             fun putStr(name: String, text: String) { z.putNextEntry(ZipEntry(name)); z.write(text.toByteArray()); z.closeEntry() }
-            putStr("module.prop", "id=coloros_globalizer_patch\nname=ColorOS Globalizer Root Patch\nversion=v1.4\nversionCode=140\nauthor=ColorOS Globalizer\ndescription=ColorOS Globalizer Android Root Patch\n")
-            putStr("customize.sh", "#!/system/bin/sh\nmkdir -p \$MODPATH/files\nchmod 0755 \$MODPATH/apply.sh \$MODPATH/post-fs-data.sh \$MODPATH/service.sh \$MODPATH/uninstall.sh\n")
+            putStr("module.prop", "id=coloros_globalizer_patch\nname=ColorOS Globalizer Root Patch\nversion=v1.5\nversionCode=150\nauthor=ColorOS Globalizer\ndescription=ColorOS Globalizer Android Root Patch v1.5\n")
+            putStr("customize.sh", "#!/system/bin/sh\nmkdir -p \$MODPATH/files\nchmod 0755 \$MODPATH/apply.sh \$MODPATH/post-fs-data.sh \$MODPATH/service.sh \$MODPATH/boot-completed.sh \$MODPATH/uninstall.sh\n")
             putStr("apply.sh", apply.joinToString("\n") + "\n")
             putStr("post-fs-data.sh", "#!/system/bin/sh\nsh \"\${0%/*}/apply.sh\"\n")
             putStr("service.sh", "#!/system/bin/sh\nsh \"\${0%/*}/apply.sh\"\n")
+            putStr("boot-completed.sh", "#!/system/bin/sh\nsleep 5\nsh \"\${0%/*}/apply.sh\"\n")
             putStr("uninstall.sh", uninstallSh)
             putStr("skip_mount", "")
             putStr("files/oplus_google_cn_gms_features.xml", "<?xml version=\"1.0\" encoding=\"utf-8\"?>\n<permissions>\n    <feature name=\"com.google.android.feature.GOOGLE_BUILD\" />\n    <feature name=\"com.google.android.feature.GOOGLE_EXPERIENCE\" />\n    <feature name=\"com.google.android.feature.EXCHANGE_6_2\" />\n    <feature name=\"com.google.android.paid.chrome\" />\n    <feature name=\"com.google.android.paid.gms\" />\n    <feature name=\"com.google.android.feature.TURBO_PRELOAD\" />\n    <feature name=\"com.google.android.feature.WELLBEING\" />\n</permissions>\n")
             putStr("files/oplus.feature.control_cn_gms.xml", "<?xml version=\"1.0\" encoding=\"utf-8\"?>\n<oplus-config>\n    <oplus-feature name=\"oplus.software.display_extended_mode\" />\n</oplus-config>\n")
+            putStr("files/sys_gms_download_app_whitelist.xml", "<?xml version=\"1.0\" encoding=\"utf-8\"?>\n<config>\n    <version>20260515</version>\n    <core_app pkg=\"com.google.android.gms\" />\n    <enable_component pkg=\"com.google.android.gms.accountsettings.mg.ui.main.MainActivity\" />\n    <switch value=\"enable\" />\n</config>\n")
             putStr("files/empty_permissions.xml", "<?xml version=\"1.0\" encoding=\"utf-8\"?>\n<permissions>\n</permissions>\n")
+            putStr("files/global_ai_langs.xml", "\t<app_feature name=\"com.oplus.aimemory.asr_server_supported_languages\">\n\t\t<StringList args=\"en-US\"/>\n\t\t<StringList args=\"en-GB\"/>\n\t\t<StringList args=\"ru-RU\"/>\n\t\t<StringList args=\"de-DE\"/>\n\t\t<StringList args=\"fr-FR\"/>\n\t\t<StringList args=\"es-ES\"/>\n\t\t<StringList args=\"zh-CN\"/>\n\t</app_feature>\n")
         }
         val ok = flashModulePath(outZip.absolutePath, "ColorOS-Globalizer-RootPatch.zip", onLog)
         outZip.delete()
