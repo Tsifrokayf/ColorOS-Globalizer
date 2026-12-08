@@ -26,14 +26,14 @@
   },
   "patches": [
     {
-      "file": "OP16HzUnlock-2.6.apk",
+      "file": "OP16HzUnlock-2.7.apk",
       "title": "OP15/16 Hz Unlock",
       "kind": "apk",
       "target": "com.op16.hzunlock",
-      "version": "2.6",
-      "versionCode": 15,
-      "url": "https://github.com/Tsifrokayf/OP16HzUnlock-144-Hz-185-Hz-Unlock-for-OnePlus-16-15-ColorOS-17-/releases/download/2.6/OP16HzUnlock-2.6.apk",
-      "changelog": "Полная поддержка 200 Гц DDIC OC (OnePlus 16 AA688) во всех настройках модуля: быстрый выбор частоты (Авто/60–200 Гц), 200 Гц в «Автовыборе» (с LTPO 1 Гц) и режиме энергосбережения, откат 200→185 Гц в термоконтроле и по заряду, и усиленная защита DDIC от гонки при переключении режимов"
+      "version": "2.7",
+      "versionCode": 16,
+      "url": "https://github.com/Tsifrokayf/OP16HzUnlock-144-Hz-185-Hz-Unlock-for-OnePlus-16-15-ColorOS-17-/releases/download/2.7/OP16HzUnlock-2.7.apk",
+      "changelog": "Плитка «Частота Гц» в верхней шторке: динамическая иконка с текущей частотой (200 / 185 / 165 / 144 / 120 / AUTO), смена частоты прямо в плитке по тапу с настраиваемым циклом и всплывающее окно выбора любой частоты по долгому удержанию"
     },
     {
       "file": "UfoHzTest-1.2.apk",
@@ -42,7 +42,7 @@
       "target": "com.op16.ufohztest",
       "version": "1.2",
       "versionCode": 3,
-      "url": "https://github.com/Tsifrokayf/OP16HzUnlock-144-Hz-185-Hz-Unlock-for-OnePlus-16-15-ColorOS-17-/releases/download/2.6/UfoHzTest-1.2.apk",
+      "url": "https://github.com/Tsifrokayf/OP16HzUnlock-144-Hz-185-Hz-Unlock-for-OnePlus-16-15-ColorOS-17-/releases/download/2.7/UfoHzTest-1.2.apk",
       "changelog": "Zero-relayout осциллограф 180 кадров, кэшированная сетка RGB_565, реальный VSYNC/TE Hz + бейдж OC/ТРОТТ, 1/3/4 ряда UFO, тест пропуска кадров (40 клеток)"
     },
     {
