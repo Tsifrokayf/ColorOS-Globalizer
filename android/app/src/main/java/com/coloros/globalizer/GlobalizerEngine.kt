@@ -260,7 +260,7 @@ object GlobalizerEngine {
         "LuckyTool_v1.3.4.20950.apk" to ("apk" to "com.luckyzyx.luckytool"),
         "Oplus+Assistant+Hook.apk" to ("apk" to "com.xdreamllc.oplus"),
         "ColorOS+AOD+Hook.apk" to ("apk" to "com.laker.colorosaodhook"),
-        "OP16HzUnlock-2.2.apk" to ("apk" to "com.op16.hzunlock"),
+        "OP16HzUnlock-2.3.apk" to ("apk" to "com.op16.hzunlock"),
         "UfoHzTest-1.2.apk" to ("apk" to "com.op16.ufohztest"),
         "Emula-Phone-1.0.53-build73.apk" to ("apk" to "dev.dunno.emula"),
         "OP16DesktopMode-1.1.apk" to ("apk" to "com.op16.desktopmode"),
@@ -271,7 +271,7 @@ object GlobalizerEngine {
     )
 
     val BUNDLED_DESCS = mapOf(
-        "OP16HzUnlock-2.2.apk" to "OP15/16 Hz Unlock v2.2 (LSPosed/Vector): 120–195+ Гц (OP15/16) + 200 Гц DDIC OC (OP16) + автообновление с GitHub",
+        "OP16HzUnlock-2.3.apk" to "OP15/16 Hz Unlock v2.3 (LSPosed/Vector): 120–195+ Гц (OP15/16) + 200 Гц DDIC OC (OP16) + автообновление с GitHub",
         "UfoHzTest-1.2.apk" to "UFO Hz Test v1.2 (без Root): нативный TestUFO-тест реальной частоты VSYNC/TE, пропусков кадров и чёткости",
         "Emula-Phone-1.0.53-build73.apk" to "Emula v1.0.53 (NFC-A UID эмулятор без Root) + авто-выдача WRITE_SECURE_SETTINGS и Doze whitelist",
         "OP16DesktopMode-1.1.apk" to "OP16 Desktop Mode v1.1 (LSPosed/Vector): расширенный экран для USB-C/HDMI с защитой Display #0",
