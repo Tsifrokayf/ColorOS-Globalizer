@@ -16,6 +16,7 @@ import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
@@ -30,6 +31,7 @@ import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import kotlinx.coroutines.Dispatchers
@@ -80,6 +82,13 @@ fun GlobalizerApp(openUpdatesTrigger: MutableState<Boolean>) {
     var busy by remember { mutableStateOf(false) }
     var refreshing by remember { mutableStateOf(false) }
     var logs by remember { mutableStateOf(listOf("Готов к работе (${RustBridge.engineInfo()}). Нажмите «↻» для обновления живого статуса.")) }
+    val logListState = rememberLazyListState()
+
+    LaunchedEffect(logs.size) {
+        if (logs.isNotEmpty()) {
+            logListState.animateScrollToItem(logs.lastIndex)
+        }
+    }
 
     var selectedDebloat by remember { mutableStateOf<Set<String>>(emptySet()) }
     var debloatFilter by remember { mutableStateOf("all") }
@@ -134,7 +143,7 @@ fun GlobalizerApp(openUpdatesTrigger: MutableState<Boolean>) {
                 } else if (res.totalUpdatesCount > 0) {
                     addLog("🔔 Доступно обновлений: ${res.totalUpdatesCount} (нажмите 🔔 в шапке)")
                 } else if (manual) {
-                    addLog("✓ Установлены актуальные версии приложения (v${res.app?.localVersionName ?: "1.2.0"}) и всех патчей.")
+                    addLog("✓ Установлены актуальные версии приложения (v${res.app?.localVersionName ?: "1.2.1"}) и всех патчей.")
                 }
             }
         }
@@ -207,20 +216,42 @@ fun GlobalizerApp(openUpdatesTrigger: MutableState<Boolean>) {
                         .statusBarsPadding()
                         .padding(horizontal = 14.dp, vertical = 10.dp)
                 ) {
-                    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.SpaceBetween, modifier = Modifier.fillMaxWidth()) {
-                        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp), modifier = Modifier.weight(1f)) {
-                            Image(
-                                painter = painterResource(id = R.drawable.ic_brand),
-                                contentDescription = null,
-                                contentScale = ContentScale.Crop,
-                                modifier = Modifier.size(36.dp).clip(RoundedCornerShape(10.dp)),
+                    Row(
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(10.dp),
+                        modifier = Modifier.fillMaxWidth(),
+                    ) {
+                        Image(
+                            painter = painterResource(id = R.drawable.ic_brand),
+                            contentDescription = null,
+                            contentScale = ContentScale.Crop,
+                            modifier = Modifier.size(36.dp).clip(RoundedCornerShape(10.dp)),
+                        )
+                        Column(modifier = Modifier.weight(1f)) {
+                            Text(
+                                "ColorOS Globalizer",
+                                fontSize = 17.sp,
+                                fontWeight = FontWeight.Bold,
+                                color = Color.White,
+                                maxLines = 1,
+                                overflow = TextOverflow.Ellipsis,
                             )
-                            Column {
-                                Text("ColorOS Globalizer", fontSize = 17.sp, fontWeight = FontWeight.Bold, color = Color.White)
-                                Text("${GlobalizerEngine.deviceLabel()} · ${RustBridge.badgeText()}", fontSize = 11.sp, color = Color(0xFF94A3B8))
-                            }
+                            Text(
+                                "${GlobalizerEngine.deviceLabel()} · ${RustBridge.badgeText()}",
+                                fontSize = 11.sp,
+                                color = Color(0xFF94A3B8),
+                                maxLines = 1,
+                                overflow = TextOverflow.Ellipsis,
+                            )
                         }
-                    Row(horizontalArrangement = Arrangement.spacedBy(5.dp), verticalAlignment = Alignment.CenterVertically) {
+                        StatusPill(if (live?.hasRoot == true) "Root" else "Нет Root", live?.hasRoot == true)
+                    }
+                    Spacer(Modifier.height(8.dp))
+                    Row(
+                        horizontalArrangement = Arrangement.spacedBy(6.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                        modifier = Modifier.fillMaxWidth(),
+                    ) {
                         val updCnt = updateInfo?.totalUpdatesCount ?: 0
                         Button(
                             onClick = { showUpdatesDialog = true },
@@ -228,9 +259,34 @@ fun GlobalizerApp(openUpdatesTrigger: MutableState<Boolean>) {
                                 containerColor = if (updCnt > 0) Color(0xFF16A34A) else Color(0xFF1E293B),
                                 contentColor = Color.White,
                             ),
-                            contentPadding = PaddingValues(horizontal = 8.dp, vertical = 2.dp),
-                            modifier = Modifier.height(30.dp),
-                        ) { Text(if (updCnt > 0) "🔔 $updCnt" else "🔔", fontSize = 11.5.sp, fontWeight = FontWeight.Bold) }
+                            contentPadding = PaddingValues(horizontal = 10.dp, vertical = 2.dp),
+                            modifier = Modifier.height(30.dp).defaultMinSize(minWidth = 1.dp),
+                        ) {
+                            Text(
+                                if (updCnt > 0) "🔔 $updCnt" else "🔔 Обновления",
+                                fontSize = 11.5.sp,
+                                fontWeight = FontWeight.Bold,
+                                maxLines = 1,
+                            )
+                        }
+                        OutlinedButton(
+                            onClick = { reload(showLog = true); checkUpdates(manual = true) },
+                            contentPadding = PaddingValues(horizontal = 10.dp, vertical = 2.dp),
+                            modifier = Modifier.height(30.dp).defaultMinSize(minWidth = 1.dp),
+                        ) {
+                            Text(
+                                if (refreshing || checkingUpdates) "↻ ..." else "↻ Проверить",
+                                fontSize = 11.5.sp,
+                                fontWeight = FontWeight.Bold,
+                                maxLines = 1,
+                            )
+                        }
+                        OutlinedButton(
+                            onClick = { showRebootDialog = true },
+                            contentPadding = PaddingValues(horizontal = 10.dp, vertical = 2.dp),
+                            modifier = Modifier.height(30.dp).defaultMinSize(minWidth = 1.dp),
+                        ) { Text("⚡ Ребут", fontSize = 11.5.sp, maxLines = 1) }
+                        Spacer(Modifier.weight(1f))
                         Button(
                             onClick = {
                                 runCatching {
@@ -238,22 +294,10 @@ fun GlobalizerApp(openUpdatesTrigger: MutableState<Boolean>) {
                                 }
                             },
                             colors = ButtonDefaults.buttonColors(containerColor = Color(0xFFF59E0B), contentColor = Color(0xFF111827)),
-                            contentPadding = PaddingValues(horizontal = 9.dp, vertical = 2.dp),
-                            modifier = Modifier.height(30.dp),
+                            contentPadding = PaddingValues(horizontal = 10.dp, vertical = 2.dp),
+                            modifier = Modifier.height(30.dp).defaultMinSize(minWidth = 1.dp),
                         ) { Text("☕", fontSize = 12.sp, fontWeight = FontWeight.Bold) }
-                        OutlinedButton(
-                            onClick = { showRebootDialog = true },
-                            contentPadding = PaddingValues(horizontal = 8.dp, vertical = 2.dp),
-                            modifier = Modifier.height(30.dp),
-                        ) { Text("⚡", fontSize = 12.sp) }
-                        OutlinedButton(
-                            onClick = { reload(showLog = true); checkUpdates(manual = true) },
-                            contentPadding = PaddingValues(horizontal = 8.dp, vertical = 2.dp),
-                            modifier = Modifier.height(30.dp),
-                        ) { Text(if (refreshing || checkingUpdates) "..." else "↻", fontSize = 13.sp, fontWeight = FontWeight.Bold) }
-                        StatusPill(if (live?.hasRoot == true) "Root" else "Нет Root", live?.hasRoot == true)
                     }
-                }
                 Spacer(Modifier.height(8.dp))
                 Row(
                     horizontalArrangement = Arrangement.spacedBy(6.dp),
@@ -326,7 +370,7 @@ fun GlobalizerApp(openUpdatesTrigger: MutableState<Boolean>) {
                         horizontalArrangement = Arrangement.SpaceBetween,
                     ) {
                         Text(
-                            "✨ Обновлено до v${updateInfo?.app?.localVersionName ?: "1.1.0"} — посмотреть список изменений",
+                            "✨ Обновлено до v${updateInfo?.app?.localVersionName ?: "1.2.1"} — посмотреть список изменений",
                             fontSize = 12.sp,
                             fontWeight = FontWeight.SemiBold,
                             color = Color.White,
@@ -830,9 +874,20 @@ fun GlobalizerApp(openUpdatesTrigger: MutableState<Boolean>) {
                 }
             }
             Spacer(Modifier.height(6.dp))
-            Surface(shape = RoundedCornerShape(10.dp), color = Color(0xDB090B0F), modifier = Modifier.fillMaxWidth().height(96.dp)) {
-                LazyColumn(modifier = Modifier.padding(8.dp)) {
-                    items(logs.reversed()) { line ->
+            Surface(
+                shape = RoundedCornerShape(10.dp),
+                color = Color(0xDB090B0F),
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .navigationBarsPadding()
+                    .height(104.dp),
+            ) {
+                LazyColumn(
+                    state = logListState,
+                    modifier = Modifier.padding(8.dp),
+                    verticalArrangement = Arrangement.spacedBy(2.dp),
+                ) {
+                    items(logs) { line ->
                         Text(line, fontSize = 10.5.sp, fontFamily = FontFamily.Monospace, color = Color(0xFFCBD5E1))
                     }
                 }

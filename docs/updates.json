@@ -2,18 +2,17 @@
   "schema": 1,
   "updated_at": "2026-12-08",
   "app": {
-    "versionName": "1.2.0",
-    "versionCode": 120,
-    "tag": "v1.2.0",
-    "apk_name": "ColorOS-Globalizer-1.2.0.apk",
-    "apk_url": "https://github.com/Tsifrokayf/ColorOS-Globalizer/releases/download/v1.2.0/ColorOS-Globalizer-1.2.0.apk",
-    "release_url": "https://github.com/Tsifrokayf/ColorOS-Globalizer/releases/tag/v1.2.0",
+    "versionName": "1.2.1",
+    "versionCode": 121,
+    "tag": "v1.2.1",
+    "apk_name": "ColorOS-Globalizer-1.2.1.apk",
+    "apk_url": "https://github.com/Tsifrokayf/ColorOS-Globalizer/releases/download/v1.2.1/ColorOS-Globalizer-1.2.1.apk",
+    "release_url": "https://github.com/Tsifrokayf/ColorOS-Globalizer/releases/tag/v1.2.1",
     "changelog": [
-      "🦀 Единое нативное ядро на Rust (globalizer-core) для ПК и Android APK — быстрее, легче и без внешних зависимостей",
-      "ПК-версия: один автономный нативный бинарник coloros-globalizer (2.3 МБ, Python не требуется) со встроенным веб-интерфейсом, ADB-движком, сборщиком RootPatch/Overlay ZIP, EFS2 DIAG (libusb) и HTTPS-обновлениями на rustls",
-      "Android APK: встроенная нативная JNI-библиотека libglobalizer_jni.so (arm64-v8a, 1.6 МБ) под Compose UI — парсинг живого статуса, сборка RootPatch v1.5 / Overlay ZIP, безопасные скрипты ksud soft-reboot / Emula и чистый Rust HTTPS-апдейтер",
-      "Сохранена 100% обратная совместимость с Python-версией (start.command автоматически запускает Rust-бинарник и при отсутствии откатывается на python3 server.py)",
-      "Включает все фиксы v1.1.0: автопроверку обновлений с уведомлениями, безопасный ksud soft-reboot, RootPatch v1.5 (BT A2DP/HFP, Desktop Mode, ru-RU AI), OP15/16 Hz Unlock v2.0, UFO Hz Test v1.2, Emula v1.0.53"
+      "Исправлена вёрстка шапки Android-приложения: заголовок «ColorOS Globalizer · 🦀 Rust Core» и бейдж Root теперь в верхней строке, а компактные кнопки действий (Обновления, Проверить, Ребут, Кофе) — отдельной аккуратной строкой без сжатия текста",
+      "Исправлена консоль логов внизу: естественный хронологический порядок строк, автоматическая плавная прокрутка к самой свежей записи и отступ navigationBarsPadding() над жестовой полосой",
+      "Обновлён встроенный OP15/16 Hz Unlock до v2.2 (подтягивается напрямую из его репозитория, с фиксом застревания на 120 Гц после 165 → 120 → 165 на OnePlus 15 и встроенным GitHub-апдейтером)",
+      "Единое нативное ядро на Rust (globalizer-core + libglobalizer_jni.so arm64-v8a + ПК-бинарник coloros-globalizer 2.3 МБ)"
     ]
   },
   "root_patch": {

@@ -8,7 +8,7 @@
 
 ## Быстрые ссылки и скачивание
 
-- **📱 Скачать Android APK (`v1.2.0` · 🦀 Rust Core JNI)**: [**ColorOS-Globalizer-1.2.0.apk**](https://github.com/Tsifrokayf/ColorOS-Globalizer/releases/download/v1.2.0/ColorOS-Globalizer-1.2.0.apk) · [Страница релиза v1.2.0](https://github.com/Tsifrokayf/ColorOS-Globalizer/releases/tag/v1.2.0)
+- **📱 Скачать Android APK (`v1.2.1` · 🦀 Rust Core JNI)**: [**ColorOS-Globalizer-1.2.1.apk**](https://github.com/Tsifrokayf/ColorOS-Globalizer/releases/download/v1.2.1/ColorOS-Globalizer-1.2.1.apk) · [Страница релиза v1.2.1](https://github.com/Tsifrokayf/ColorOS-Globalizer/releases/tag/v1.2.1)
 - **🦀 Нативный ПК-бинарник (macOS Apple Silicon, Python не нужен, 2.3 МБ)**: [**coloros-globalizer-macos-arm64**](https://github.com/Tsifrokayf/ColorOS-Globalizer/releases/download/v1.2.0/coloros-globalizer-macos-arm64)
 - **🌐 Веб-версия для ПК (без установки программ, WebUSB ADB)**: [**Открыть ColorOS Globalizer Web**](https://tsifrokayf.github.io/ColorOS-Globalizer/app.html)
 - **🏠 Главная страница проекта (GitHub Pages)**: [https://tsifrokayf.github.io/ColorOS-Globalizer/](https://tsifrokayf.github.io/ColorOS-Globalizer/)
@@ -66,7 +66,7 @@ python3 server.py
 
 ## Сборка Android-версии из исходников (Compose UI + Rust JNI)
 
-Готовый APK можно скачать напрямую: [**ColorOS-Globalizer-1.2.0.apk**](https://github.com/Tsifrokayf/ColorOS-Globalizer/releases/download/v1.2.0/ColorOS-Globalizer-1.2.0.apk), либо собрать самостоятельно:
+Готовый APK можно скачать напрямую: [**ColorOS-Globalizer-1.2.1.apk**](https://github.com/Tsifrokayf/ColorOS-Globalizer/releases/download/v1.2.1/ColorOS-Globalizer-1.2.1.apk), либо собрать самостоятельно:
 
 ```bash
 ./rust/build.sh           # компилирует libglobalizer_jni.so (arm64-v8a)

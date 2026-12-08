@@ -81,9 +81,9 @@ object UpdateManager {
         return try {
             val pi = context.packageManager.getPackageInfo(context.packageName, 0)
             val code = if (Build.VERSION.SDK_INT >= 28) pi.longVersionCode.toInt() else @Suppress("DEPRECATION") pi.versionCode
-            (pi.versionName ?: "1.2.0") to code
+            (pi.versionName ?: "1.2.1") to code
         } catch (_: Exception) {
-            "1.2.0" to 120
+            "1.2.1" to 121
         }
     }
 
