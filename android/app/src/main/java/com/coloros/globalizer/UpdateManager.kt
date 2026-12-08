@@ -81,9 +81,9 @@ object UpdateManager {
         return try {
             val pi = context.packageManager.getPackageInfo(context.packageName, 0)
             val code = if (Build.VERSION.SDK_INT >= 28) pi.longVersionCode.toInt() else @Suppress("DEPRECATION") pi.versionCode
-            (pi.versionName ?: "1.1.0") to code
+            (pi.versionName ?: "1.2.0") to code
         } catch (_: Exception) {
-            "1.1.0" to 110
+            "1.2.0" to 120
         }
     }
 
@@ -159,7 +159,85 @@ object UpdateManager {
         return false
     }
 
+    private fun checkForUpdatesViaRust(context: Context): UpdateCheckResult? {
+        if (!RustBridge.isLoaded) return null
+        return runCatching {
+            val (localVer, localCode) = getLocalAppVersion(context)
+            val modsRaw = GlobalizerEngine.su(RustBridge.readModulesVersionsCmd()).output
+            val apkVersObj = JSONObject()
+            val pkgsToQuery = buildSet {
+                add(context.packageName)
+                add("com.kostubet.globalizer")
+                GlobalizerEngine.BUNDLED_TARGETS.values.forEach { (kind, id) ->
+                    if (kind != "zip" && id.isNotBlank()) add(id)
+                }
+            }
+            for (pkg in pkgsToQuery) {
+                getInstalledApkVersion(context, pkg)?.let { (v, c) ->
+                    apkVersObj.put(pkg, JSONArray().put(v).put(c))
+                }
+            }
+            val rawJson = RustBridge.nativeCheckUpdatesJson(
+                localVer,
+                localCode,
+                apkVersObj.toString(),
+                modsRaw,
+            )
+            val root = JSONObject(rawJson)
+            if (!root.optBoolean("ok", false)) {
+                return UpdateCheckResult(ok = false, error = root.optString("error", "Ошибка Rust updater"))
+            }
+            fun parsePatch(o: JSONObject): PatchUpdateInfo = PatchUpdateInfo(
+                title = o.optString("title"),
+                file = o.optString("file"),
+                kind = o.optString("kind", "apk"),
+                target = o.optString("target"),
+                installed = o.optBoolean("installed"),
+                installedVersion = o.optString("installed_version"),
+                installedCode = o.optInt("installed_code"),
+                remoteVersion = o.optString("remote_version"),
+                remoteCode = o.optInt("remote_code"),
+                hasUpdate = o.optBoolean("has_update"),
+                url = o.optString("url"),
+                changelog = o.optString("changelog"),
+            )
+            val appInfo = root.optJSONObject("app")?.let { a ->
+                val clArr = a.optJSONArray("changelog") ?: JSONArray()
+                val cl = buildList { for (i in 0 until clArr.length()) add(clArr.optString(i)) }
+                AppUpdateInfo(
+                    remoteVersionName = a.optString("remote_version"),
+                    remoteVersionCode = a.optInt("remote_code"),
+                    localVersionName = localVer,
+                    localVersionCode = localCode,
+                    hasUpdate = a.optBoolean("has_update"),
+                    apkName = a.optString("apk_name"),
+                    apkUrl = a.optString("apk_url"),
+                    releaseUrl = a.optString("release_url"),
+                    changelog = cl,
+                )
+            }
+            val rpInfo = root.optJSONObject("root_patch")?.let { parsePatch(it) }
+            val updArr = root.optJSONArray("patch_updates") ?: JSONArray()
+            val patchUpdates = buildList {
+                for (i in 0 until updArr.length()) updArr.optJSONObject(i)?.let { add(parsePatch(it)) }
+            }
+            val allArr = root.optJSONArray("all_patches") ?: JSONArray()
+            val allPatches = buildList {
+                for (i in 0 until allArr.length()) allArr.optJSONObject(i)?.let { add(parsePatch(it)) }
+            }
+            UpdateCheckResult(
+                ok = true,
+                updatedAt = root.optString("updated_at"),
+                app = appInfo,
+                rootPatch = rpInfo,
+                patchUpdates = patchUpdates,
+                allPatches = allPatches,
+            )
+        }.getOrNull()
+    }
+
     fun checkForUpdates(context: Context): UpdateCheckResult {
+        checkForUpdatesViaRust(context)?.let { if (it.ok) return it }
         return try {
             val root = fetchManifestJson()
             val updatedAt = root.optString("updated_at")
@@ -346,12 +424,17 @@ object UpdateManager {
     }
 
     private fun downloadUrlToFile(urlStr: String, dest: File, onLog: (String) -> Unit): Boolean {
+        if (RustBridge.isLoaded) {
+            val r = RustBridge.nativeDownloadFile(urlStr, dest.absolutePath, 150)
+            if (r.startsWith("OK:")) return dest.length() > 100L
+            onLog("Rust downloader fallback: ${r.removePrefix("ERR:")}")
+        }
         return try {
             val conn = URL(urlStr).openConnection() as HttpURLConnection
             conn.connectTimeout = 20000
             conn.readTimeout = 120000
             conn.instanceFollowRedirects = true
-            conn.setRequestProperty("User-Agent", "ColorOS-Globalizer-Updater/1.1")
+            conn.setRequestProperty("User-Agent", "ColorOS-Globalizer-Updater/1.2")
             if (conn.responseCode !in 200..299) {
                 onLog("Ошибка скачивания (HTTP ${conn.responseCode}): $urlStr")
                 return false
@@ -412,12 +495,7 @@ object UpdateManager {
                 val r = GlobalizerEngine.su("cp -f '${tmp.absolutePath}' '$devTmp' && pm install -r -g '$devTmp'; RC=${'$'}?; rm -f '$devTmp'; exit ${'$'}RC")
                 onLog("${patch.title}: ${r.output.ifBlank { if (r.code == 0) "Success" else "Ошибка" }}")
                 if (r.code == 0 && patch.target == "dev.dunno.emula") {
-                    GlobalizerEngine.su(
-                        "pm grant --user 0 dev.dunno.emula android.permission.WRITE_SECURE_SETTINGS 2>/dev/null || pm grant dev.dunno.emula android.permission.WRITE_SECURE_SETTINGS 2>/dev/null; " +
-                            "pm grant --user 0 dev.dunno.emula android.permission.POST_NOTIFICATIONS 2>/dev/null || true; " +
-                            "pm grant --user 0 dev.dunno.emula android.permission.BLUETOOTH_CONNECT 2>/dev/null || true; " +
-                            "dumpsys deviceidle whitelist +dev.dunno.emula 2>/dev/null || true"
-                    )
+                    GlobalizerEngine.su(RustBridge.emulaPostInstallCmd())
                     onLog("✓ Emula настроена: выданы WRITE_SECURE_SETTINGS, уведомления и Doze whitelist.")
                 }
                 r.code == 0

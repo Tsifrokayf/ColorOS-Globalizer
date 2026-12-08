@@ -11,3 +11,6 @@ android/build/
 android/app/build/
 android/local.properties
 bundled_apks/BootAnimation_glitch.zip
+rust/target/
+coloros-globalizer
+

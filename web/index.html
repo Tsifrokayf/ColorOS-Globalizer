@@ -592,17 +592,20 @@ async function refreshAll() {
 function renderDeviceBar() {
   const st = STATE.status;
   const bar = document.getElementById('deviceBar');
+  const engineBadge = st?.engine?.startsWith('rust/')
+    ? `<span class="chip ok" title="Нативный бинарник Rust">🦀 ${st.engine}</span>`
+    : '';
   if (!st || !st.ok) {
-    bar.innerHTML = `<span class="chip err">${st?.error || 'Ошибка ADB'}</span><button class="btn sm" onclick="refreshAll()">Обновить</button>`;
+    bar.innerHTML = `${engineBadge}<span class="chip err">${st?.error || 'Ошибка ADB'}</span><button class="btn sm" onclick="refreshAll()">Обновить</button>`;
     return;
   }
   const devs = st.devices || [];
   if (!devs.length) {
-    bar.innerHTML = `<span class="chip warn">Устройство не подключено</span><button class="btn sm" onclick="refreshAll()">Обновить</button>`;
+    bar.innerHTML = `${engineBadge}<span class="chip warn">Устройство не подключено</span><button class="btn sm" onclick="refreshAll()">Обновить</button>`;
     return;
   }
   const info = st.device_info;
-  let html = '';
+  let html = engineBadge;
   if (devs.length > 1) {
     html += `<select onchange="selectDevice(this.value)">` + devs.map(d =>
       `<option value="${d.serial}" ${d.serial===st.selected_serial?'selected':''}>${d.model||d.serial} (${d.state})</option>`

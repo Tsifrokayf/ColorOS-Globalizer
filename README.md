@@ -8,11 +8,12 @@
 
 ## Быстрые ссылки и скачивание
 
-- **📱 Скачать Android APK (`v1.1.0`)**: [**ColorOS-Globalizer-1.1.0.apk**](https://github.com/Tsifrokayf/ColorOS-Globalizer/releases/download/v1.1.0/ColorOS-Globalizer-1.1.0.apk) · [Страница релиза v1.1.0](https://github.com/Tsifrokayf/ColorOS-Globalizer/releases/tag/v1.1.0)
+- **📱 Скачать Android APK (`v1.2.0` · 🦀 Rust Core JNI)**: [**ColorOS-Globalizer-1.2.0.apk**](https://github.com/Tsifrokayf/ColorOS-Globalizer/releases/download/v1.2.0/ColorOS-Globalizer-1.2.0.apk) · [Страница релиза v1.2.0](https://github.com/Tsifrokayf/ColorOS-Globalizer/releases/tag/v1.2.0)
+- **🦀 Нативный ПК-бинарник (macOS Apple Silicon, Python не нужен, 2.3 МБ)**: [**coloros-globalizer-macos-arm64**](https://github.com/Tsifrokayf/ColorOS-Globalizer/releases/download/v1.2.0/coloros-globalizer-macos-arm64)
 - **🌐 Веб-версия для ПК (без установки программ, WebUSB ADB)**: [**Открыть ColorOS Globalizer Web**](https://tsifrokayf.github.io/ColorOS-Globalizer/app.html)
 - **🏠 Главная страница проекта (GitHub Pages)**: [https://tsifrokayf.github.io/ColorOS-Globalizer/](https://tsifrokayf.github.io/ColorOS-Globalizer/)
 - **📦 Пак из 288 Global ColorOS 17 + Google APK**: [Release v17.0.1.203](https://github.com/Tsifrokayf/ColorOS-Globalizer/releases/tag/v17.0.1.203)
-- **🧩 Готовый Root-патч v1.5 (KernelSU-Next / Magisk / APatch)**: [ColorOS-Globalizer-RootPatch.zip](https://github.com/Tsifrokayf/ColorOS-Globalizer/releases/download/v1.1.0/ColorOS-Globalizer-RootPatch.zip)
+- **🧩 Готовый Root-патч v1.5 (KernelSU-Next / Magisk / APatch)**: [ColorOS-Globalizer-RootPatch.zip](https://github.com/Tsifrokayf/ColorOS-Globalizer/releases/download/v1.2.0/ColorOS-Globalizer-RootPatch.zip)
 - **☕ Поддержать проект на кофе**: [**https://pay.cloudtips.ru/p/d783fec6**](https://pay.cloudtips.ru/p/d783fec6)
 
 ---
@@ -41,7 +42,19 @@
 - **Двусторонняя синхронизация ПК ↔ Телефон + Откат (Snapshots)**: все бэкапы (`snapshots/snap_*.json`) и журнал изменённых параметров (`Было → Стало`) синхронизируются между ПК, WebUSB-версией и Android-приложением.
 - **Подгрузка тяжёлых Global APK по запросу с GitHub Releases**: сама Android APK весит ~23 МБ и подгружает нужные глобальные APK только по требованию.
 
-## Запуск локальной ПК-версии (macOS / Linux / Windows)
+## Запуск локальной ПК-версии (🦀 Rust / Python fallback)
+
+### Вариант 1 — Нативный бинарник Rust (рекомендуется, Python не требуется)
+
+```bash
+# Собрать из исходников (ПК + опционально Android JNI .so):
+./rust/build.sh
+./coloros-globalizer
+```
+
+Или скачайте готовый бинарник [`coloros-globalizer-macos-arm64`](https://github.com/Tsifrokayf/ColorOS-Globalizer/releases/download/v1.2.0/coloros-globalizer-macos-arm64) из релизов, выдайте `chmod +x` и запустите — веб-интерфейс уже встроен внутрь бинарника.
+
+### Вариант 2 — Python (резервный вариант)
 
 ```bash
 git clone https://github.com/Tsifrokayf/ColorOS-Globalizer.git
@@ -51,11 +64,12 @@ python3 server.py
 
 Откройте в браузере `http://127.0.0.1:8767`, подключите смартфон по USB с включённой отладкой ADB.
 
-## Сборка Android-версии из исходников
+## Сборка Android-версии из исходников (Compose UI + Rust JNI)
 
-Готовый APK можно скачать напрямую: [**ColorOS-Globalizer-1.1.0.apk**](https://github.com/Tsifrokayf/ColorOS-Globalizer/releases/download/v1.1.0/ColorOS-Globalizer-1.1.0.apk), либо собрать самостоятельно:
+Готовый APK можно скачать напрямую: [**ColorOS-Globalizer-1.2.0.apk**](https://github.com/Tsifrokayf/ColorOS-Globalizer/releases/download/v1.2.0/ColorOS-Globalizer-1.2.0.apk), либо собрать самостоятельно:
 
 ```bash
+./rust/build.sh           # компилирует libglobalizer_jni.so (arm64-v8a)
 cd android
 ./gradlew assembleRelease
 ```

@@ -265,6 +265,7 @@ object GlobalizerEngine {
         "Emula-Phone-1.0.53-build73.apk" to ("apk" to "dev.dunno.emula"),
         "OP16DesktopMode-1.1.apk" to ("apk" to "com.op16.desktopmode"),
         "OP16WirelessAdb-1.1.apk" to ("apk" to "com.op16.wirelessadb"),
+        "ColorOS-Globalizer-1.2.0.apk" to ("apk" to "com.kostubet.globalizer"),
         "ColorOS-Globalizer-1.1.0.apk" to ("apk" to "com.kostubet.globalizer"),
         "ColorOS-Globalizer-1.0.0.apk" to ("apk" to "com.kostubet.globalizer"),
     )
@@ -307,6 +308,101 @@ object GlobalizerEngine {
 
     fun loadLiveFullState(): LiveFullState {
         val rootOk = su("id").output.contains("uid=0")
+        if (rootOk && RustBridge.isLoaded) {
+            runCatching {
+                val baseRaw = su(RustBridge.nativeBaseProbeScript()).output
+                val rootRaw = su(RustBridge.nativeRootProbeScript()).output
+                val user3Raw = su("pm list packages -3 --user 0 2>/dev/null").output
+                val reportJson = RustBridge.nativeParseLiveProbeJson(baseRaw, rootRaw)
+                val obj = JSONObject(reportJson)
+
+                val enabled = buildSet {
+                    val arr = obj.optJSONArray("installed_pkgs") ?: JSONArray()
+                    for (i in 0 until arr.length()) add(arr.optString(i))
+                }
+                val disabled = buildSet {
+                    val arr = obj.optJSONArray("disabled_pkgs") ?: JSONArray()
+                    for (i in 0 until arr.length()) add(arr.optString(i))
+                }
+                val doze = buildSet {
+                    val arr = obj.optJSONArray("doze_whitelist") ?: JSONArray()
+                    for (i in 0 until arr.length()) add(arr.optString(i))
+                }
+                val activeMods = buildSet {
+                    val arr = obj.optJSONArray("active_modules") ?: JSONArray()
+                    for (i in 0 until arr.length()) add(arr.optString(i))
+                }
+                val mountsTxt = obj.optString("mounted_text")
+
+                val tweaksObj = obj.optJSONObject("tweaks") ?: JSONObject()
+                val tweaksStatus = buildMap {
+                    val keys = tweaksObj.keys()
+                    while (keys.hasNext()) {
+                        val k = keys.next()
+                        val t = tweaksObj.optJSONObject(k) ?: continue
+                        put(k, TweakLiveStatus(applied = t.optBoolean("applied"), detail = t.optString("detail")))
+                    }
+                }
+
+                val rp = obj.optJSONObject("root_patch") ?: JSONObject()
+                val rootStatus = RootPatchLiveStatus(
+                    moduleInstalled = rp.optBoolean("module_installed"),
+                    overlayInstalled = rp.optBoolean("overlay_installed"),
+                    gms = rp.optBoolean("gms"),
+                    wearos = rp.optBoolean("wearos"),
+                    discover = rp.optBoolean("discover"),
+                    globalDoze = rp.optBoolean("global_doze"),
+                    globalFeatures = rp.optBoolean("global_features"),
+                    desktop = rp.optBoolean("desktop"),
+                    carrier = rp.optBoolean("carrier"),
+                )
+
+                fun pkgStatus(pkg: String): String = when {
+                    pkg in enabled -> "enabled"
+                    pkg in disabled -> "disabled"
+                    else -> "removed"
+                }
+
+                val debloatItems = buildList {
+                    for ((pkg, title, desc) in CN_PRELOADS) {
+                        add(DebloatItem(pkg, title, desc, "preload", true, pkgStatus(pkg)))
+                    }
+                    for (b in CN_SYSTEM_BLOAT) {
+                        add(DebloatItem(b.pkg, b.title, b.desc, "system", b.recommended, pkgStatus(b.pkg)))
+                    }
+                }
+
+                val user3 = user3Raw.lines()
+                    .map { it.trim() }
+                    .filter { it.startsWith("package:") }
+                    .map { it.removePrefix("package:").trim() }
+                    .toSet()
+
+                val globalPack = loadGlobalPack(enabled, mountsTxt)
+                val bundledFiles = loadBundledFiles(enabled, activeMods)
+                val userApps = user3.map { pkg ->
+                    UserAppItem(pkg = pkg, important = pkg in IMPORTANT_APPS, dozeWhitelisted = pkg in doze)
+                }.sortedWith(compareByDescending<UserAppItem> { it.important }.thenBy { it.pkg })
+
+                val unlockStatus = UNLOCK_SERVICES.associate { (pkg, _) -> pkg to pkgStatus(pkg) }
+                val (snaps, changed) = loadSnapshots()
+                val syncTime = readLastSyncTime()
+
+                return LiveFullState(
+                    hasRoot = true,
+                    debloatItems = debloatItems,
+                    tweaksStatus = tweaksStatus,
+                    globalPack = globalPack,
+                    rootStatus = rootStatus,
+                    bundledFiles = bundledFiles,
+                    userApps = userApps,
+                    unlockStatus = unlockStatus,
+                    snapshots = snaps,
+                    changedParams = changed,
+                    lastSync = syncTime,
+                )
+            }
+        }
         val probeCmd = """
             echo "PV=${'$'}(settings get global package_verifier_enable 2>/dev/null)"
             echo "OIC=${'$'}(settings get secure oplus_app_install_check 2>/dev/null)"
@@ -817,24 +913,36 @@ object GlobalizerEngine {
         }
         val urlStr = "$cleanBase/${item.file}"
         onLog("Скачиваю ${item.file} с $urlStr...")
+        val localTmp = File.createTempFile("cg_dl_", ".apk")
         return try {
-            val conn = URL(urlStr).openConnection() as HttpURLConnection
-            conn.connectTimeout = 15000
-            conn.readTimeout = 60000
-            conn.instanceFollowRedirects = true
-            if (conn.responseCode !in 200..299) {
-                onLog("Ошибка загрузки ${item.file}: HTTP ${conn.responseCode}")
-                return false
+            val ok = if (RustBridge.isLoaded) {
+                val r = RustBridge.nativeDownloadFile(urlStr, localTmp.absolutePath, 120)
+                if (!r.startsWith("OK:")) {
+                    onLog("Ошибка загрузки ${item.file}: ${r.removePrefix("ERR:")}")
+                    false
+                } else true
+            } else {
+                val conn = URL(urlStr).openConnection() as HttpURLConnection
+                conn.connectTimeout = 15000
+                conn.readTimeout = 60000
+                conn.instanceFollowRedirects = true
+                if (conn.responseCode !in 200..299) {
+                    onLog("Ошибка загрузки ${item.file}: HTTP ${conn.responseCode}")
+                    false
+                } else {
+                    conn.inputStream.use { input -> FileOutputStream(localTmp).use { out -> input.copyTo(out) } }
+                    true
+                }
             }
-            val localTmp = File.createTempFile("cg_dl_", ".apk")
-            conn.inputStream.use { input -> FileOutputStream(localTmp).use { out -> input.copyTo(out) } }
+            if (!ok) return false
             su("mkdir -p '$GLOBAL_APKS_DIR' && cp -f '${localTmp.absolutePath}' '${item.devicePath}' && chmod 644 '${item.devicePath}'")
-            localTmp.delete()
             onLog("Загружен в ${item.devicePath}")
             true
         } catch (e: Exception) {
             onLog("Ошибка сети при загрузке ${item.file}: ${e.message}")
             false
+        } finally {
+            localTmp.delete()
         }
     }
 
@@ -864,9 +972,10 @@ object GlobalizerEngine {
     }
 
     fun installBundledFile(item: BundledFileItem, onLog: (String) -> Unit) {
-        var path = item.path
+        val path = item.path
         if (!item.existsLocally) {
             val urls = listOf(
+                "https://github.com/Tsifrokayf/ColorOS-Globalizer/releases/download/v1.2.0/${item.name}",
                 "https://github.com/Tsifrokayf/ColorOS-Globalizer/releases/download/v1.1.0/${item.name}",
                 "https://github.com/Tsifrokayf/ColorOS-Globalizer/releases/download/v1.0.0/${item.name}",
             )
@@ -874,26 +983,38 @@ object GlobalizerEngine {
             var downloaded = false
             var lastErr = ""
             for (url in urls) {
+                val tmp = File.createTempFile("cg_dl_", if (item.isZip) ".zip" else ".apk")
                 try {
-                    val tmp = File.createTempFile("cg_dl_", if (item.isZip) ".zip" else ".apk")
-                    val conn = java.net.URL(url).openConnection() as java.net.HttpURLConnection
-                    conn.connectTimeout = 20000
-                    conn.readTimeout = 120000
-                    conn.instanceFollowRedirects = true
-                    conn.setRequestProperty("User-Agent", "ColorOS-Globalizer/1.1")
-                    if (conn.responseCode !in 200..299) {
-                        lastErr = "HTTP ${conn.responseCode}"
-                        tmp.delete()
-                        continue
+                    val ok = if (RustBridge.isLoaded) {
+                        val r = RustBridge.nativeDownloadFile(url, tmp.absolutePath, 180)
+                        if (r.startsWith("OK:")) true else {
+                            lastErr = r.removePrefix("ERR:")
+                            false
+                        }
+                    } else {
+                        val conn = java.net.URL(url).openConnection() as java.net.HttpURLConnection
+                        conn.connectTimeout = 20000
+                        conn.readTimeout = 120000
+                        conn.instanceFollowRedirects = true
+                        conn.setRequestProperty("User-Agent", "ColorOS-Globalizer/1.2")
+                        if (conn.responseCode !in 200..299) {
+                            lastErr = "HTTP ${conn.responseCode}"
+                            false
+                        } else {
+                            conn.inputStream.use { inp -> tmp.outputStream().use { out -> inp.copyTo(out) } }
+                            true
+                        }
                     }
-                    conn.inputStream.use { inp -> tmp.outputStream().use { out -> inp.copyTo(out) } }
-                    su("mkdir -p '$BUNDLED_DIR' && cp -f '${tmp.absolutePath}' '$path'")
-                    tmp.delete()
-                    onLog("Скачано: ${item.name}")
-                    downloaded = true
-                    break
+                    if (ok) {
+                        su("mkdir -p '$BUNDLED_DIR' && cp -f '${tmp.absolutePath}' '$path'")
+                        onLog("Скачано: ${item.name}")
+                        downloaded = true
+                        break
+                    }
                 } catch (e: Exception) {
                     lastErr = e.message ?: "Ошибка сети"
+                } finally {
+                    tmp.delete()
                 }
             }
             if (!downloaded) {
@@ -908,12 +1029,7 @@ object GlobalizerEngine {
             val r = su("cp -f '$path' '$tmp' && pm install -r -g '$tmp'; RC=${'$'}?; rm -f '$tmp'; exit ${'$'}RC")
             onLog("${item.name}: ${r.output}")
             if (r.code == 0 && item.targetId == "dev.dunno.emula") {
-                su(
-                    "pm grant --user 0 dev.dunno.emula android.permission.WRITE_SECURE_SETTINGS 2>/dev/null || pm grant dev.dunno.emula android.permission.WRITE_SECURE_SETTINGS 2>/dev/null; " +
-                        "pm grant --user 0 dev.dunno.emula android.permission.POST_NOTIFICATIONS 2>/dev/null || true; " +
-                        "pm grant --user 0 dev.dunno.emula android.permission.BLUETOOTH_CONNECT 2>/dev/null || true; " +
-                        "dumpsys deviceidle whitelist +dev.dunno.emula 2>/dev/null || true"
-                )
+                su(RustBridge.emulaPostInstallCmd())
                 onLog("✓ Emula настроена автоматически: выданы WRITE_SECURE_SETTINGS, POST_NOTIFICATIONS, BLUETOOTH_CONNECT и добавлена в Doze whitelist.")
             }
         }
@@ -929,13 +1045,7 @@ object GlobalizerEngine {
         when (mode) {
             "soft" -> {
                 onLog("⚡ Безопасная мягкая перезагрузка (ksud soft-reboot + сохранение Zygisk Next + зачистка дублей демонов)...")
-                su(
-                    "for p in \$(ps -A -o PID,ARGS 2>/dev/null | grep -E 'encored|copg_proxy\\.sh|/modules/COPG/controller' | grep -v grep | awk '{print \$1}'); do " +
-                        "kill -9 \"\$p\" 2>/dev/null || true; done; " +
-                        "if [ -x /data/adb/ksud ]; then /data/adb/ksud soft-reboot; " +
-                        "elif [ -x /data/adb/ksu/bin/ksud ]; then /data/adb/ksu/bin/ksud soft-reboot; " +
-                        "else setprop ctl.restart zygote; fi"
-                )
+                su(RustBridge.safeSoftRebootCmd())
             }
             "userspace" -> {
                 onLog("⚡ Userspace Reboot...")
@@ -951,18 +1061,22 @@ object GlobalizerEngine {
     fun uninstallRootModule(moduleId: String, onLog: (String) -> Unit) {
         val safe = moduleId.replace(Regex("[^A-Za-z0-9._-]"), "")
         if (safe.isBlank()) return
-        val cmd = """
-            for d in /data/adb/modules/$safe /data/adb/modules_update/$safe; do
-              [ -f "${'$'}d/uninstall.sh" ] && sh "${'$'}d/uninstall.sh" 2>/dev/null || true
-            done
-            if [ -x /data/adb/ksud ]; then /data/adb/ksud module uninstall '$safe' 2>/dev/null || true
-            elif [ -x /data/adb/ksu/bin/ksud ]; then /data/adb/ksu/bin/ksud module uninstall '$safe' 2>/dev/null || true
-            elif [ -x /data/adb/apd ]; then /data/adb/apd module uninstall '$safe' 2>/dev/null || true; fi
-            [ -d /data/adb/modules/$safe ] && touch /data/adb/modules/$safe/remove
-            rm -rf /data/adb/modules_update/$safe 2>/dev/null || true
-        """.trimIndent()
+        val cmd = if (RustBridge.isLoaded) {
+            RustBridge.nativeUninstallModuleCmd(safe)
+        } else {
+            """
+                for d in /data/adb/modules/$safe /data/adb/modules_update/$safe; do
+                  [ -f "${'$'}d/uninstall.sh" ] && sh "${'$'}d/uninstall.sh" 2>/dev/null || true
+                done
+                if [ -x /data/adb/ksud ]; then /data/adb/ksud module uninstall '$safe' 2>/dev/null || true
+                elif [ -x /data/adb/ksu/bin/ksud ]; then /data/adb/ksu/bin/ksud module uninstall '$safe' 2>/dev/null || true
+                elif [ -x /data/adb/apd ]; then /data/adb/apd module uninstall '$safe' 2>/dev/null || true; fi
+                [ -d /data/adb/modules/$safe ] && touch /data/adb/modules/$safe/remove
+                rm -rf /data/adb/modules_update/$safe 2>/dev/null || true
+            """.trimIndent()
+        }
         val r = su(cmd)
-        if (safe == "coloros_globalizer_patch") {
+        if (!RustBridge.isLoaded && safe == "coloros_globalizer_patch") {
             su(
                 "for p in /my_product/etc/permissions/oplus_google_cn_gms_features.xml " +
                     "/my_product/etc/permissions/oplus.feature.control_cn_gms.xml " +
@@ -1009,6 +1123,17 @@ object GlobalizerEngine {
 
     fun buildAndInstallOverlayZip(items: List<GlobalApkItem>, onLog: (String) -> Unit): Boolean {
         val outZip = File.createTempFile("ColorOS-Globalizer-GlobalApps", ".zip")
+        if (RustBridge.isLoaded) {
+            val r = RustBridge.nativeBuildOverlayZip(outZip.absolutePath, RustBridge.buildOverlayItemsJson(items), "")
+            if (r == "OK") {
+                val ok = flashModulePath(outZip.absolutePath, "ColorOS-Globalizer-GlobalApps.zip", onLog)
+                outZip.delete()
+                if (ok) onLog("🦀 Overlay ZIP (Rust Core) установлен! Перезагрузите смартфон для применения.")
+                return ok
+            } else {
+                onLog("Rust Overlay builder fallback: $r")
+            }
+        }
         val applyLines = mutableListOf(
             "#!/system/bin/sh",
             "MODDIR=\"\${0%/*}\"",
@@ -1057,6 +1182,31 @@ object GlobalizerEngine {
 
     fun buildAndInstallRootPatch(gms: Boolean, wearos: Boolean, discover: Boolean, globalDoze: Boolean, globalFeatures: Boolean, desktop: Boolean, carrier: Boolean, onLog: (String) -> Unit): Boolean {
         val outZip = File.createTempFile("ColorOS-Globalizer-RootPatch", ".zip")
+        if (RustBridge.isLoaded) {
+            val dozeOverride = "$CONFIGS_DIR/global_deviceidle_whitelist.xml"
+            val r = RustBridge.nativeBuildRootPatchZip(
+                outZip.absolutePath,
+                gms,
+                wearos,
+                discover,
+                globalDoze,
+                globalFeatures,
+                desktop,
+                carrier,
+                dozeOverride,
+            )
+            if (r == "OK") {
+                val ok = flashModulePath(outZip.absolutePath, "ColorOS-Globalizer-RootPatch.zip", onLog)
+                outZip.delete()
+                if (ok) {
+                    su("if [ -f /data/adb/modules_update/coloros_globalizer_patch/apply.sh ]; then sh /data/adb/modules_update/coloros_globalizer_patch/apply.sh; elif [ -f /data/adb/modules/coloros_globalizer_patch/apply.sh ]; then sh /data/adb/modules/coloros_globalizer_patch/apply.sh; fi; am force-stop com.android.launcher")
+                    onLog("🦀 Root-патч v1.5 (Rust Core) установлен и применён на лету! (Для сброса кеша Wear OS в PackageManager перезагрузите смартфон.)")
+                }
+                return ok
+            } else {
+                onLog("Rust RootPatch builder fallback: $r")
+            }
+        }
         val apply = mutableListOf(
             "#!/system/bin/sh",
             "MODDIR=\"\${0%/*}\"",

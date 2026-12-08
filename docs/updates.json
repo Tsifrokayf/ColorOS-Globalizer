@@ -2,18 +2,18 @@
   "schema": 1,
   "updated_at": "2026-12-08",
   "app": {
-    "versionName": "1.1.0",
-    "versionCode": 110,
-    "tag": "v1.1.0",
-    "apk_name": "ColorOS-Globalizer-1.1.0.apk",
-    "apk_url": "https://github.com/Tsifrokayf/ColorOS-Globalizer/releases/download/v1.1.0/ColorOS-Globalizer-1.1.0.apk",
-    "release_url": "https://github.com/Tsifrokayf/ColorOS-Globalizer/releases/tag/v1.1.0",
+    "versionName": "1.2.0",
+    "versionCode": 120,
+    "tag": "v1.2.0",
+    "apk_name": "ColorOS-Globalizer-1.2.0.apk",
+    "apk_url": "https://github.com/Tsifrokayf/ColorOS-Globalizer/releases/download/v1.2.0/ColorOS-Globalizer-1.2.0.apk",
+    "release_url": "https://github.com/Tsifrokayf/ColorOS-Globalizer/releases/tag/v1.2.0",
     "changelog": [
-      "Автопроверка обновлений самой программы, RootPatch и всех установленных патчей с системными уведомлениями и списком изменений",
-      "Безопасный KernelSU Soft Reboot (/data/adb/ksud soft-reboot — сохраняет Zygisk Next / Vector и зачищает дубли демонов encored/COPG)",
-      "RootPatch v1.5: автозащита persist.sys.bluetooth.wearcheck_support=true (Bluetooth A2DP/HFP OnePlus Buds), desktop_mode_enforce_device_restrictions=true, автоотключение GoogleNewsOnCOS16 на ColorOS 17, ru-RU AI ASR",
-      "Новые твики: фикс Bluetooth A2DP/HFP и безопасный режим внешнего монитора (Desktop Mode для ColorOS 17)",
-      "Новые встроенные APK в 1 клик: OP15/16 Hz Unlock v2.0 (120–195+ Гц и 200 Гц DDIC OC OP16), UFO Hz Test v1.2, Emula v1.0.53 (с автовыдачей WRITE_SECURE_SETTINGS и Doze), OP16 Desktop Mode v1.1, OP16 Wireless ADB v1.1"
+      "🦀 Единое нативное ядро на Rust (globalizer-core) для ПК и Android APK — быстрее, легче и без внешних зависимостей",
+      "ПК-версия: один автономный нативный бинарник coloros-globalizer (2.3 МБ, Python не требуется) со встроенным веб-интерфейсом, ADB-движком, сборщиком RootPatch/Overlay ZIP, EFS2 DIAG (libusb) и HTTPS-обновлениями на rustls",
+      "Android APK: встроенная нативная JNI-библиотека libglobalizer_jni.so (arm64-v8a, 1.6 МБ) под Compose UI — парсинг живого статуса, сборка RootPatch v1.5 / Overlay ZIP, безопасные скрипты ksud soft-reboot / Emula и чистый Rust HTTPS-апдейтер",
+      "Сохранена 100% обратная совместимость с Python-версией (start.command автоматически запускает Rust-бинарник и при отсутствии откатывается на python3 server.py)",
+      "Включает все фиксы v1.1.0: автопроверку обновлений с уведомлениями, безопасный ksud soft-reboot, RootPatch v1.5 (BT A2DP/HFP, Desktop Mode, ru-RU AI), OP15/16 Hz Unlock v2.0, UFO Hz Test v1.2, Emula v1.0.53"
     ]
   },
   "root_patch": {

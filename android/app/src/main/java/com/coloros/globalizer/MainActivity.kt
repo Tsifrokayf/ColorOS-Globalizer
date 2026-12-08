@@ -79,7 +79,7 @@ fun GlobalizerApp(openUpdatesTrigger: MutableState<Boolean>) {
     var live by remember { mutableStateOf<LiveFullState?>(null) }
     var busy by remember { mutableStateOf(false) }
     var refreshing by remember { mutableStateOf(false) }
-    var logs by remember { mutableStateOf(listOf("Готов к работе. Нажмите «Проверить» для обновления живого статуса.")) }
+    var logs by remember { mutableStateOf(listOf("Готов к работе (${RustBridge.engineInfo()}). Нажмите «↻» для обновления живого статуса.")) }
 
     var selectedDebloat by remember { mutableStateOf<Set<String>>(emptySet()) }
     var debloatFilter by remember { mutableStateOf("all") }
@@ -134,7 +134,7 @@ fun GlobalizerApp(openUpdatesTrigger: MutableState<Boolean>) {
                 } else if (res.totalUpdatesCount > 0) {
                     addLog("🔔 Доступно обновлений: ${res.totalUpdatesCount} (нажмите 🔔 в шапке)")
                 } else if (manual) {
-                    addLog("✓ Установлены актуальные версии приложения (v${res.app?.localVersionName ?: "1.1.0"}) и всех патчей.")
+                    addLog("✓ Установлены актуальные версии приложения (v${res.app?.localVersionName ?: "1.2.0"}) и всех патчей.")
                 }
             }
         }
@@ -217,7 +217,7 @@ fun GlobalizerApp(openUpdatesTrigger: MutableState<Boolean>) {
                             )
                             Column {
                                 Text("ColorOS Globalizer", fontSize = 17.sp, fontWeight = FontWeight.Bold, color = Color.White)
-                                Text(GlobalizerEngine.deviceLabel(), fontSize = 11.sp, color = Color(0xFF94A3B8))
+                                Text("${GlobalizerEngine.deviceLabel()} · ${RustBridge.badgeText()}", fontSize = 11.sp, color = Color(0xFF94A3B8))
                             }
                         }
                     Row(horizontalArrangement = Arrangement.spacedBy(5.dp), verticalAlignment = Alignment.CenterVertically) {

@@ -1,0 +1,17 @@
+[package]
+name = "globalizer-pc"
+version = "1.2.0"
+edition = "2021"
+
+[[bin]]
+name = "coloros-globalizer"
+path = "src/main.rs"
+
+[dependencies]
+globalizer-core = { path = "../globalizer-core" }
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+tiny_http = "0.12"
+libloading = "0.8"
+base64 = "0.22"
+chrono = { version = "0.4", default-features = false, features = ["clock", "std"] }

@@ -11,8 +11,8 @@ from typing import Any
 
 from . import adb
 
-APP_VERSION_NAME = "1.1.0"
-APP_VERSION_CODE = 110
+APP_VERSION_NAME = "1.2.0"
+APP_VERSION_CODE = 120
 
 BASE_DIR = Path(__file__).resolve().parent.parent
 LOCAL_MANIFEST = BASE_DIR / "docs" / "updates.json"
