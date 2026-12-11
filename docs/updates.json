@@ -26,14 +26,14 @@
   },
   "patches": [
     {
-      "file": "OP16HzUnlock-2.17.apk",
+      "file": "OP16HzUnlock-2.18.apk",
       "title": "OP15/16 Hz Unlock",
       "kind": "apk",
       "target": "com.op16.hzunlock",
-      "version": "2.17",
-      "versionCode": 26,
-      "url": "https://github.com/Tsifrokayf/OP16HzUnlock-144-Hz-185-Hz-Unlock-for-OnePlus-16-15-ColorOS-17-/releases/download/2.17/OP16HzUnlock-2.17.apk",
-      "changelog": "Фикс прямых переходов со 185 Гц на 144/120/90/60/Авто (откат 00 e1→00 f0→00 fc строго внутри 0x60=06), умная карточка «Видеоплееры (YouTube 120/90/60 Гц LTPO)» без прыжков 30↔165 Гц, фикс PRIORITY_START_ANIMATION_BOOST из Vote"
+      "version": "2.18",
+      "versionCode": 27,
+      "url": "https://github.com/Tsifrokayf/OP16HzUnlock-144-Hz-185-Hz-Unlock-for-OnePlus-16-15-ColorOS-17-/releases/download/2.18/OP16HzUnlock-2.18.apk",
+      "changelog": "Умный авто-LTPO 144→1 Гц в простое (OP15/16, пауза в играх и UfoHzTest), снято ограничение 120 Гц в YouTube по умолчанию, автоматический анлок 144/165/185/200 Гц во всех приложениях/играх/окнах (белые списки + APP/GAME/FLEXIBLE_WINDOW votes)"
     },
     {
       "file": "UfoHzTest-1.2.apk",
@@ -42,7 +42,7 @@
       "target": "com.op16.ufohztest",
       "version": "1.2",
       "versionCode": 3,
-      "url": "https://github.com/Tsifrokayf/OP16HzUnlock-144-Hz-185-Hz-Unlock-for-OnePlus-16-15-ColorOS-17-/releases/download/2.17/UfoHzTest-1.2.apk",
+      "url": "https://github.com/Tsifrokayf/OP16HzUnlock-144-Hz-185-Hz-Unlock-for-OnePlus-16-15-ColorOS-17-/releases/download/2.18/UfoHzTest-1.2.apk",
       "changelog": "Zero-relayout осциллограф 180 кадров, кэшированная сетка RGB_565, реальный VSYNC/TE Hz + бейдж OC/ТРОТТ, 1/3/4 ряда UFO, тест пропуска кадров (40 клеток)"
     },
     {
