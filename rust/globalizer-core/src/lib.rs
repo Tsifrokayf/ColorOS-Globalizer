@@ -40,7 +40,7 @@ mod tests {
         assert!(rep.tweaks["fix_bt_a2dp_wearcheck"].applied);
         assert!(rep.tweaks["fix_external_desktop_safe"].applied);
         assert!(rep.root_patch.module_installed);
-        assert_eq!(rep.bundled_status.get("OP16HzUnlock-2.18.apk"), Some(&true));
+        assert_eq!(rep.bundled_status.get("OP16HzUnlock-2.19.apk"), Some(&true));
 
         let mods = updater::parse_modules_versions_output("MOD|coloros_globalizer_patch|v1.5|150\n");
         assert_eq!(mods.get("coloros_globalizer_patch"), Some(&("v1.5".to_string(), 150)));

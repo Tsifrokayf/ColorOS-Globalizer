@@ -157,7 +157,7 @@ pub const IMPORTANT_APPS: &[&str] = &[
 
 /// (filename, kind: "apk"|"zip", target: pkg or ksu_module_id, description)
 pub const BUNDLED_TARGETS: &[(&str, &str, &str, &str)] = &[
-    ("OP16HzUnlock-2.18.apk", "apk", "com.op16.hzunlock", "OP15/16 Hz Unlock v2.18 (LSPosed/Vector): 120–200 Гц везде без лимитов + LTPO 144→1 Гц & 165→1 Гц + 185/200 Гц DDIC OC + VSyncPredictor v2"),
+    ("OP16HzUnlock-2.19.apk", "apk", "com.op16.hzunlock", "OP15/16 Hz Unlock v2.19 (LSPosed/Vector): 120–200 Гц везде без лимитов + LTPO 144→1 Гц & 165→1 Гц + Умный YouTube 60 Гц + 185/200 Гц DDIC OC"),
     ("UfoHzTest-1.2.apk", "apk", "com.op16.ufohztest", "UFO Hz Test v1.2 (без Root): нативный TestUFO-тест реальной частоты VSYNC/TE, пропусков кадров и чёткости"),
     ("Emula-Phone-1.0.53-build73.apk", "apk", "dev.dunno.emula", "Emula v1.0.53 (NFC-A UID эмулятор без Root) + авто-выдача WRITE_SECURE_SETTINGS и Doze whitelist"),
     ("OP16DesktopMode-1.1.apk", "apk", "com.op16.desktopmode", "OP16 Desktop Mode v1.1 (LSPosed/Vector): расширенный экран для USB-C/HDMI с защитой Display #0 от краша ColorOS 17"),
